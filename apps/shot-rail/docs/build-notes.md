@@ -1,5 +1,11 @@
 # Build notes
 
+## Task 48.2: stylesheet check, #stage decision (newest entry, kept at top)
+
+- Decision (User): `#stage` keeps the hint-line and tooltip text as its label (option b). A visible label is left to the design pass (36.3/36.4).
+- Done: task 48.2 in tasks.md reworded to the real files (`index.html` style block, `src/view/*.ts`, `findings.ts`, `motion-check.ts`; checkbox and requirements unchanged; source line "add `outline: none` to a view file" added). New `test/view/focus-ring.test.ts`: 7 tests expected (comment stripper, `:focus-visible` rule at least 2px solid `var(--focus)`, no outline removal, no overflow hidden, `describeFinding` gives Warning and Note, `motion-check.ts` has `label.textContent = row.severityLabel`). Expected totals: 43 files, 630 tests. No source file changed.
+- Not tested: nothing was run and nothing was checked in a browser. The stripper is regex based and string-unaware (a `//` inside a string in a view file would hide the rest of that line).
+
 ## Task 48.1: focus rings and text labels (newest entry, kept at top)
 
 - Done: inventoried every focusable element (index.html and the view files). The one global `:focus-visible` rule in `index.html` (2px solid `var(--focus)`, 2px offset) already covers all of them: no view file sets `outline`, `outline:none` or `overflow:hidden`, and no parent clips the ring (the About dialog's `overflow-y:auto` leaves 8px of header padding around Close, the ring needs 4px). So no ring was missing and no inline style was changed. Only change: a comment above the rule in `index.html` with the hand-worked ring contrast (page 11.3:1, panel 10.4:1, view 9.8:1, control 8.5:1, all above 3:1). No colour, size, text, `src/logic` or `palette.ts` change. Every control has a visible text label except the main view `#stage` (focusable, only an aria-label); left unchanged, decision with the User (an in-flow heading adds about 28px of height).

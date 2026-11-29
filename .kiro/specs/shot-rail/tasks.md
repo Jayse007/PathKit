@@ -551,12 +551,12 @@ Requirement and property numbers refer to `requirements.md` and to the Correctne
     - _Requirements: 19.1, 19.2 (design Property 14)_
 
 - [ ] 48. Focus rings and colour-free meaning
-  - [-] 48.1 Add focus rings and text labels
+  - [ ] 48.1 Add focus rings and text labels
     - A visible focus ring on every focusable control. Severity, mode and selection are shown with text or shape as well as colour.
     - _Requirements: 19.3, 19.4, 9.5_
-  - [~] 48.2 Write the stylesheet check
-    - The test reads `src/view/styles.css` as text: it contains a `:focus-visible` rule with an outline, and no `outline: none` without a replacement; each severity label text appears in `motion-check.ts`.
-    - Source line it should catch: delete the `:focus-visible` rule.
+  - [-] 48.2 Write the stylesheet check
+    - The test reads `index.html` (the <style> block) and `src/view/*.ts` as text. It checks: index.html has a :focus-visible rule whose outline is at least 2px solid var(--focus); no `outline: none`, `outline: 0` or `outline-style: none` without a replacement in index.html or any view file; no `overflow: hidden` in index.html or any view file (the About dialog's overflow-y: auto is allowed); severity wording: the real function in src/logic/findings.ts gives 'Warning' and 'Note', and motion-check.ts puts the severity label in textContent, so severity is shown as text and not only as colour.
+    - Source line it should catch: delete the `:focus-visible` rule; add `outline: none` to a view file.
     - _Requirements: 19.3, 19.4_
   - [~] 48.3 User checkpoint: keyboard-only walkthrough
     - The User does a keyboard-only walkthrough and reports any control without a visible focus ring. Kiro states what was not tested.
