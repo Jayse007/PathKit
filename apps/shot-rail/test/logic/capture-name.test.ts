@@ -5,6 +5,8 @@
 // - not padding the frame (padStart of the digits): frame 120 would not be 0120, frame 0 would not be 0000
 // - not trimming edge hyphens (the first EDGE_HYPHENS replace): "  --Hello--  " would keep its hyphens
 // - not trimming the hyphen left after cutting to 60 (the second EDGE_HYPHENS replace): 59 "a", space, "b" would end in "-"
+// - removing the HYPHEN_RUN replace: "Push - pull" would give push---pull
+// - removing the first EDGE_HYPHENS replace: the leading hyphen would be counted in the 60-character cut and the name would end with 59 "a" instead of 60
 // - not padding the date parts (pad in customShotName): 5 January 03:04:09 would lose its zeros
 
 import { describe, expect, it } from 'vitest';
@@ -21,6 +23,7 @@ describe('captureFileName', () => {
     ['Caf\u00e9', 12, 'shot-caf-frame-0012.png'],
     ['x', 10000, 'shot-x-frame-10000.png'],
     ['  --Hello--  ', 3, 'shot-hello-frame-0003.png'],
+    ['Push - pull', 1, 'shot-push-pull-frame-0001.png'],
   ])('captureFileName(%j, %j) gives %s', (name, frame, file) => {
     expect(captureFileName(name, frame)).toBe(file);
   });
@@ -31,6 +34,10 @@ describe('captureFileName', () => {
 
   it('drops the hyphen that is left at the end after the cut to 60', () => {
     expect(captureFileName('a'.repeat(59) + ' b', 1)).toBe(`shot-${'a'.repeat(59)}-frame-0001.png`);
+  });
+
+  it('does not count leading hyphens towards the cut to 60', () => {
+    expect(captureFileName('-----' + 'a'.repeat(70), 1)).toBe(`shot-${'a'.repeat(60)}-frame-0001.png`);
   });
 
   it.each([-1, 1.5, NaN])('throws for the frame %j', (bad) => {

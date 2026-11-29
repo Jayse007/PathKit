@@ -3,6 +3,7 @@
 ## Task 45.1 change and 45.2: edited shot name and file name tests (newest entry, kept at top)
 
 - Done: requirements.md 13.6 added (an edited shot is named `custom-shot-<local time of last change, YYYYMMDD-HHMMSS>`); tasks.md 45.1 gets 13.6 and one detail line (checkboxes untouched). `capture-name.ts`: new pure `customShotName(when: Date)` (local time, zero-padded, throws naming customShotName for an invalid Date). `main.ts`: `markShotEdited()` sets `shotName = customShotName(new Date())`, called once at the end of `applyMainLens`; the sample-load code (which sets the sample name after `applySettings` returns) and the startup code are unchanged. New `test/logic/capture-name.test.ts`: 19 tests expected (file total expected 41 files, 601 tests).
+- 45.2 tests added: row `['Push - pull', 1, ...]` in the `it.each` table and "does not count leading hyphens towards the cut to 60"; the header comment says 59 "a" because HYPHEN_RUN runs before the cut. File now 21 tests expected (was 19); total expected 41 files, 603 tests.
 - Not tested: nothing was run. No browser was opened (the name after a real edit, after loading a sample, in a real download). Known: a failed re-bake returns before `applyMainLens`, so it does not mark the shot edited.
 
 ## Task 45.1: Capture (newest entry, kept at top)
