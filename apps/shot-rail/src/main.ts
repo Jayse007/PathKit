@@ -30,6 +30,7 @@ import { applyLayout } from './view/layout.js';
 import { createMainView } from './view/main-view.js';
 import { createMotionCheck } from './view/motion-check.js';
 import type { MotionCheck } from './view/motion-check.js';
+import { createMotionPreference } from './view/motion-preference-view.js';
 import { createReadout } from './view/readout.js';
 import type { Readout } from './view/readout.js';
 import { createSamplesMenu } from './view/samples-menu.js';
@@ -48,6 +49,7 @@ const NO_SLOT_MESSAGE_PREFIX = 'There is no camera in slot';
 const SHOT_CHANGED_PREFIX = 'The change could not be applied';
 
 function start(): void {
+  createMotionPreference(); // reduced motion (task 49.1): sets data-reduced-motion on <html> and follows the system setting
   applyLayout(); // region messages, term titles and the focus hint line (task 36.1)
   // The About panel (task 42.1): the About button opens it, and so does the ? key (through the keyboard below).
   // Created before the early returns below, so the limits can be read even when WebGL or the rig fails.

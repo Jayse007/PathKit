@@ -550,20 +550,20 @@ Requirement and property numbers refer to `requirements.md` and to the Correctne
     - Source line it should catch: lighten a background colour so one pair falls below 4.5.
     - _Requirements: 19.1, 19.2 (design Property 14)_
 
-- [ ] 48. Focus rings and colour-free meaning
-  - [ ] 48.1 Add focus rings and text labels
+- [x] 48. Focus rings and colour-free meaning
+  - [x] 48.1 Add focus rings and text labels
     - A visible focus ring on every focusable control. Severity, mode and selection are shown with text or shape as well as colour.
     - _Requirements: 19.3, 19.4, 9.5_
-  - [-] 48.2 Write the stylesheet check
+  - [x] 48.2 Write the stylesheet check
     - The test reads `index.html` (the <style> block) and `src/view/*.ts` as text. It checks: index.html has a :focus-visible rule whose outline is at least 2px solid var(--focus); no `outline: none`, `outline: 0` or `outline-style: none` without a replacement in index.html or any view file; no `overflow: hidden` in index.html or any view file (the About dialog's overflow-y: auto is allowed); severity wording: the real function in src/logic/findings.ts gives 'Warning' and 'Note', and motion-check.ts puts the severity label in textContent, so severity is shown as text and not only as colour.
     - Source line it should catch: delete the `:focus-visible` rule; add `outline: none` to a view file.
     - _Requirements: 19.3, 19.4_
-  - [~] 48.3 User checkpoint: keyboard-only walkthrough
+  - [x] 48.3 User checkpoint: keyboard-only walkthrough
     - The User does a keyboard-only walkthrough and reports any control without a visible focus ring. Kiro states what was not tested.
     - _Requirements: 19.3, 18.2, 25.1_
 
 - [ ] 49. Reduced motion
-  - [~] 49.1 Implement `src/logic/motion-preference.ts` and wire it
+  - [-] 49.1 Implement `src/logic/motion-preference.ts` and wire it
     - Pure `transitionMs(base, reduced)` gives 0 when reduced. Interface transitions (mode switch, panel open and close) use it, and the CSS has a `prefers-reduced-motion: reduce` rule. The Frame_Remap and playback speed do not read it.
     - _Requirements: 19.5, 19.6, 3.4_
   - [~] 49.2 Write the reduced-motion tests

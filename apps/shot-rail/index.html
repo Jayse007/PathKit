@@ -240,6 +240,29 @@
       #about-close {
         flex: none;
       }
+      /* Reduced motion (task 49.1, Requirement 19.5): interface transitions, animations and smooth scrolling are
+         off, so changes jump. The app has none today; this keeps any added later off. The data attribute is set
+         from src/view/motion-preference-view.ts and follows the system setting. It does not touch playback. */
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after,
+        ::backdrop {
+          transition-duration: 0s !important;
+          animation-duration: 0s !important;
+          animation-iteration-count: 1 !important;
+          scroll-behavior: auto !important;
+        }
+      }
+      html[data-reduced-motion="true"] *,
+      html[data-reduced-motion="true"] *::before,
+      html[data-reduced-motion="true"] *::after,
+      html[data-reduced-motion="true"] ::backdrop {
+        transition-duration: 0s !important;
+        animation-duration: 0s !important;
+        animation-iteration-count: 1 !important;
+        scroll-behavior: auto !important;
+      }
       /* Narrow window: one column, main view first. 900px is this app's own choice. */
       @media (max-width: 900px) {
         #app {

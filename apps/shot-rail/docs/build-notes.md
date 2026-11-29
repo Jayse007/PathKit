@@ -1,5 +1,11 @@
 # Build notes
 
+## Task 49.1: reduced motion (newest entry, kept at top)
+
+- Done: new pure `src/logic/motion-preference.ts` (`transitionMs(baseMs, reduced)`: 0 when reduced, else `baseMs`; RangeError for a negative or non-finite base). New `src/view/motion-preference-view.ts` (`createMotionPreference()`: reads `matchMedia('(prefers-reduced-motion: reduce)')` if present, sets `data-reduced-motion` on `<html>`, listens for `change`). `main.ts` calls it first in `start()`. `index.html` has a `prefers-reduced-motion: reduce` block and the same rule for `html[data-reduced-motion="true"]` (transition and animation duration 0s, scroll-behavior auto). No toggle and no storage key (the spec asks for none; `STORAGE_KEYS` has no motion key).
+- Found: the app has no CSS transition, animation or smooth scroll, and no JS-animated interface change, so nothing is visibly turned off today. The only requestAnimationFrame loops are the Timeline's playback and the render scheduler; they are untouched. Spec mentions mode switch and panel open/close transitions; none exist.
+- Not tested: nothing was run, no browser opened. PathKit not used.
+
 ## Task 48.2: stylesheet check, #stage decision (newest entry, kept at top)
 
 - Decision (User): `#stage` keeps the hint-line and tooltip text as its label (option b). A visible label is left to the design pass (36.3/36.4).

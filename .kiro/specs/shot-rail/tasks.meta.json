@@ -1946,6 +1946,11 @@
         "executionId": "e7860658-7bd3-4a01-921e-465aef741b9f",
         "chatSessionId": "sess_77f210b3-7294-4630-92fd-6f6aa1aa562c",
         "timestamp": 1795941728629
+      },
+      {
+        "executionId": "15e3c751-868a-44d5-9056-e92bfea49f6c",
+        "chatSessionId": "sess_77f210b3-7294-4630-92fd-6f6aa1aa562c",
+        "timestamp": 1795942962849
       }
     ],
     "48.2 Write the stylesheet check": [
@@ -1958,6 +1963,11 @@
         "executionId": "e7860658-7bd3-4a01-921e-465aef741b9f",
         "chatSessionId": "sess_77f210b3-7294-4630-92fd-6f6aa1aa562c",
         "timestamp": 1795941732003
+      },
+      {
+        "executionId": "15e3c751-868a-44d5-9056-e92bfea49f6c",
+        "chatSessionId": "sess_77f210b3-7294-4630-92fd-6f6aa1aa562c",
+        "timestamp": 1795942963626
       }
     ],
     "48.3 User checkpoint: keyboard-only walkthrough": [
@@ -1965,6 +1975,11 @@
         "executionId": "e0cbb514-8dc6-47c3-98b7-4186cc5d40de",
         "chatSessionId": "sess_77f210b3-7294-4630-92fd-6f6aa1aa562c",
         "timestamp": 1795529437872
+      },
+      {
+        "executionId": "e7ffd604-0347-4d5c-a5d2-d7dd0f443007",
+        "chatSessionId": "sess_77f210b3-7294-4630-92fd-6f6aa1aa562c",
+        "timestamp": 1795944691739
       }
     ],
     "49.1 Implement `src/logic/motion-preference.ts` and wire it": [
@@ -1972,6 +1987,11 @@
         "executionId": "e0cbb514-8dc6-47c3-98b7-4186cc5d40de",
         "chatSessionId": "sess_77f210b3-7294-4630-92fd-6f6aa1aa562c",
         "timestamp": 1795529438321
+      },
+      {
+        "executionId": "a898277c-a3f3-4bd8-b880-7a5d6be4ab44",
+        "chatSessionId": "sess_77f210b3-7294-4630-92fd-6f6aa1aa562c",
+        "timestamp": 1795944739855
       }
     ],
     "49.2 Write the reduced-motion tests": [
@@ -2416,6 +2436,13 @@
         "executionId": "d815b084-f0a6-48e4-bd16-a024bbd96003",
         "chatSessionId": "sess_77f210b3-7294-4630-92fd-6f6aa1aa562c",
         "timestamp": 1795940419260
+      }
+    ],
+    "48. Focus rings and colour-free meaning": [
+      {
+        "executionId": "e7ffd604-0347-4d5c-a5d2-d7dd0f443007",
+        "chatSessionId": "sess_77f210b3-7294-4630-92fd-6f6aa1aa562c",
+        "timestamp": 1795944692392
       }
     ]
   }
