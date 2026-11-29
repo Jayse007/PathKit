@@ -2019,6 +2019,11 @@
         "executionId": "5e57e6fe-1ad3-4833-95f7-08d94fa45997",
         "chatSessionId": "sess_77f210b3-7294-4630-92fd-6f6aa1aa562c",
         "timestamp": 1795946347886
+      },
+      {
+        "executionId": "5a1ce212-482d-41ea-a70e-f0616ef716b3",
+        "chatSessionId": "sess_77f210b3-7294-4630-92fd-6f6aa1aa562c",
+        "timestamp": 1795947874969
       }
     ],
     "49.3 User checkpoint: try reduced motion": [
@@ -2026,6 +2031,11 @@
         "executionId": "e0cbb514-8dc6-47c3-98b7-4186cc5d40de",
         "chatSessionId": "sess_77f210b3-7294-4630-92fd-6f6aa1aa562c",
         "timestamp": 1795529439302
+      },
+      {
+        "executionId": "c10fcaec-c7b2-414b-87e7-2454ae1b9fcc",
+        "chatSessionId": "sess_77f210b3-7294-4630-92fd-6f6aa1aa562c",
+        "timestamp": 1795948062963
       }
     ],
     "50.1 User checkpoint: screenshots, round 1": [
@@ -2054,6 +2064,16 @@
         "executionId": "e0cbb514-8dc6-47c3-98b7-4186cc5d40de",
         "chatSessionId": "sess_77f210b3-7294-4630-92fd-6f6aa1aa562c",
         "timestamp": 1795529441027
+      },
+      {
+        "executionId": "4d6d6598-fe7a-4b59-85f4-7e08776abb45",
+        "chatSessionId": "sess_77f210b3-7294-4630-92fd-6f6aa1aa562c",
+        "timestamp": 1795948293289
+      },
+      {
+        "executionId": "4d6d6598-fe7a-4b59-85f4-7e08776abb45",
+        "chatSessionId": "sess_77f210b3-7294-4630-92fd-6f6aa1aa562c",
+        "timestamp": 1795948414342
       }
     ],
     "51.2 User checkpoint: read the README": [
@@ -2463,6 +2483,13 @@
         "executionId": "e7ffd604-0347-4d5c-a5d2-d7dd0f443007",
         "chatSessionId": "sess_77f210b3-7294-4630-92fd-6f6aa1aa562c",
         "timestamp": 1795944692392
+      }
+    ],
+    "49. Reduced motion": [
+      {
+        "executionId": "c10fcaec-c7b2-414b-87e7-2454ae1b9fcc",
+        "chatSessionId": "sess_77f210b3-7294-4630-92fd-6f6aa1aa562c",
+        "timestamp": 1795948063669
       }
     ]
   }

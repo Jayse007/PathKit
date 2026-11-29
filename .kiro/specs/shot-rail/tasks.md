@@ -562,15 +562,15 @@ Requirement and property numbers refer to `requirements.md` and to the Correctne
     - The User does a keyboard-only walkthrough and reports any control without a visible focus ring. Kiro states what was not tested.
     - _Requirements: 19.3, 18.2, 25.1_
 
-- [ ] 49. Reduced motion
+- [x] 49. Reduced motion
   - [x] 49.1 Implement `src/logic/motion-preference.ts` and wire it
     - Pure `transitionMs(base, reduced)` gives 0 when reduced. Interface transitions (mode switch, panel open and close) use it, and the CSS has a `prefers-reduced-motion: reduce` rule. The Frame_Remap and playback speed do not read it.
     - _Requirements: 19.5, 19.6, 3.4_
-  - [-] 49.2 Write the reduced-motion tests
+  - [x] 49.2 Write the reduced-motion tests
     - `transitionMs(200, true)` is 0 and `transitionMs(200, false)` is 200. The remap table of Task 5 gives the same values whether reduced is true or false (the remap function takes no such argument).
     - Source line it should catch: make `transitionMs` ignore `reduced`.
     - _Requirements: 19.5, 19.6_
-  - [~] 49.3 User checkpoint: try reduced motion
+  - [x] 49.3 User checkpoint: try reduced motion
     - The User turns on the system reduced-motion setting and checks that interface changes jump while the car's speed pattern stays the same. Kiro states what was not tested.
     - _Requirements: 19.5, 19.6, 25.1_
 
@@ -589,7 +589,7 @@ Requirement and property numbers refer to `requirements.md` and to the Correctne
 ### Phase 5: Manual and final
 
 - [ ] 51. README
-  - [~] 51.1 Write `apps/shot-rail/README.md` (the only existing file that changes)
+  - [x] 51.1 Write `apps/shot-rail/README.md` (the only existing file that changes)
     - Describe the app, repeat the same honest limits as the About_Panel, list every stored key (`shot-rail:hintSeenAngle`, `shot-rail:hintSeenMove`, `shot-rail:thirdsGuideOn`, `shot-rail:safeAreaGuideOn`), and say that "Shot Rail" is a working name that is not trademark-checked.
     - _Requirements: 2.10, 20.4, 21.6, 24.3_
   - [~] 51.2 User checkpoint: read the README

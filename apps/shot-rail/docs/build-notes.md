@@ -1,5 +1,10 @@
 # Build notes
 
+## Task 51.1: README (newest entry, kept at top)
+
+- Done: rewrote `README.md` (it was one placeholder line). Sections: what the app is and the working-name notice (not trademark-checked), what it does, honest limits, stored settings (table of the four keys), run commands (`npm.cmd test`, `npm.cmd run build`), dependencies, notes. The limits repeat the User-approved About panel text (`src/view/about-panel-rules.ts`, approved 28 November 2026), plus the label cut-off note (`CUTOFF_NOTE`, `term-text.ts`). Keys confirmed against `STORAGE_KEYS` in `src/logic/constants.ts`; the only readSetting/writeSetting callers (`guides.ts`, `hints.ts`) use those four.
+- Found: `apps/shot-rail/THIRD_PARTY.md` exists (the README mentions it). The "What it does" bullets on angle mode, the guides and the labels come from file headers, not from a run app. Not tested: nothing was run. The dev server was not tested by Kiro.
+
 ## Task 49.2: reduced-motion tests (newest entry, kept at top)
 
 - Done: rewrote `test/logic/motion-preference.test.ts`, 12 tests: 6 `transitionMs` rows (base 200, 0, 350, each with reduced true and false); 4 RangeError rows (-1, NaN, Infinity, -Infinity, reduced false; each also checks the message contains `transitionMs`); 1 source check that no file in `src/logic/*.ts`, `timeline.ts`, `camera-rig.ts`, `frame-remap.ts` or `playback.ts` (other than `motion-preference.ts`) mentions `motion-preference`, `transitionMs`, `prefers-reduced-motion` or `reducedMotion` outside comments, and that the four named files were found; 1 CSS text check that the `@media (prefers-reduced-motion: reduce)` block in `index.html` (found by brace counting) has `transition-duration: 0s`, `animation-duration: 0s` and `scroll-behavior: auto`, listing any that are missing. No src file changed. Expected totals: 44 files, 642 tests (630 + 12).
