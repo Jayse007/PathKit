@@ -14,6 +14,9 @@
 //   `shot-frame-0120.png`.
 // - The slug is cut to 60 characters (then a trailing hyphen is dropped) so the whole name stays short.
 //
+// customShotName gives the shot name of an edited shot (requirements 13.6): custom-shot-YYYYMMDD-HHMMSS from the
+// local date and time of the last change. The caller passes the time in; this file never reads the clock.
+//
 // Safe on Windows: the slug holds only a to z, 0 to 9 and "-", so none of \ / : * ? " < > | can appear, there is
 // no dot or space at the end, and the name always starts with "shot-", so no reserved device name (such as CON)
 // can occur. The only dot is the one before "png".
@@ -61,4 +64,23 @@ export function captureFileName(shotName: string, frame: number): string {
   const digits = String(frame).padStart(FRAME_DIGITS_MIN, '0');
   const middle = slug === '' ? '' : `${SEPARATOR}${slug}`;
   return `${FILE_PREFIX}${middle}${SEPARATOR}${FRAME_WORD}${SEPARATOR}${digits}.${FILE_EXTENSION}`;
+}
+
+const CUSTOM_PREFIX = 'custom-shot';
+
+function pad(value: number, width: number): string {
+  return String(value).padStart(width, '0');
+}
+
+/**
+ * The shot name of an edited shot: `custom-shot-YYYYMMDD-HHMMSS`, from the LOCAL date and time of `when`.
+ * `when` is not changed. Throws an Error naming customShotName and the value if `when` is not a valid Date.
+ */
+export function customShotName(when: Date): string {
+  if (!(when instanceof Date) || Number.isNaN(when.getTime())) {
+    throw new Error(`customShotName: the time must be a valid Date, got ${String(when)}`);
+  }
+  const date = `${pad(when.getFullYear(), 4)}${pad(when.getMonth() + 1, 2)}${pad(when.getDate(), 2)}`;
+  const time = `${pad(when.getHours(), 2)}${pad(when.getMinutes(), 2)}${pad(when.getSeconds(), 2)}`;
+  return `${CUSTOM_PREFIX}${SEPARATOR}${date}${SEPARATOR}${time}`;
 }

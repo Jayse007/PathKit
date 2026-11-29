@@ -326,6 +326,7 @@ Items 1 to 16, 19 and 20 are decided. Items 17 and 18 remain as written.
 3. WHERE Capture is provided, THE Shot_Rail_App SHALL name the file with the shot name and the frame number.
 4. IF the PNG cannot be created, THEN THE Shot_Rail_App SHALL show a message that states what failed and what the User can do next.
 5. WHERE Capture is provided, THE Shot_Rail_App SHALL create no network request.
+6. WHERE Capture is provided, WHEN the User has changed the shot since a sample was loaded, THE Shot_Rail_App SHALL use the shot name custom-shot-<local date and time of the last change, as YYYYMMDD-HHMMSS> in the file name.
 
 ### Requirement 14: Walking figure subject (P2)
 Dropped on 28 November 2026 by the User: the car is the only Subject. Not to be built.

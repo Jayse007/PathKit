@@ -1,5 +1,10 @@
 # Build notes
 
+## Task 45.1 change and 45.2: edited shot name and file name tests (newest entry, kept at top)
+
+- Done: requirements.md 13.6 added (an edited shot is named `custom-shot-<local time of last change, YYYYMMDD-HHMMSS>`); tasks.md 45.1 gets 13.6 and one detail line (checkboxes untouched). `capture-name.ts`: new pure `customShotName(when: Date)` (local time, zero-padded, throws naming customShotName for an invalid Date). `main.ts`: `markShotEdited()` sets `shotName = customShotName(new Date())`, called once at the end of `applyMainLens`; the sample-load code (which sets the sample name after `applySettings` returns) and the startup code are unchanged. New `test/logic/capture-name.test.ts`: 19 tests expected (file total expected 41 files, 601 tests).
+- Not tested: nothing was run. No browser was opened (the name after a real edit, after loading a sample, in a real download). Known: a failed re-bake returns before `applyMainLens`, so it does not mark the shot edited.
+
 ## Task 45.1: Capture (newest entry, kept at top)
 
 - Done: new pure `src/logic/capture-name.ts` (`captureFileName(shotName, frame)`, `captureSlug(shotName)`): `shot-<slug>-frame-<frame padded to 4 digits>.png`, slug = lower case, runs of anything but a to z, 0 to 9 or hyphen become one hyphen, edges trimmed, cut to 60; empty slug gives `shot-frame-0120.png`. New `src/view/capture.ts` (`createCapture({ view, getShotName, getFrame, onStatus })` returns `{ capture, dispose }`): calls the new `MainView.renderNow()` (draws at once, returns the canvas) and `canvas.toBlob` in the same call, then a temporary `<a download>` with an object URL, revoked after 1000 ms. Failures go to the status line. `main-view.ts`: one added method `renderNow`. `keyboard.ts` / `keyboard-rules.ts`: `capture-frame` (C) removed from `UNHANDLED_ACTIONS` and handled through a new `onCapture` option. `index.html`: `#capture-button` in the controls column above About. `main.ts`: `shotName` (last loaded sample's name) and the wiring. PathKit not used.

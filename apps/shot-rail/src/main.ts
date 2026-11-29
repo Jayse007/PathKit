@@ -4,6 +4,7 @@
 // all follow it.
 
 import { LENS_KEY_STEP_RATIO, LENS_PRESETS_MM } from './logic/constants.js';
+import { customShotName } from './logic/capture-name.js';
 import { DEFAULT_ROAD_POINTS } from './logic/default-road.js';
 import { lensAfterWheel, presetOf, stepLens } from './logic/lens-zoom.js';
 import { motionCheckFailureOf } from './logic/motion-check-model.js';
@@ -124,6 +125,11 @@ function start(): void {
   let motionCheck: MotionCheck | null = null; // created after the readout (task 39.1); updated after each re-bake only
   let shotName: string = sample.name; // the name of the last loaded sample; Capture puts it in the file name (task 45.1)
 
+  // Names the shot after the time of the change (requirements 13.6).
+  const markShotEdited = (): void => {
+    shotName = customShotName(new Date());
+  };
+
   // Draws everything at the Timeline's displayed frame. Evaluates baked data only; it never bakes.
   // Created once. While playing the grid is redrawn at 10 Hz (shouldRenderGrid); every other change redraws it.
   const showAt = (tick: Readonly<TimelineTick>): void => {
@@ -197,6 +203,9 @@ function start(): void {
       customOption.hidden = false;
       lensSelect.value = 'custom';
     }
+    // Every change to the picture (shot, main camera, lens) comes through here; a loaded sample then sets its
+    // own name again after applySettings returns.
+    markShotEdited();
   };
 
   // A tile click or Enter asks for a new Main_Camera. Only the main camera can be a rail shot

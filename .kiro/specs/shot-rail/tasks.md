@@ -505,10 +505,11 @@ Requirement and property numbers refer to `requirements.md` and to the Correctne
     - _Requirements: 12.1, 12.4, 25.1, 25.2_
 
 - [ ] 45. Capture
-  - [-] 45.1 Implement `src/view/capture.ts` and `src/logic/capture-name.ts`
+  - [ ] 45.1 Implement `src/view/capture.ts` and `src/logic/capture-name.ts`
     - Pure file name from the shot name and frame (for example `shot-orbit-around-the-car-frame-0120.png`, characters other than letters, digits and hyphens replaced). The view uses the canvas `toBlob` and a plain download link, no library and no network request. A failure shows a message that says what failed and what to do next.
-    - _Requirements: 13.1, 13.2, 13.3, 13.4, 13.5_
-  - [~] 45.2 Write the file name tests
+    - An edited shot is named custom-shot-<time of last edit>; a loaded sample is named after the sample.
+    - _Requirements: 13.1, 13.2, 13.3, 13.4, 13.5, 13.6_
+  - [-] 45.2 Write the file name tests
     - "Orbit around the car", frame 120 gives `shot-orbit-around-the-car-frame-0120.png`; frame 0 gives `...-frame-0000.png`; a name with `/`, `:` and spaces gives only allowed characters; an empty name gives `shot-frame-0120.png`.
     - Source line it should catch: remove the character replacement.
     - _Requirements: 13.3_
