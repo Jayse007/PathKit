@@ -588,24 +588,24 @@ Requirement and property numbers refer to `requirements.md` and to the Correctne
 
 ### Phase 5: Manual and final
 
-- [ ] 51. README
-  - [-] 51.1 Write `apps/shot-rail/README.md` (the only existing file that changes)
+- [x] 51. README
+  - [x] 51.1 Write `apps/shot-rail/README.md` (the only existing file that changes)
     - Describe the app, repeat the same honest limits as the About_Panel, list every stored key (`shot-rail:hintSeenAngle`, `shot-rail:hintSeenMove`, `shot-rail:thirdsGuideOn`, `shot-rail:safeAreaGuideOn`), and say that "Shot Rail" is a working name that is not trademark-checked.
     - _Requirements: 2.10, 20.4, 21.6, 24.3_
-  - [~] 51.2 User checkpoint: read the README
+  - [x] 51.2 User checkpoint: read the README
     - The User reads and approves the README.
     - _Requirements: 21.6, 24.3_
 
-- [ ] 52. Sources and build notes
-  - [~] 52.1 Complete `docs/sources.md` and `docs/build-notes.md`
+- [x] 52. Sources and build notes
+  - [x] 52.1 Complete `docs/sources.md` and `docs/build-notes.md`
     - Every "commonly said" note has its source (claim, source, date checked). The build notes have an entry per task, the S1 deviation, the S5 time and the S6 outcome.
     - _Requirements: 5.8, 22.11, 24.1, 24.2, 24.4_
 
-- [ ] 53. Final check and report
-  - [~] 53.1 Open every `.ts` file and check imports
+- [x] 53. Final check and report
+  - [x] 53.1 Open every `.ts` file and check imports
     - Open every `.ts` file in `apps/shot-rail` and check that each relative import ends in `.js`; list the files checked. Confirm nothing outside the allowed files changed (nothing under `packages/pathkit`, no other `package.json`, no guard file).
     - _Requirements: 1.2, 1.5, 1.6, 1.7, 1.8_
-  - [~] 53.2 User checkpoint: final run and report
+  - [x] 53.2 User checkpoint: final run and report
     - The User runs `npm.cmd test`, then `npm.cmd run build`, one at a time from `apps/shot-rail`, and pastes both outputs. Kiro reports counts only from that output.
     - The final report states plainly what was not tested (how the app looks, the WebGL output, the real browser, the PNG download, the feel of the controls, the dev server and `fs.allow`), which items the User checked, and the recorded bake time. The Reviewer renders screenshots in a clean copy. Deploy is out of scope.
     - _Requirements: 1.10, 25.1, 25.2, 25.3, 25.4, 25.5_

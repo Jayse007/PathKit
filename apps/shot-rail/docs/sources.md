@@ -15,3 +15,16 @@ Every "commonly said" note about an angle needs an entry here: claim, source, da
 | effects-bowen-thompson | High angle: covering a person from a higher vantage point "often yields an understanding" that the subject is smaller, weaker or subservient; foreshortening makes the subject appear shorter or smaller. Read from a publisher preview that stops mid-passage, so the full text may add qualifications. | Christopher J. Bowen and Roy Thompson, Grammar of the Shot, 2nd ed. (Focal Press, 2012), ISBN 9780240521213, https://www.oreilly.com/library/view/grammar-of-the/9780240521213/Chapter02i.html | 2026-11-27 |
 | effects-reid-sanders | Eye level: placing the camera perpendicular to the subject "will create a neutral image perspective". High angle: "high-angle shots convey vulnerability". Low angle: the audience perceives the subject from a "diminutive perspective" (the viewer looks up). The text states these without hedging, so the app wording adds "commonly said" and "can" or "often". | Darren R. Reid and Brett Sanders, "The Visual Language of Cinema", chapter 12 (CC BY-NC 4.0), https://books.openbookpublishers.com/10.11647/obp.0255/ch12.xhtml | 2026-11-27 |
 | effects-low-angle | (weaker) A low angle "makes the subject look strong and powerful" (Wikipedia, stated without hedging). "Subjects appear powerful" (Perkins, an open educational text with layout help from NotebookLM, stated without hedging). The app says "can" to hedge. | Wikipedia, "Low-angle shot", https://en.wikipedia.org/wiki/Low-angle_shot ; Tamara Perkins, "Camera Angles: Height and Angle as Argument", https://pressbooks.pub/app/uploads/sites/27491/2026/07/Camera_Angles_as_Visual_Argument_Transcript.pdf | 2026-11-27 |
+
+## Notes shown in the app
+
+Checked in task 52.1 against `src/logic/term-text.ts` (`ANGLE_NOTES`). These are the only "commonly said" notes in the app. The Readout shows them (`src/view/readout.ts`) and does not rewrite them.
+
+| Angle | Note shown | Rows above |
+| --- | --- | --- |
+| low angle | Commonly said: a low angle can make the subject look powerful. | effects-low-angle |
+| eye level | Commonly said: eye level looks neutral. | effects-reid-sanders |
+| high angle | Commonly said: a high angle often makes the subject look small or weak. | effects-bowen-thompson, effects-reid-sanders |
+| overhead | No note shown. | none (no usable source, see the overhead row) |
+
+Every row named here has a claim, a source and a date checked. No note needs a source.

@@ -2079,6 +2079,11 @@
         "executionId": "b74b0d8b-056b-4ff2-b9ec-0a4a2556a1d3",
         "chatSessionId": "sess_77f210b3-7294-4630-92fd-6f6aa1aa562c",
         "timestamp": 1795952005602
+      },
+      {
+        "executionId": "291349a4-7805-4e37-abbe-242aaba8379f",
+        "chatSessionId": "sess_77f210b3-7294-4630-92fd-6f6aa1aa562c",
+        "timestamp": 1795952616984
       }
     ],
     "51.2 User checkpoint: read the README": [
@@ -2086,6 +2091,11 @@
         "executionId": "e0cbb514-8dc6-47c3-98b7-4186cc5d40de",
         "chatSessionId": "sess_77f210b3-7294-4630-92fd-6f6aa1aa562c",
         "timestamp": 1795529441877
+      },
+      {
+        "executionId": "291349a4-7805-4e37-abbe-242aaba8379f",
+        "chatSessionId": "sess_77f210b3-7294-4630-92fd-6f6aa1aa562c",
+        "timestamp": 1795952617928
       }
     ],
     "52.1 Complete `docs/sources.md` and `docs/build-notes.md`": [
@@ -2093,6 +2103,16 @@
         "executionId": "e0cbb514-8dc6-47c3-98b7-4186cc5d40de",
         "chatSessionId": "sess_77f210b3-7294-4630-92fd-6f6aa1aa562c",
         "timestamp": 1795529442318
+      },
+      {
+        "executionId": "895a837f-6ce8-4adb-9dba-f9e46a60966b",
+        "chatSessionId": "sess_77f210b3-7294-4630-92fd-6f6aa1aa562c",
+        "timestamp": 1795952639117
+      },
+      {
+        "executionId": "29a298d1-7b9b-4bfd-8055-94af80332e0b",
+        "chatSessionId": "sess_77f210b3-7294-4630-92fd-6f6aa1aa562c",
+        "timestamp": 1795954955408
       }
     ],
     "53.1 Open every `.ts` file and check imports": [
@@ -2100,6 +2120,11 @@
         "executionId": "e0cbb514-8dc6-47c3-98b7-4186cc5d40de",
         "chatSessionId": "sess_77f210b3-7294-4630-92fd-6f6aa1aa562c",
         "timestamp": 1795529443401
+      },
+      {
+        "executionId": "29a298d1-7b9b-4bfd-8055-94af80332e0b",
+        "chatSessionId": "sess_77f210b3-7294-4630-92fd-6f6aa1aa562c",
+        "timestamp": 1795954957690
       }
     ],
     "53.2 User checkpoint: final run and report": [
@@ -2107,6 +2132,11 @@
         "executionId": "e0cbb514-8dc6-47c3-98b7-4186cc5d40de",
         "chatSessionId": "sess_77f210b3-7294-4630-92fd-6f6aa1aa562c",
         "timestamp": 1795529443832
+      },
+      {
+        "executionId": "29a298d1-7b9b-4bfd-8055-94af80332e0b",
+        "chatSessionId": "sess_77f210b3-7294-4630-92fd-6f6aa1aa562c",
+        "timestamp": 1795954958654
       }
     ],
     "1. Read-only checks before scaffolding": [
@@ -2495,6 +2525,27 @@
         "executionId": "c10fcaec-c7b2-414b-87e7-2454ae1b9fcc",
         "chatSessionId": "sess_77f210b3-7294-4630-92fd-6f6aa1aa562c",
         "timestamp": 1795948063669
+      }
+    ],
+    "51. README": [
+      {
+        "executionId": "291349a4-7805-4e37-abbe-242aaba8379f",
+        "chatSessionId": "sess_77f210b3-7294-4630-92fd-6f6aa1aa562c",
+        "timestamp": 1795952618722
+      }
+    ],
+    "52. Sources and build notes": [
+      {
+        "executionId": "29a298d1-7b9b-4bfd-8055-94af80332e0b",
+        "chatSessionId": "sess_77f210b3-7294-4630-92fd-6f6aa1aa562c",
+        "timestamp": 1795954956240
+      }
+    ],
+    "53. Final check and report": [
+      {
+        "executionId": "29a298d1-7b9b-4bfd-8055-94af80332e0b",
+        "chatSessionId": "sess_77f210b3-7294-4630-92fd-6f6aa1aa562c",
+        "timestamp": 1795954959272
       }
     ]
   }

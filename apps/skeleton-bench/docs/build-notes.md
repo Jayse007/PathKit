@@ -535,3 +535,15 @@
 - Outside the app, recorded: Shot Rail task 34.2 status was changed in `.kiro/specs/shot-rail/tasks.md` at the User's request. This is a User-requested status change, not a code change.
 - Could not verify without git: that `packages/pathkit`, the other package.json files, `scripts/` and `.kiro/hooks/` are unchanged; that no file outside the two allowed folders was added; whether README.md is the only existing file edited; whether the task 1.1 steering line exists.
 - Task 23.1 is not marked complete.
+
+## Task 24.1: B1. Metrics check and dependency
+
+- Question: can MediaPipe Tasks usage metrics be switched off in `@mediapipe/tasks-vision` (Web)? Date read: this session (Kiro has no clock; the User should add the date).
+- Finding: NOT switched off by any documented option that Kiro could find. Not confirmed as impossible either.
+  - Source 1: GitHub issue google-ai-edge/mediapipe #6407 (https://github.com/google-ai-edge/mediapipe/issues/6407). A third-party reporter says that version 1.2.2 builds a usage logger for every task, posts usage stats roughly every 60 seconds and at task close to odml.pa.googleapis.com, using the global `fetch`, and that they found no option to disable it. They ask for one and say they patch the bundle. This is a user report, not an official statement. The page showed no maintainer reply, and no fix or official option.
+  - Source 2: GitHub issue #6306 (https://github.com/google-ai-edge/mediapipe/issues/6306). The text Kiro could read was about licence and provenance of 1.0.1; it did not describe telemetry or a switch. A search snippet said the MediaPipe terms mention metrics collection and the developer's duty to get informed consent; Kiro did not see that wording on an official page.
+  - Source 3: npm registry (https://registry.npmjs.org/@mediapipe/tasks-vision). Version 1.2.3 exists and is dist-tag `latest`; a nightly 1.3.0-rc exists.
+- Not found: an official Google AI Edge page that documents the metrics, what they contain, or an off switch. The terms page at developers.google.com/edge/mediapipe/solutions/terms returned 404. Kiro did not read the 1.2.3 source or bundle, so whether 1.2.3 behaves as the issue describes for 1.2.2 is unconfirmed.
+- Consequence: the Requirement 32.3 notice (MediaPipe sends usage metrics to Google) stays accurate. Nothing was changed: not the notice, network rules, About text, README or spec. Open for the User: the "self-hosted, nothing leaves the device" claims and any network-off check (Spike S5) must allow for this call; Task 24.2 is where the User checks it in a built copy with the DevTools network tab.
+- Broke: nothing. Kiro Got wrong: tried one terminal command by mistake; the hook blocked it. Nothing was run.
+- PathKit feature used: none.

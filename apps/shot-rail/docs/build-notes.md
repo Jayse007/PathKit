@@ -1,5 +1,32 @@
 # Build notes
 
+## Task 52.1: sources and build notes complete (newest entry, kept at top)
+
+- Done, docs only (`docs/sources.md`, `docs/build-notes.md`). Sources: the app shows three "commonly said" notes, all in `ANGLE_NOTES` in `src/logic/term-text.ts` (low angle, eye level, high angle; overhead has none). Each note's source ids (`effects-low-angle`, `effects-reid-sanders`, `effects-bowen-thompson`) have a row in `docs/sources.md` with claim, source and date checked (2026-11-27). Every other source id used in `term-text.ts` also has a row. No "source needed" row was required. Added a short "Notes shown in the app" section to `sources.md` that maps each note to its rows. No src text changed.
+- Build notes: added the "Spike results summary" section below this entry (S1, S5 with the latest run, S6) and a "Back-filled entries" section with short entries for 7.1, 11.1 and 29.3, written from the test files, `constants.ts`, `sources.md` and `tasks.md`. Existing entries were not changed or moved.
+- Gaps (no entry, and the outcome is not in the repo, so nothing was written for them): 1.1, 2.2 (`package-lock.json` exists, so the install ran, but its output is not recorded), 13 (Phase 0 checkpoint counts), 27 (Phase 1 checkpoint counts), 29.2, 29.6, 31.2, 32.4, 34.2, 36.2, 37.3, 38.2 (the User's approval of the three notes is not written down anywhere), 39.3, 40.3, 43 (P1 checkpoint counts), 44.4, 45.3, 48.3, 49.3. Covered under other headings: 6.1 and 6.2 (measured values in the 6.3 entry), 37.1c (the "Controls by mode ... part B" entry), 41.3 (the same part B entry: new hint wording in `hints-rules.ts`).
+- Not built, so no entry: 36.3 (not done), 36.4 and 36.5 (not done), 37.1b (REMOVED), 46 and 54 (DROPPED), 50 (REPLACED; see the "Task 50 replaced" entry).
+- No code changed. Expected `npm.cmd test` (from `apps\shot-rail`) is unchanged: 44 files, 642 tests. Not run by Kiro.
+
+## Spike results summary
+
+- S1 (tasks 6.1 to 6.3, `test/spike/s1.test.ts`): largest relative step deviation from the mean 0.013681 (1.37%) at step 138. Agreed tolerances: 2% (0.02) per step, and 0.001 m between the sum of all 1920 steps and the road length (measured about 0.000131 m). Values and tolerances dated 2026-11-24. Remap step ratio about 3.0 (2.9999836394771395). Full figures are in the Task 6.3 entry.
+- S5 (tasks 10.1, 10.2, `test/spike/s5.test.ts`): the time is printed and never asserted. Target 100 ms (`S5_TARGET_MS`). Measurements in the order they were recorded:
+  - Task 10.2, single number: 155.03 ms (over the target).
+  - Task 11.2, split timing: total cold 82.88 ms, total warm 20.33 ms (both under).
+  - Task 12.1 run: total cold 154.28 ms (over), total warm 27.01 ms (under).
+  - Latest run, pasted by the User during task 52.1 (date not recorded; the User may add it): total cold 116.66 ms, total warm 44.82 ms. The cold total is above the 100 ms target. The warm total is below it.
+  - The cold total varies between runs and has been both under and over 100 ms. Every warm total so far is under 100 ms.
+- S6 (tasks 11.1, 11.2, `test/spike/s6.test.ts`): Outcome A. Largest difference 0 at tolerance 1e-9 (cam-1 to cam-4, 13440 values each, 0 mismatches). One scene holds every camera; `S6_OUTCOME = 'A'` in `src/logic/scene-set.ts`.
+
+## Back-filled entries (task 52.1)
+
+Written in task 52.1 for tasks that had no entry, from the files only. What broke and what Kiro got wrong at the time are not known, so they are not stated.
+
+- Task 7.1, S2 test: `test/spike/s2.test.ts` builds a keyframed target by hand from the baked subject for displayed frames 0 to 59 and aims a camera at it with `aimAt`; the camera's forward vector must point at the target on every frame. Differs from the task text: the camera is held at (0, 5, 0) by a `followPath` with speed 0 on a small open path (file header), not by a plain fixed position. PathKit features used: `bake`, `evaluateEntity`, `validateScene`, `rotateVec`, `createCurve`, `createArcLengthTable`, `aimAt`, `followPath`.
+- Task 11.1, S6 test: `test/spike/s6.test.ts` bakes a combined scene (one rail camera plus three orbiting cameras, one two-point open rail path) and the same cameras separately (the rail camera with the rail; the three orbit cameras with `PLACEHOLDER_PATH`), and compares all 7 values per camera and frame within 1e-9. The result is recorded in the Task 11.2 entry. PathKit features used: `bake`, `followPath`, `orbitAround`, `aimAt`.
+- Task 29.3, safe-area size: `SAFE_AREA_FRACTION = 0.93` in `src/logic/constants.ts`, from EBU R 95 v1.1 (June 2017), Note 5: action safe is 3.5% on each edge, so 1 - 2 x 0.035 = 0.93. Recorded in `docs/sources.md` as row `ebu-r95`, date checked 2026-11-26. The 5% graphics safe figure is not used. PathKit not used.
+
 ## Task 51.1 fixes (newest entry, kept at top)
 
 - Done, README only: (1) "Run it" now starts with `npm.cmd ci` (from `apps\shot-rail`) plus a sentence that it installs the versions in `package-lock.json` and is needed once on a fresh copy; (2) the "dev script, not tested" sentence is replaced with `npm.cmd run dev` starts a local development server, Vite prints the address, page under /PathKit/shot-rail/; (3) a line under the intro: part of the PathKit repository, Kiroween 2026 hackathon (Skeleton Crew), MIT licence, see LICENSE at the repository top.
