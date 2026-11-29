@@ -1,5 +1,10 @@
 # Build notes
 
+## Task 47.1: palette (newest entry, kept at top)
+
+- Done: new pure `src/view/palette.ts` (no imports): named `#rrggbb` constants by role, `TEXT_PAIRS` (8 text pairs, minimum 4.5), `NON_TEXT_PAIRS` (4 indicator pairs, minimum 3, WCAG 1.4.11), `ColourPair` type. Values copied from `index.html` :root and the view files; no colour differs between places for the same role. No view file, `index.html` or `src/logic` file changed, so `index.html` is still hand-written and the test in 47.2 is what keeps it in step. PathKit not used.
+- Not tested: nothing was run. Views do not import the palette yet. Borders (`#4a515c` on panel is about 2.1:1) and the amber warning left-border are not in the pairs.
+
 ## Task 45.1 change and 45.2: edited shot name and file name tests (newest entry, kept at top)
 
 - Done: requirements.md 13.6 added (an edited shot is named `custom-shot-<local time of last change, YYYYMMDD-HHMMSS>`); tasks.md 45.1 gets 13.6 and one detail line (checkboxes untouched). `capture-name.ts`: new pure `customShotName(when: Date)` (local time, zero-padded, throws naming customShotName for an invalid Date). `main.ts`: `markShotEdited()` sets `shotName = customShotName(new Date())`, called once at the end of `applyMainLens`; the sample-load code (which sets the sample name after `applySettings` returns) and the startup code are unchanged. New `test/logic/capture-name.test.ts`: 19 tests expected (file total expected 41 files, 601 tests).

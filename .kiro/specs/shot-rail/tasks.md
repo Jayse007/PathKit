@@ -504,16 +504,16 @@ Requirement and property numbers refer to `requirements.md` and to the Correctne
     - The User views the strip in a browser in their own way. Kiro states what was not tested.
     - _Requirements: 12.1, 12.4, 25.1, 25.2_
 
-- [ ] 45. Capture
-  - [ ] 45.1 Implement `src/view/capture.ts` and `src/logic/capture-name.ts`
+- [x] 45. Capture
+  - [x] 45.1 Implement `src/view/capture.ts` and `src/logic/capture-name.ts`
     - Pure file name from the shot name and frame (for example `shot-orbit-around-the-car-frame-0120.png`, characters other than letters, digits and hyphens replaced). The view uses the canvas `toBlob` and a plain download link, no library and no network request. A failure shows a message that says what failed and what to do next.
     - An edited shot is named custom-shot-<time of last edit>; a loaded sample is named after the sample.
     - _Requirements: 13.1, 13.2, 13.3, 13.4, 13.5, 13.6_
-  - [-] 45.2 Write the file name tests
+  - [x] 45.2 Write the file name tests
     - "Orbit around the car", frame 120 gives `shot-orbit-around-the-car-frame-0120.png`; frame 0 gives `...-frame-0000.png`; a name with `/`, `:` and spaces gives only allowed characters; an empty name gives `shot-frame-0120.png`.
     - Source line it should catch: remove the character replacement.
     - _Requirements: 13.3_
-  - [~] 45.3 User checkpoint: try Capture
+  - [x] 45.3 User checkpoint: try Capture
     - The User captures a frame in a browser in their own way and checks the file name and the picture. Kiro states that the PNG download was not tested.
     - _Requirements: 13.1, 13.4, 25.1, 25.2_
 
@@ -536,7 +536,7 @@ Requirement and property numbers refer to `requirements.md` and to the Correctne
 ### Phase 4: Design pass (about a third of the work)
 
 - [ ] 47. Palette and contrast
-  - [~] 47.1 Define the palette in `src/view/palette.ts`
+  - [-] 47.1 Define the palette in `src/view/palette.ts`
     - Dark "previz desk" colours as named pairs (text, background) for every text use, with one warm amber accent reserved for warnings. The CSS reads the same values.
     - _Requirements: 17.6, 19.1_
   - [~] 47.2 Write the palette contrast test
