@@ -548,7 +548,7 @@
 - Broke: nothing. Kiro Got wrong: tried one terminal command by mistake; the hook blocked it. Nothing was run.
 - PathKit feature used: none.
 
-## Task 24.2: B2. Spike S5 and licences (file edits done; User checkpoint pending)
+## Task 24.2: B2. Spike S5 and licences (checkpoint reported by the User on 29 November 2026; see the Spike S5 result)
 
 - Done: added `LICENSE-APACHE-2.0.txt` (full Apache-2.0 text, fetched from https://www.apache.org/licenses/LICENSE-2.0.txt, unchanged, with the appendix template left as is). Updated `THIRD_PARTY.md`: two table rows (`@mediapipe/tasks-vision` 1.2.3 and the Hand Landmarker model, both Apache-2.0) and a MediaPipe section (licence file location, model card, Zhang et al. 2020 arXiv:2006.10214, experimental, out-of-scope uses surveillance and identity recognition, metrics note).
 - Model card: the Reviewer read it on 29 November 2026 and recorded the URL and wording in THIRD_PARTY.md. Kiro could not read the PDF.
@@ -560,9 +560,10 @@
   - Decision (User, 29 November 2026): Option A. Requirements 1.10 and 1.11 were reworded: the metrics call to odml.pa.googleapis.com is allowed and disclosed, and it is not blocked. Reason: Google's API terms (section 3(a)) say not to interfere with its monitoring, and the MediaPipe terms make the developer responsible for user consent. Option B (blocking the host, for example with a Content-Security-Policy) was not tested and was not chosen.
   - For task 24.8: the notice wording (Requirement 32.3) is not changed yet. The Reviewer will propose its text when 24.8 starts.
 - Not done yet: Requirement 3.5 also asks the About_Panel and README to state the experimental and out-of-scope points. Not in this task's list; left for the later Tier B wording task.
-- Pending: the User checkpoint (wasm and model load from the app's own folder in a built copy with the network off; metrics). Result to be recorded here when the User reports. Task 24.2 is not complete.
+- Spike S5 checkpoint: reported by the User on 29 November 2026 (see the Spike S5 result above). Closed without a round with the network really switched off. To do in the Task 24.3 webcam check: with the page running and the model loaded, the User switches Wi-Fi off for about 70 seconds and checks that detection still works, so a failed metrics call is shown to break nothing.
 - Spike page: `public/mediapipe-spike.html` (not under src, so a built copy contains it). The User copies `vision_bundle.mjs`, `vision_wasm_internal.js`, `vision_wasm_internal.wasm` and `hand_landmarker.task` into `public/mediapipe/` by hand (git-ignored). Only the non-module wasm pair is needed, because `forVisionTasks` loads the module pair only when its second argument is true (Reviewer's reading of the package code, 29 November 2026).
-- Metrics address: the Reviewer found `https://odml.pa.googleapis.com/v1/log` in `vision_bundle.mjs` 1.2.3, and the code batches events and sends them about every 60 seconds. Open for the User: Requirement 1.10 says requests go only to the app's own origin; that does not match this. Requirement 1.10 and the notice are not changed. Wait for the S5 result and ask the User.
+- Metrics address: the Reviewer found `https://odml.pa.googleapis.com/v1/log` in `vision_bundle.mjs` 1.2.3, and the code batches events and sends them about every 60 seconds. Requirements 1.10 and 1.11 were reworded after the User's Option A decision (see the Spike S5 result). The notice is not changed yet.
 - Broke: nothing known. Nothing run (no terminal). No `.ts` file touched. Files changed in this task: `THIRD_PARTY.md` (MediaPipe section), `public/mediapipe-spike.html` (new), `.gitignore` (two lines added), `docs/build-notes.md` (this entry). Earlier in this task: `LICENSE-APACHE-2.0.txt` (new).
-- Task 24.2 is not complete. Result pending.
+- Task 24.2 box: ticked only when the User confirms.
+- Temporary files: public/mediapipe-spike.html is kept until the Gesture_Lab (Task 24.3) works, then deleted by the User. public/mediapipe/ is git-ignored; whether those files (about 15 MB of wasm and a 7.8 MB model) are committed or copied at build time is decided in Task 24.8, because the deployed app needs them.
 - PathKit feature used: none.
