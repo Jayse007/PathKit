@@ -350,12 +350,12 @@ The plan follows the approved design (option A: four baked laps blended with `le
     - Find out from primary sources whether MediaPipe Tasks usage metrics can be switched off. Record it in the build notes. Ask the User before changing the notice or the network rules.
     - Give the User one `npm.cmd install` line to add `@mediapipe/tasks-vision` 1.2.3 exactly; the User runs it.
     - _Requirements: 2.5, 25.1, 32.8_
-  - [-] 24.2 B2. Spike S5 and licences
+  - [x] 24.2 B2. Spike S5 and licences
     - User checkpoint: the User checks that the wasm and the model load from the app's own folder in a built copy with the network off, and whether the metrics can be switched off.
     - Add the Apache-2.0 text; update `THIRD_PARTY.md` (model card, Zhang et al. 2020 arXiv:2006.10214, experimental, out-of-scope uses).
     - _Requirements: 3.2, 3.3, 3.4, 3.5, 4.9, 33.2_
 
-  - [~] 24.3 B3. Gesture_Lab page
+  - [x] 24.3 B3. Gesture_Lab page
     - Build a page that shows the 21 landmarks and the pose name live. The User tries it on their own webcam and light. If it fails, stop and ask.
     - _Requirements: 25.2, 25.3, 25.6_
 
