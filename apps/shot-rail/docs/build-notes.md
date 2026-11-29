@@ -1,5 +1,10 @@
 # Build notes
 
+## Task 48.1: focus rings and text labels (newest entry, kept at top)
+
+- Done: inventoried every focusable element (index.html and the view files). The one global `:focus-visible` rule in `index.html` (2px solid `var(--focus)`, 2px offset) already covers all of them: no view file sets `outline`, `outline:none` or `overflow:hidden`, and no parent clips the ring (the About dialog's `overflow-y:auto` leaves 8px of header padding around Close, the ring needs 4px). So no ring was missing and no inline style was changed. Only change: a comment above the rule in `index.html` with the hand-worked ring contrast (page 11.3:1, panel 10.4:1, view 9.8:1, control 8.5:1, all above 3:1). No colour, size, text, `src/logic` or `palette.ts` change. Every control has a visible text label except the main view `#stage` (focusable, only an aria-label); left unchanged, decision with the User (an in-flow heading adds about 28px of height).
+- Found: task 48.2 names `src/view/styles.css`, which does not exist (the CSS is in `index.html`); and the severity wording lives in `motion-check-model.ts`/`findings.ts`, `motion-check.ts` has only `Warning`. Not tested: nothing was run, no browser opened (real ring look, the ring next to the 2px pressed-button border and the main tile border, the focus ring on the scrollable About dialog). Tile rows in the camera list have no gap, so a ring overlaps the next row by up to 4px (not changed).
+
 ## Task 50 replaced; tasks 36.4 and 36.5 added (newest entry, kept at top)
 
 - Done: on 29 November 2026 the User replaced task 50 (Visual polish rounds). Why: the interface polish is a design pass with the Reviewer after 36.3. Kiro builds each agreed change from a spec task, starting at 36.4. There are no screenshot rounds with Kiro. In tasks.md, task 50 is retitled "REPLACED", and 50.1 to 50.3 are optional (`[ ]*`) and retitled "REPLACED". Two tasks were added after 36.3: 36.4 (build the agreed layout and style changes) and 36.5 (User checkpoint: view the polished interface).

@@ -541,17 +541,17 @@ Requirement and property numbers refer to `requirements.md` and to the Correctne
 
 ### Phase 4: Design pass (about a third of the work)
 
-- [ ] 47. Palette and contrast
-  - [ ] 47.1 Define the palette in `src/view/palette.ts`
+- [x] 47. Palette and contrast
+  - [x] 47.1 Define the palette in `src/view/palette.ts`
     - Dark "previz desk" colours as named pairs (text, background) for every text use, with one warm amber accent reserved for warnings. The CSS reads the same values.
     - _Requirements: 17.6, 19.1_
-  - [-] 47.2 Write the palette contrast test
+  - [x] 47.2 Write the palette contrast test
     - Every declared text and background pair has a ratio of at least `CONTRAST_MIN_RATIO` (4.5). The amber on its background is included. The test names the pair on failure.
     - Source line it should catch: lighten a background colour so one pair falls below 4.5.
     - _Requirements: 19.1, 19.2 (design Property 14)_
 
 - [ ] 48. Focus rings and colour-free meaning
-  - [~] 48.1 Add focus rings and text labels
+  - [-] 48.1 Add focus rings and text labels
     - A visible focus ring on every focusable control. Severity, mode and selection are shown with text or shape as well as colour.
     - _Requirements: 19.3, 19.4, 9.5_
   - [~] 48.2 Write the stylesheet check
