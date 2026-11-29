@@ -10,6 +10,8 @@ export const PANEL_BACKGROUND = '#1b1f25';
 export const VIEW_BACKGROUND = '#20242a'; // the 3D views and the stage overview
 export const CONTROL_BACKGROUND = '#2a2f37'; // select, number input and button
 export const BORDER = '#4a515c'; // panel border, tile border, ground-grid lines
+// Plain BORDER (#4a515c) is 2.07:1 on the panel, so the input boxes need a lighter edge to reach 3:1 (WCAG 1.4.11).
+export const CONTROL_BORDER = '#707986'; // inputs, menus and buttons
 
 // Text (index.html --text, --text-muted).
 export const TEXT = '#f2f2f2';
@@ -29,6 +31,7 @@ export const RAIL = '#6fa8ff';
 export const WARNING = '#ffb000';
 
 // Findings mark on the timeline (timeline.ts MARK_COLOUR). A non-text indicator: each finding is also listed as text.
+// It passes 3:1 on the panel by about 0.04 and each finding is also listed as text, so the colour is left as it is.
 export const FINDING_MARK = '#c0392b';
 
 // Ground grid (main-view.ts, coverage-grid.ts, shot-strip.ts).
@@ -76,4 +79,6 @@ export const NON_TEXT_PAIRS: readonly ColourPair[] = [
   { label: 'focus ring on page', foreground: FOCUS_RING, background: PAGE_BACKGROUND },
   { label: 'main tile border on caption background', foreground: MAIN_CAMERA, background: CAPTION_BACKGROUND },
   { label: 'findings mark on panel', foreground: FINDING_MARK, background: PANEL_BACKGROUND },
+  { label: 'control border on panel', foreground: CONTROL_BORDER, background: PANEL_BACKGROUND },
+  { label: 'control border on control', foreground: CONTROL_BORDER, background: CONTROL_BACKGROUND },
 ];

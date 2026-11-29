@@ -407,6 +407,12 @@ Requirement and property numbers refer to `requirements.md` and to the Correctne
   - [ ] 36.3 Revisit the layout when every region exists
     - Plan with the User how everything fits one screen in a full-screen PC window. PC only; phones are not a target.
     - _Requirements: 17.1, 17.2, 17.3, 17.4, 17.5_
+  - [~] 36.4 Build the agreed layout and style changes
+    - Written after 36.3 as one spec task per change group, from the plan the User and the Reviewer agree. Change the stylesheet, layout and view code only; do not change src/logic, and the pure rules keep their tests.
+    - _Requirements: 17.1 to 17.6, 17.9_
+  - [~] 36.5 User checkpoint: view the polished interface
+    - The User views the interface in a browser at full-screen PC size and reports problems. Kiro states what was not tested.
+    - _Requirements: 17.1 to 17.6, 25.1, 25.2_
 
 - [ ] 37. Controls and keyboard wiring
   - [x] 37.1 Implement `src/view/controls.ts`
@@ -536,10 +542,10 @@ Requirement and property numbers refer to `requirements.md` and to the Correctne
 ### Phase 4: Design pass (about a third of the work)
 
 - [ ] 47. Palette and contrast
-  - [-] 47.1 Define the palette in `src/view/palette.ts`
+  - [ ] 47.1 Define the palette in `src/view/palette.ts`
     - Dark "previz desk" colours as named pairs (text, background) for every text use, with one warm amber accent reserved for warnings. The CSS reads the same values.
     - _Requirements: 17.6, 19.1_
-  - [~] 47.2 Write the palette contrast test
+  - [-] 47.2 Write the palette contrast test
     - Every declared text and background pair has a ratio of at least `CONTRAST_MIN_RATIO` (4.5). The amber on its background is included. The test names the pair on failure.
     - Source line it should catch: lighten a background colour so one pair falls below 4.5.
     - _Requirements: 19.1, 19.2 (design Property 14)_
@@ -568,14 +574,15 @@ Requirement and property numbers refer to `requirements.md` and to the Correctne
     - The User turns on the system reduced-motion setting and checks that interface changes jump while the car's speed pattern stays the same. Kiro states what was not tested.
     - _Requirements: 19.5, 19.6, 25.1_
 
-- [ ] 50. Visual polish rounds
-  - [~] 50.1 User checkpoint: screenshots, round 1
+- [ ] 50. REPLACED Visual polish rounds
+  - Replaced on 29 November 2026 by the User: the interface polish is done as a design pass with the Reviewer, after task 36.3. Kiro builds each agreed change from a spec task (36.4). No screenshot rounds with Kiro.
+  - [ ]* 50.1 REPLACED User checkpoint: screenshots, round 1
     - The User sends screenshots of Angle mode and Move mode. Kiro lists what to improve.
     - _Requirements: 17.6, 25.2_
-  - [~] 50.2 Apply round 1 changes
+  - [ ]* 50.2 REPLACED Apply round 1 changes
     - Change the stylesheet and layout only. Do not change logic.
     - _Requirements: 17.6, 17.9_
-  - [~] 50.3 User checkpoint: screenshots, round 2
+  - [ ]* 50.3 REPLACED User checkpoint: screenshots, round 2
     - The User sends new screenshots and approves or asks for another round. Kiro states what was not tested.
     - _Requirements: 17.6, 25.1, 25.2_
 

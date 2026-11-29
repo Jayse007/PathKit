@@ -1,5 +1,15 @@
 # Build notes
 
+## Task 50 replaced; tasks 36.4 and 36.5 added (newest entry, kept at top)
+
+- Done: on 29 November 2026 the User replaced task 50 (Visual polish rounds). Why: the interface polish is a design pass with the Reviewer after 36.3. Kiro builds each agreed change from a spec task, starting at 36.4. There are no screenshot rounds with Kiro. In tasks.md, task 50 is retitled "REPLACED", and 50.1 to 50.3 are optional (`[ ]*`) and retitled "REPLACED". Two tasks were added after 36.3: 36.4 (build the agreed layout and style changes) and 36.5 (User checkpoint: view the polished interface).
+- Not changed: no code, no task status, no requirement. Nothing was run.
+
+## Task 47.1 decisions and 47.2: palette contrast test (newest entry, kept at top)
+
+- Done: (1) `palette.ts`: new `CONTROL_BORDER` `#707986` (plain BORDER `#4a515c` is 2.07:1 on the panel); a comment on `FINDING_MARK` (passes 3:1 by about 0.04, findings also listed as text, colour kept); two new `NON_TEXT_PAIRS` (now 6): control border on panel 3.76:1 and on control background 3.06:1 (worked by hand: L(#707986) about 0.188, L(#1b1f25) about 0.0135, L(#2a2f37) about 0.0280). (2) `index.html`: `--control-border: #707986` in :root; the one shared `select, input[type="number"], button` rule now uses `var(--control-border)`. Panels, tiles, the mode hint and the About dialog keep `var(--border)`. (3) New `test/view/palette.test.ts`: 20 tests expected (8 text pairs, 6 non-text pairs, 3 hand ratios, 3 drift: view files found, ten :root variables equal the palette, every `#rrggbb` / `0xrrggbb` in index.html and the view files is a palette colour). Expected totals: 42 files, 623 tests.
+- Not checked in a browser: how the lighter control borders look, every control's border (the pressed-button 2px focus-colour border rule is untouched), focus rings next to the new borders. Not changed: the tile and strip buttons in `coverage-grid.ts` and `shot-strip.ts` set their own `#4a515c` borders in JS (still in the palette). Nothing was run.
+
 ## Task 47.1: palette (newest entry, kept at top)
 
 - Done: new pure `src/view/palette.ts` (no imports): named `#rrggbb` constants by role, `TEXT_PAIRS` (8 text pairs, minimum 4.5), `NON_TEXT_PAIRS` (4 indicator pairs, minimum 3, WCAG 1.4.11), `ColourPair` type. Values copied from `index.html` :root and the view files; no colour differs between places for the same role. No view file, `index.html` or `src/logic` file changed, so `index.html` is still hand-written and the test in 47.2 is what keeps it in step. PathKit not used.

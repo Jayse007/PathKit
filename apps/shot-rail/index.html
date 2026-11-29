@@ -14,6 +14,7 @@
         --view-bg: #20242a; /* the same dark as the 3D views */
         --control-bg: #2a2f37;
         --border: #4a515c;
+        --control-border: #707986; /* inputs, menus and buttons: 3.76:1 on the panel, 3.06:1 on the control background */
         --text: #f2f2f2;
         --text-muted: #b4bcc8;
         --focus: #2ee6c4; /* the main-camera teal; amber is kept free for warnings */
@@ -117,7 +118,7 @@
       button {
         background: var(--control-bg);
         color: var(--text);
-        border: 1px solid var(--border);
+        border: 1px solid var(--control-border);
         border-radius: 3px;
         padding: 4px 8px;
         font: inherit;
