@@ -589,7 +589,7 @@ Requirement and property numbers refer to `requirements.md` and to the Correctne
 ### Phase 5: Manual and final
 
 - [ ] 51. README
-  - [x] 51.1 Write `apps/shot-rail/README.md` (the only existing file that changes)
+  - [-] 51.1 Write `apps/shot-rail/README.md` (the only existing file that changes)
     - Describe the app, repeat the same honest limits as the About_Panel, list every stored key (`shot-rail:hintSeenAngle`, `shot-rail:hintSeenMove`, `shot-rail:thirdsGuideOn`, `shot-rail:safeAreaGuideOn`), and say that "Shot Rail" is a working name that is not trademark-checked.
     - _Requirements: 2.10, 20.4, 21.6, 24.3_
   - [~] 51.2 User checkpoint: read the README

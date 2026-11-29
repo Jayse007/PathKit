@@ -2,6 +2,8 @@
 
 Shot Rail is demo app 1 for PathKit. It is a small camera-planning tool that runs in the browser. A car drives along a road. You place cameras around it and look at the shots they give. It uses only the public interface of PathKit (`packages/pathkit/src/index.ts`) for its motion.
 
+Part of the PathKit repository, built for the Kiroween 2026 hackathon (Skeleton Crew category). MIT licence: see LICENSE at the top of the repository.
+
 "Shot Rail" is a working name. It has not been checked for trademarks.
 
 ## What it does
@@ -49,11 +51,14 @@ No other key is stored.
 Run these from the `apps/shot-rail` folder in Windows PowerShell. They use `npm.cmd` because PowerShell blocks `npm.ps1`.
 
 ```
+npm.cmd ci
 npm.cmd test
 npm.cmd run build
 ```
 
-`npm.cmd test` runs the tests once. `npm.cmd run build` makes a production build. The package also has a `dev` script (`vite`), but Kiro did not test the dev server.
+`npm.cmd ci` installs the exact versions listed in `package-lock.json`. It is needed once on a fresh copy of the repository.
+
+`npm.cmd test` runs the tests once. `npm.cmd run build` makes a production build. `npm.cmd run dev` starts a local development server; Vite prints the address (the page is under /PathKit/shot-rail/).
 
 ## Dependencies
 

@@ -1,5 +1,10 @@
 # Build notes
 
+## Task 51.1 fixes (newest entry, kept at top)
+
+- Done, README only: (1) "Run it" now starts with `npm.cmd ci` (from `apps\shot-rail`) plus a sentence that it installs the versions in `package-lock.json` and is needed once on a fresh copy; (2) the "dev script, not tested" sentence is replaced with `npm.cmd run dev` starts a local development server, Vite prints the address, page under /PathKit/shot-rail/; (3) a line under the intro: part of the PathKit repository, Kiroween 2026 hackathon (Skeleton Crew), MIT licence, see LICENSE at the repository top.
+- No code changed. Expected `npm.cmd test` (from `apps\shot-rail`) is unchanged: 44 files, 642 tests. Not run.
+
 ## Task 51.1: README (newest entry, kept at top)
 
 - Done: rewrote `README.md` (it was one placeholder line). Sections: what the app is and the working-name notice (not trademark-checked), what it does, honest limits, stored settings (table of the four keys), run commands (`npm.cmd test`, `npm.cmd run build`), dependencies, notes. The limits repeat the User-approved About panel text (`src/view/about-panel-rules.ts`, approved 28 November 2026), plus the label cut-off note (`CUTOFF_NOTE`, `term-text.ts`). Keys confirmed against `STORAGE_KEYS` in `src/logic/constants.ts`; the only readSetting/writeSetting callers (`guides.ts`, `hints.ts`) use those four.
