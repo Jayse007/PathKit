@@ -547,3 +547,12 @@
 - Consequence: the Requirement 32.3 notice (MediaPipe sends usage metrics to Google) stays accurate. Nothing was changed: not the notice, network rules, About text, README or spec. Open for the User: the "self-hosted, nothing leaves the device" claims and any network-off check (Spike S5) must allow for this call; Task 24.2 is where the User checks it in a built copy with the DevTools network tab.
 - Broke: nothing. Kiro Got wrong: tried one terminal command by mistake; the hook blocked it. Nothing was run.
 - PathKit feature used: none.
+
+## Task 24.2: B2. Spike S5 and licences (file edits done; User checkpoint pending)
+
+- Done: added `LICENSE-APACHE-2.0.txt` (full Apache-2.0 text, fetched from https://www.apache.org/licenses/LICENSE-2.0.txt, unchanged, with the appendix template left as is). Updated `THIRD_PARTY.md`: two table rows (`@mediapipe/tasks-vision` 1.2.3 and the Hand Landmarker model, both Apache-2.0) and a MediaPipe section (licence file location, model card, Zhang et al. 2020 arXiv:2006.10214, experimental, out-of-scope uses surveillance and identity recognition, metrics note).
+- Not verified by Kiro: the model card PDF could not be read here (tool reads text only). The "Apache-2.0", "experimental" and "out-of-scope" wording follows Requirements 3.4 and 3.5. The User should check it against the model card before shipping. The exact model card URL is not yet recorded. The date is not recorded (Kiro has no clock).
+- Not done yet: Requirement 3.5 also asks the About_Panel and README to state the experimental and out-of-scope points. Not in this task's list; left for the later Tier B wording task.
+- Pending: the User checkpoint (wasm and model load from the app's own folder in a built copy with the network off; metrics). Result to be recorded here when the User reports. Task 24.2 is not complete.
+- Broke: nothing known. Nothing run (no terminal). No `.ts` file touched.
+- PathKit feature used: none.

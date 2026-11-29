@@ -7,6 +7,15 @@
 | Vite | 7.3.8 | MIT |
 | Vitest | 3.2.7 | MIT |
 | TypeScript | 5.9.3 | Apache-2.0 |
+| @mediapipe/tasks-vision | 1.2.3 | Apache-2.0 |
+| Hand Landmarker model (hand_landmarker.task) | per model card | Apache-2.0 |
+
+## MediaPipe (Tier B, hand gestures)
+
+- `@mediapipe/tasks-vision` 1.2.3 is Apache-2.0. The package contains no LICENSE or NOTICE file, so the full licence text is kept in this app at `LICENSE-APACHE-2.0.txt`. The wasm files are self-hosted from the app's own folder.
+- Hand Landmarker model: Apache-2.0 according to Google's model card. Research reference: Zhang et al., "MediaPipe Hands: On-device Real-time Hand Tracking", 2020, arXiv:2006.10214 (https://arxiv.org/abs/2006.10214).
+- The model card marks the model experimental. Out-of-scope uses: surveillance and identity recognition. This app uses it only to read hand poses for the Stage controls and does not store or send camera images.
+- MediaPipe Tasks may send usage metrics to Google, and no way to switch this off was found (docs/build-notes.md, Task 24.1).
 
 ## Facts and sources
 
