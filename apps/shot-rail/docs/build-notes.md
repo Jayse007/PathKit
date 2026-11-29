@@ -1,5 +1,10 @@
 # Build notes
 
+## Task 49.2: reduced-motion tests (newest entry, kept at top)
+
+- Done: rewrote `test/logic/motion-preference.test.ts`, 12 tests: 6 `transitionMs` rows (base 200, 0, 350, each with reduced true and false); 4 RangeError rows (-1, NaN, Infinity, -Infinity, reduced false; each also checks the message contains `transitionMs`); 1 source check that no file in `src/logic/*.ts`, `timeline.ts`, `camera-rig.ts`, `frame-remap.ts` or `playback.ts` (other than `motion-preference.ts`) mentions `motion-preference`, `transitionMs`, `prefers-reduced-motion` or `reducedMotion` outside comments, and that the four named files were found; 1 CSS text check that the `@media (prefers-reduced-motion: reduce)` block in `index.html` (found by brace counting) has `transition-duration: 0s`, `animation-duration: 0s` and `scroll-behavior: auto`, listing any that are missing. No src file changed. Expected totals: 44 files, 642 tests (630 + 12).
+- Not tested: nothing was run. No browser was opened. I (the Reviewer) will check it in one. Not checked: the real system setting, matchMedia, the `data-reduced-motion` attribute being set, the CSS taking effect, playback speed. The CSS and source checks are plain text matches.
+
 ## Task 49.1: reduced motion (newest entry, kept at top)
 
 - Done: new pure `src/logic/motion-preference.ts` (`transitionMs(baseMs, reduced)`: 0 when reduced, else `baseMs`; RangeError for a negative or non-finite base). New `src/view/motion-preference-view.ts` (`createMotionPreference()`: reads `matchMedia('(prefers-reduced-motion: reduce)')` if present, sets `data-reduced-motion` on `<html>`, listens for `change`). `main.ts` calls it first in `start()`. `index.html` has a `prefers-reduced-motion: reduce` block and the same rule for `html[data-reduced-motion="true"]` (transition and animation duration 0s, scroll-behavior auto). No toggle and no storage key (the spec asks for none; `STORAGE_KEYS` has no motion key).

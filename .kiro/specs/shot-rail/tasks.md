@@ -563,10 +563,10 @@ Requirement and property numbers refer to `requirements.md` and to the Correctne
     - _Requirements: 19.3, 18.2, 25.1_
 
 - [ ] 49. Reduced motion
-  - [-] 49.1 Implement `src/logic/motion-preference.ts` and wire it
+  - [x] 49.1 Implement `src/logic/motion-preference.ts` and wire it
     - Pure `transitionMs(base, reduced)` gives 0 when reduced. Interface transitions (mode switch, panel open and close) use it, and the CSS has a `prefers-reduced-motion: reduce` rule. The Frame_Remap and playback speed do not read it.
     - _Requirements: 19.5, 19.6, 3.4_
-  - [~] 49.2 Write the reduced-motion tests
+  - [-] 49.2 Write the reduced-motion tests
     - `transitionMs(200, true)` is 0 and `transitionMs(200, false)` is 200. The remap table of Task 5 gives the same values whether reduced is true or false (the remap function takes no such argument).
     - Source line it should catch: make `transitionMs` ignore `reduced`.
     - _Requirements: 19.5, 19.6_
