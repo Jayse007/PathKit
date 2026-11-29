@@ -13,9 +13,10 @@
 ## MediaPipe (Tier B, hand gestures)
 
 - `@mediapipe/tasks-vision` 1.2.3 is Apache-2.0. The package contains no LICENSE or NOTICE file, so the full licence text is kept in this app at `LICENSE-APACHE-2.0.txt`. The wasm files are self-hosted from the app's own folder.
-- Hand Landmarker model: Apache-2.0 according to Google's model card. Research reference: Zhang et al., "MediaPipe Hands: On-device Real-time Hand Tracking", 2020, arXiv:2006.10214 (https://arxiv.org/abs/2006.10214).
-- The model card marks the model experimental. Out-of-scope uses: surveillance and identity recognition. This app uses it only to read hand poses for the Stage controls and does not store or send camera images.
-- MediaPipe Tasks may send usage metrics to Google, and no way to switch this off was found (docs/build-notes.md, Task 24.1).
+- Hand Landmarker model: Apache-2.0 according to Google's model card "Model Card Hand Tracking (Lite_Full) with Fairness Oct 2021", https://storage.googleapis.com/mediapipe-assets/Model%20Card%20Hand%20Tracking%20(Lite_Full)%20with%20Fairness%20Oct%202021.pdf (read by the Reviewer on 29 November 2026). The model file comes from the link on Google's Hand Landmarker page: https://huggingface.co/litert-community/MediaPipe-HandLandmarker-Full. File SHA-256: to be recorded by the User during Task 24.2. Research reference: Zhang et al., "MediaPipe Hands: On-device Real-time Hand Tracking", 2020, arXiv:2006.10214 (https://arxiv.org/abs/2006.10214).
+- The model card says the model is meant for experimental usage. Out of scope uses: counting hands in a crowd; gloves or occlusions; hands holding objects or with decoration (jewellery, tattoo, henna); any form of surveillance or identity recognition. This app uses the model only to read hand poses for the Stage controls and does not store or send camera images.
+- The MediaPipe APIs Terms of Service (https://developers.google.com/edge/mediapipe/legal/tos) apply alongside Apache-2.0. They make the app developer responsible for informed consent from users about Google's processing of MediaPipe metrics. The Requirement 32.3 notice is how the app does this.
+- MediaPipe Tasks sends usage metrics to Google. Google's privacy notice (https://developers.google.com/edge/mediapipe/solutions/privacy) describes no way to switch this off, and none was found (docs/build-notes.md, Task 24.1). The Reviewer found the address https://odml.pa.googleapis.com/v1/log in the package file vision_bundle.mjs.
 
 ## Facts and sources
 
