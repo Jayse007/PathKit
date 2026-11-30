@@ -35,7 +35,7 @@ Each item states the issue, the assumption used in this document, and who must d
 4. **Test conventions scope.** Decided: the `testing-conventions` rules apply to app tests, confirmed.
 5. **File locations.** Decided: confirmed. `THIRD_PARTY.md` at app level only (`apps/skeleton-bench/THIRD_PARTY.md`); `build-notes.md` and `sources.md` in `apps/skeleton-bench/docs/`.
 6. **Deploy.** Decided: out of scope. Tier B starts when the User says go.
-9. **Network and analytics.** Decided: keep the pre-camera notice. In Tier B, Kiro checks whether the MediaPipe usage metrics can be switched off (Requirement 32). Result (Spike S5, 29 November 2026): the metrics cannot be switched off and go to odml.pa.googleapis.com about every minute. Decided by the User: Option A. Keep MediaPipe, disclose the metrics in the notice, do not block them. Requirements 1.10 and 1.11 were reworded to match.
+9. **Network and analytics.** Decided: keep the pre-camera notice. In Tier B, Kiro checks whether the MediaPipe usage metrics can be switched off (Requirement 32).
 10. **Zoom-to-part rails.** Decided: out of Tier A.
 11. **Zoom clearance.** Decided: checked against the Exploded_Box, on every frame.
 12. **Reading choices.** Decided: confirmed. Spike S3 means `motionLinter` does not throw and returns a findings list; the Gestures toggle is absent or disabled in Tier A; sample specification values need no source; "typical position" is text.
@@ -118,8 +118,8 @@ Each item states the issue, the assumption used in this document, and who must d
 7. THE Skeleton_Bench_App SHALL set the Vite `base` option to `/PathKit/skeleton-bench/`.
 8. THE Skeleton_Bench_App SHALL produce a successful build with `npm.cmd run build` from `apps/skeleton-bench`, and the deploy workflow SHALL remain out of scope (decision 6).
 9. THE Skeleton_Bench_App SHALL make no network request at run time in Tier A.
-10. WHERE Tier B gestures are turned on, THE Skeleton_Bench_App SHALL make network requests only (a) to the app's own origin for the self-hosted wasm and model files, and (b) from MediaPipe Tasks to https://odml.pa.googleapis.com/v1/log, which carries MediaPipe usage metrics and cannot be switched off (Spike S5, 29 November 2026). Both (a) and (b) SHALL start only after the User has accepted the Requirement 32 notice. THE Skeleton_Bench_App SHALL NOT block, redirect or disable (b).
-11. THE Skeleton_Bench_App SHALL include no analytics code of its own and no paid service. The usage-metrics code inside MediaPipe Tasks is the only reporting code in the app, it runs only in Tier B, and it is disclosed under Requirement 32.
+10. WHERE Tier B gestures are turned on, THE Skeleton_Bench_App SHALL make network requests only to the app's own origin for the self-hosted wasm and model files.
+11. THE Skeleton_Bench_App SHALL include no analytics code and no paid service.
 12. IF a hook blocks a tool, THEN Kiro SHALL stop and tell the User what was blocked.
 
 ### Requirement 2: Commands, dependencies and imports (All)

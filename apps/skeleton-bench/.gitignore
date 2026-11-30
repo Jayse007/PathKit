@@ -1,6 +1,2 @@
 node_modules
 dist
-
-# Large MediaPipe files copied by hand for Spike S5; whether to commit them is decided in Task 24.8
-
-public/mediapipe/

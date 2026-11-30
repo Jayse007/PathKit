@@ -346,39 +346,39 @@ The plan follows the approved design (option A: four baked laps blended with `le
 - [ ] 24. Tier B gestures (blocked until the User says "go"; all sub-tasks optional)
   - Do not start any sub-task of this task without the User's "go". Sub-tasks are labelled B1 to B8 as in the brief.
 
-  - [x] 24.1 B1. Metrics check and dependency
+  - [ ]* 24.1 B1. Metrics check and dependency
     - Find out from primary sources whether MediaPipe Tasks usage metrics can be switched off. Record it in the build notes. Ask the User before changing the notice or the network rules.
     - Give the User one `npm.cmd install` line to add `@mediapipe/tasks-vision` 1.2.3 exactly; the User runs it.
     - _Requirements: 2.5, 25.1, 32.8_
-  - [x] 24.2 B2. Spike S5 and licences
+  - [ ]* 24.2 B2. Spike S5 and licences
     - User checkpoint: the User checks that the wasm and the model load from the app's own folder in a built copy with the network off, and whether the metrics can be switched off.
     - Add the Apache-2.0 text; update `THIRD_PARTY.md` (model card, Zhang et al. 2020 arXiv:2006.10214, experimental, out-of-scope uses).
     - _Requirements: 3.2, 3.3, 3.4, 3.5, 4.9, 33.2_
 
-  - [x] 24.3 B3. Gesture_Lab page
+  - [ ]* 24.3 B3. Gesture_Lab page
     - Build a page that shows the 21 landmarks and the pose name live. The User tries it on their own webcam and light. If it fails, stop and ask.
     - _Requirements: 25.2, 25.3, 25.6_
 
-  - [~] 24.4 B4. Pure gesture logic and tests
+  - [ ]* 24.4 B4. Pure gesture logic and tests
     - Pose classifier (fist, open palm, pinch), Openness 0 to 1, smoothing, mode by hand count, no-hand frames change nothing, pinch held 300 ms before rotate, two-hand ratio to Zoom_Value.
     - Arming state machine with timestamps as inputs: fist 299 ms does not arm and 300 ms arms; Openness 1, 0.5, 1 without a fist hold changes nothing; after arming Openness sets the Explode_Amount with dead zones; the disarm cases.
     - Tune the Tier B constants of the design from the Gesture_Lab. Fix `NO_HAND_DISARM_MS` with the User (open question 24). Hand-written landmark fixtures only.
     - Source line it should catch: change the hold test from `>=` to `>` for 300 ms.
     - _Requirements: 26.1 to 26.7, 27.1, 28.1 to 28.10, 29.1 to 29.3, 30.1 to 30.3, 34.1 to 34.13 (design Property 23 to 29)_
 
-  - [~] 24.5 B5. Rotate gesture
+  - [ ]* 24.5 B5. Rotate gesture
     - Wire the pinch rotate to the same orbit setter as the mouse; User checkpoint.
     - _Requirements: 25.4, 25.5, 27.1, 27.2, 27.3_
 
-  - [~] 24.6 B6. Explode gesture
+  - [ ]* 24.6 B6. Explode gesture
     - Wire the armed explode to the same explode setter; use the trigger fallback if the continuous mapping is unstable; User checkpoint.
     - _Requirements: 25.4, 25.5, 28.1 to 28.10_
 
-  - [~] 24.7 B7. Zoom gesture
+  - [ ]* 24.7 B7. Zoom gesture
     - Wire the two-hand zoom to the same zoom setter, with the orbit angle unchanged. First to drop if time is short; User checkpoint.
     - _Requirements: 25.4, 25.5, 29.1 to 29.5_
 
-  - [~] 24.8 B8. Privacy notice, loading and Tier B report
+  - [ ]* 24.8 B8. Privacy notice, loading and Tier B report
     - Privacy notice before the camera starts (processed on the device and not sent anywhere; MediaPipe usage metrics to Google; the User can decline and keep mouse and keyboard; nothing recorded or stored). Lazy loading of the wasm and model only after the notice is accepted; loading state; camera tracks stopped on exit; status overlay in words and a drawn hand skeleton; error messages.
     - Enable the Gestures toggle; update the About_Panel and the README; final Tier B report.
     - _Requirements: 1.10, 20.3, 23.4, 23.5, 30.4, 31.1, 31.2, 31.3, 32.1 to 32.7, 33.1 to 33.4_

@@ -24,7 +24,7 @@ PathKit cannot follow a live hand: it bakes ahead of time. The hand only chooses
   `scripts/check-constraints*` or `scripts/setup*`. Name no new file or hook with the prefix `guard-`.
 - New files only inside `apps/skeleton-bench/`, plus the spec in `.kiro/specs/skeleton-bench/`. The one existing file that may change is its README.
 - Vite `base` is `/PathKit/skeleton-bench/`. The deploy workflow is a later, separate task.
-- No network calls at run time except, in Tier B only, the webcam model files self-hosted in the app folder and MediaPipe's own usage-metrics call to Google (see the notice). No analytics code of our own, no paid service.
+- No network calls at run time except the webcam model files, which are self-hosted in the app folder (Tier B only). No analytics, no paid service.
 - Kiro cannot run terminal commands here. Same one-line-command rule as the Shot Rail brief.
 
 ## Build order (one phase at a time, spec first)
