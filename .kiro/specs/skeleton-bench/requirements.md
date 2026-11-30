@@ -50,6 +50,7 @@ Each item states the issue, the assumption used in this document, and who must d
 21. **Camera mechanism.** Decided: option A, approved by the User: four Orbit_Laps at distances 6.5, 5.2, 3.9 and 2.6 m, and zoom blends two neighbouring laps with PathKit `lerp` and `slerp`.
 22. **Rounding of the angle to a frame.** Decided: nearest whole frame, .5 rounds up, then wrapped into the lap (359.9 degrees gives frame 0, 0.4 degrees gives frame 0).
 23. **Tour and the view pair.** Decided: the Tour camera stays outside the Exploded_Box on every frame, and when the Tour stops or ends the view returns to the earlier orbit angle and Zoom_Value.
+25. **Tier B hand gestures.** Decided by the User on 30 November 2026: dropped. Reason: the remaining time goes to the interface quality of both apps. The MediaPipe investigation is kept in the git history.
 
 ## Glossary
 
@@ -118,7 +119,7 @@ Each item states the issue, the assumption used in this document, and who must d
 7. THE Skeleton_Bench_App SHALL set the Vite `base` option to `/PathKit/skeleton-bench/`.
 8. THE Skeleton_Bench_App SHALL produce a successful build with `npm.cmd run build` from `apps/skeleton-bench`, and the deploy workflow SHALL remain out of scope (decision 6).
 9. THE Skeleton_Bench_App SHALL make no network request at run time in Tier A.
-10. WHERE Tier B gestures are turned on, THE Skeleton_Bench_App SHALL make network requests only to the app's own origin for the self-hosted wasm and model files.
+10. DROPPED (Tier B): WHERE Tier B gestures are turned on, THE Skeleton_Bench_App SHALL make network requests only to the app's own origin for the self-hosted wasm and model files.
 11. THE Skeleton_Bench_App SHALL include no analytics code and no paid service.
 12. IF a hook blocks a tool, THEN Kiro SHALL stop and tell the User what was blocked.
 
@@ -479,7 +480,7 @@ Each item states the issue, the assumption used in this document, and who must d
 10. THE Skeleton_Bench_App SHALL give the User access to the About_Panel from the main screen.
 11. WHEN the About_Panel is open and the User presses Escape, THE Skeleton_Bench_App SHALL close the panel and move focus to the About button, and that key press SHALL NOT clear the Part selection. When the panel is closed, Escape clears the selection as in Requirement 14.
 
-### Requirement 25: Tier B gate and Gesture_Lab (Tier B)
+### Requirement 25: DROPPED (30 November 2026): Tier B gate and Gesture_Lab (Tier B)
 
 **User Story:** As the User, I want to try the hand tracking on my own webcam and light first, so that I know it works before gestures are built.
 
@@ -492,7 +493,7 @@ Each item states the issue, the assumption used in this document, and who must d
 5. THE Skeleton_Bench_App SHALL keep a mouse or keyboard twin for every gesture, and each twin SHALL already exist from Tier A.
 6. IF the User's webcam test in the Gesture_Lab fails, THEN THE Kiro SHALL stop and ask the User before building the gesture that depends on it.
 
-### Requirement 26: Gesture modes and poses (Tier B)
+### Requirement 26: DROPPED (30 November 2026): Gesture modes and poses (Tier B)
 
 **User Story:** As a user, I want the number of hands and the pose to pick the mode, so that gestures do not clash.
 
@@ -506,7 +507,7 @@ Each item states the issue, the assumption used in this document, and who must d
 6. THE Pose_Classifier SHALL compute Openness from 0 for a fist to 1 for an open palm.
 7. THE Pose_Classifier SHALL be our own pure code, and the Skeleton_Bench_App SHALL use no second model.
 
-### Requirement 27: Rotate gesture (Tier B)
+### Requirement 27: DROPPED (30 November 2026): Rotate gesture (Tier B)
 
 **User Story:** As a user, I want to pinch and drag to turn the Machine, so that I can rotate without touching the mouse.
 
@@ -516,7 +517,7 @@ Each item states the issue, the assumption used in this document, and who must d
 2. WHILE rotate is active, WHEN the hand moves, THE Skeleton_Bench_App SHALL convert the movement to an angle and then to a whole frame of the Orbit_Lap.
 3. WHEN the pinch ends, THE Skeleton_Bench_App SHALL stop rotate and keep the current frame.
 
-### Requirement 28: Explode gesture (Tier B)
+### Requirement 28: DROPPED (30 November 2026): Explode gesture (Tier B)
 
 **User Story:** As a user, I want an opening hand to take the Machine apart, so that I can explode it without a slider.
 
@@ -533,7 +534,7 @@ Each item states the issue, the assumption used in this document, and who must d
 9. THE Skeleton_Bench_App SHALL take time from frame timestamps given as input to the pure logic and SHALL NOT read a clock.
 10. THE Skeleton_Bench_App SHALL NOT use a pinch for explode.
 
-### Requirement 29: Zoom gesture (Tier B)
+### Requirement 29: DROPPED (30 November 2026): Zoom gesture (Tier B)
 
 **User Story:** As a user, I want to move two hands apart to zoom in, so that zoom works like a phone pinch.
 
@@ -545,7 +546,7 @@ Each item states the issue, the assumption used in this document, and who must d
 4. WHILE the zoom gesture is active, THE Skeleton_Bench_App SHALL keep the orbit angle unchanged.
 5. WHERE time is short, THE Kiro SHALL drop the zoom gesture first.
 
-### Requirement 30: Gesture rules (Tier B)
+### Requirement 30: DROPPED (30 November 2026): Gesture rules (Tier B)
 
 **User Story:** As a user, I want steady gestures, so that a shaky hand does not jerk the view.
 
@@ -556,7 +557,7 @@ Each item states the issue, the assumption used in this document, and who must d
 3. WHEN a frame shows no hand, THE Skeleton_Bench_App SHALL ignore that frame and keep the current state.
 4. WHEN the User turns gestures off or leaves the page, THE Skeleton_Bench_App SHALL stop every webcam track.
 
-### Requirement 31: Live status overlay (Tier B)
+### Requirement 31: DROPPED (30 November 2026): Live status overlay (Tier B)
 
 **User Story:** As a user, I want to see what the app reads from my hand, so that I know why it acts.
 
@@ -566,7 +567,7 @@ Each item states the issue, the assumption used in this document, and who must d
 2. WHILE gestures are on, THE Skeleton_Bench_App SHALL show in words the gesture being read, for example "Pinching: rotating".
 3. THE Skeleton_Bench_App SHALL NOT convey the gesture state by colour alone.
 
-### Requirement 32: Webcam privacy notice (Tier B)
+### Requirement 32: DROPPED (30 November 2026): Webcam privacy notice (Tier B)
 
 **User Story:** As a user, I want to know what happens to my camera images before the camera starts, so that I can decline.
 
@@ -581,7 +582,7 @@ Each item states the issue, the assumption used in this document, and who must d
 7. IF the webcam is unavailable or access is denied, THEN THE Skeleton_Bench_App SHALL show a message that states what failed and that the mouse and keyboard still work.
 8. WHEN Tier B work starts, THE Kiro SHALL find out from primary sources whether the MediaPipe usage metrics can be switched off, SHALL record the finding in the Build_Notes, and SHALL ask the User before changing the notice or the network rules because of it (decision 9).
 
-### Requirement 33: Lazy loading of the hand model (Tier B)
+### Requirement 33: DROPPED (30 November 2026): Lazy loading of the hand model (Tier B)
 
 **User Story:** As a user, I want the large files loaded only when I ask for gestures, so that the app opens quickly.
 
@@ -592,7 +593,7 @@ Each item states the issue, the assumption used in this document, and who must d
 3. WHILE the model loads, THE Skeleton_Bench_App SHALL show a loading state.
 4. IF the model fails to load, THEN THE Skeleton_Bench_App SHALL show a message that states what failed and that the mouse and keyboard still work.
 
-### Requirement 34: Gesture logic tests (Tier B)
+### Requirement 34: DROPPED (30 November 2026): Gesture logic tests (Tier B)
 
 **User Story:** As the Reviewer, I want the gesture logic tested without a webcam, so that a passing test means something.
 

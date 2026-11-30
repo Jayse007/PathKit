@@ -547,3 +547,13 @@
 - Consequence: the Requirement 32.3 notice (MediaPipe sends usage metrics to Google) stays accurate. Nothing was changed: not the notice, network rules, About text, README or spec. Open for the User: the "self-hosted, nothing leaves the device" claims and any network-off check (Spike S5) must allow for this call; Task 24.2 is where the User checks it in a built copy with the DevTools network tab.
 - Broke: nothing. Kiro Got wrong: tried one terminal command by mistake; the hook blocked it. Nothing was run.
 - PathKit feature used: none.
+
+## Tier B dropped (30 November 2026)
+
+- Decision: the User dropped hand gestures to spend the time on interface quality. Task 24 and sub-tasks 24.1 to 24.8 are marked DROPPED in tasks.md and Requirements 25 to 34 are marked DROPPED in requirements.md. Nothing was built.
+- Reverted: the Tier B files, the `@mediapipe/tasks-vision` dependency and their notes were reverted with git revert. The git history keeps them.
+- Leftovers for the design pass:
+  - The disabled "Gestures (not available yet)" button in `src/ui/layout.ts` (Requirement 20.3).
+  - The About text "Hand gestures are not available in this version" in `src/ui/about-text.ts`.
+  - README lines about gestures and the webcam.
+  - Comments that mention Tier B.

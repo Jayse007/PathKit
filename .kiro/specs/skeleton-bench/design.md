@@ -661,7 +661,7 @@ Vitest runs from `apps/skeleton-bench` with `npm.cmd test`. It needs no browser,
 
 **Estimates are checked.** Bake times and memory in this design are estimates. The Spike records measured values.
 
-## Tier B design (logic level)
+## DROPPED (30 November 2026): Tier B design (logic level)
 
 Tier B waits for the User's "go" and the Gesture_Lab result. The same setters serve mouse, keyboard and gestures (set orbit angle, set Zoom_Value, set Explode_Amount), so a gesture is another input and not another system.
 

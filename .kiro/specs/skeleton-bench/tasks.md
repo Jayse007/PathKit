@@ -28,12 +28,12 @@ Read this section first. Then read only the current task.
 - Fonts: use the system font stack and no web fonts, so no font licence is needed.
 - Constants live in one file and tests import them. A consistency test checks the derived constants.
 - At the end of each task, state what was NOT tested (look, WebGL, view offset, clicking, load time).
-- Tier B tasks are optional (`*`) and blocked until the User says "go".
+- Tier B was dropped on 30 November 2026. Do not build it.
 - A task marked "User checkpoint" needs the User's action or approval. Kiro does not do it.
 
 ## Overview
 
-The plan follows the approved design (option A: four baked laps blended with `lerp` and `slerp`). Pure logic and PathKit scene builders come first and are tested. Rendering and the interface come after. Tier B (gestures) is last and blocked. Deploy is out of scope (decision 6).
+The plan follows the approved design (option A: four baked laps blended with `lerp` and `slerp`). Pure logic and PathKit scene builders come first and are tested. Rendering and the interface come after. Tier B was dropped on 30 November 2026. Do not build it. Deploy is out of scope (decision 6).
 
 ## Tasks
 
@@ -338,59 +338,61 @@ The plan follows the approved design (option A: four baked laps blended with `le
   - [x] 23.2 User checkpoint: final run and report
     - The User runs `npm.cmd test`, then `npm.cmd run build`, one at a time from `apps/skeleton-bench`, and pastes both outputs. Kiro reports counts only from that output.
     - The final report states plainly what was not tested (look, WebGL output, the view offset, clicking a Part, the webcam, real gestures, load time), which items the User checked, and the recorded bake times.
-    - Deploy is out of scope (decision 6). Tier B starts only when the User says "go".
+    - Deploy is out of scope (decision 6). Tier B was dropped on 30 November 2026. Do not build it.
     - _Requirements: 1.8, 35.1, 35.14, 37.1, 37.2, 37.3, 37.4_
 
-### Tier B (optional, blocked until the User says "go")
+### Tier B (DROPPED by the User on 30 November 2026; never built)
 
-- [ ] 24. Tier B gestures (blocked until the User says "go"; all sub-tasks optional)
-  - Do not start any sub-task of this task without the User's "go". Sub-tasks are labelled B1 to B8 as in the brief.
+- DROPPED: 24. Tier B gestures
+  - Tier B was dropped on 30 November 2026. Do not build it. Sub-tasks are labelled B1 to B8 as in the brief.
 
-  - [ ]* 24.1 B1. Metrics check and dependency
+  - DROPPED: 24.1 B1. Metrics check and dependency
     - Find out from primary sources whether MediaPipe Tasks usage metrics can be switched off. Record it in the build notes. Ask the User before changing the notice or the network rules.
     - Give the User one `npm.cmd install` line to add `@mediapipe/tasks-vision` 1.2.3 exactly; the User runs it.
     - _Requirements: 2.5, 25.1, 32.8_
-  - [ ]* 24.2 B2. Spike S5 and licences
+  - DROPPED: 24.2 B2. Spike S5 and licences
     - User checkpoint: the User checks that the wasm and the model load from the app's own folder in a built copy with the network off, and whether the metrics can be switched off.
     - Add the Apache-2.0 text; update `THIRD_PARTY.md` (model card, Zhang et al. 2020 arXiv:2006.10214, experimental, out-of-scope uses).
     - _Requirements: 3.2, 3.3, 3.4, 3.5, 4.9, 33.2_
 
-  - [ ]* 24.3 B3. Gesture_Lab page
+  - DROPPED: 24.3 B3. Gesture_Lab page
     - Build a page that shows the 21 landmarks and the pose name live. The User tries it on their own webcam and light. If it fails, stop and ask.
     - _Requirements: 25.2, 25.3, 25.6_
 
-  - [ ]* 24.4 B4. Pure gesture logic and tests
+  - DROPPED: 24.4 B4. Pure gesture logic and tests
     - Pose classifier (fist, open palm, pinch), Openness 0 to 1, smoothing, mode by hand count, no-hand frames change nothing, pinch held 300 ms before rotate, two-hand ratio to Zoom_Value.
     - Arming state machine with timestamps as inputs: fist 299 ms does not arm and 300 ms arms; Openness 1, 0.5, 1 without a fist hold changes nothing; after arming Openness sets the Explode_Amount with dead zones; the disarm cases.
     - Tune the Tier B constants of the design from the Gesture_Lab. Fix `NO_HAND_DISARM_MS` with the User (open question 24). Hand-written landmark fixtures only.
     - Source line it should catch: change the hold test from `>=` to `>` for 300 ms.
     - _Requirements: 26.1 to 26.7, 27.1, 28.1 to 28.10, 29.1 to 29.3, 30.1 to 30.3, 34.1 to 34.13 (design Property 23 to 29)_
 
-  - [ ]* 24.5 B5. Rotate gesture
+  - DROPPED: 24.5 B5. Rotate gesture
     - Wire the pinch rotate to the same orbit setter as the mouse; User checkpoint.
     - _Requirements: 25.4, 25.5, 27.1, 27.2, 27.3_
 
-  - [ ]* 24.6 B6. Explode gesture
+  - DROPPED: 24.6 B6. Explode gesture
     - Wire the armed explode to the same explode setter; use the trigger fallback if the continuous mapping is unstable; User checkpoint.
     - _Requirements: 25.4, 25.5, 28.1 to 28.10_
 
-  - [ ]* 24.7 B7. Zoom gesture
+  - DROPPED: 24.7 B7. Zoom gesture
     - Wire the two-hand zoom to the same zoom setter, with the orbit angle unchanged. First to drop if time is short; User checkpoint.
     - _Requirements: 25.4, 25.5, 29.1 to 29.5_
 
-  - [ ]* 24.8 B8. Privacy notice, loading and Tier B report
+  - DROPPED: 24.8 B8. Privacy notice, loading and Tier B report
     - Privacy notice before the camera starts (processed on the device and not sent anywhere; MediaPipe usage metrics to Google; the User can decline and keep mouse and keyboard; nothing recorded or stored). Lazy loading of the wasm and model only after the notice is accepted; loading state; camera tracks stopped on exit; status overlay in words and a drawn hand skeleton; error messages.
     - Enable the Gestures toggle; update the About_Panel and the README; final Tier B report.
     - _Requirements: 1.10, 20.3, 23.4, 23.5, 30.4, 31.1, 31.2, 31.3, 32.1 to 32.7, 33.1 to 33.4_
 
 ## Notes
 
-- Tasks marked with `*` are optional Tier B tasks and stay blocked until the User says "go".
+- Tier B was dropped on 30 November 2026. Do not build it.
 - Checkpoints marked "User checkpoint" need the User's action or approval.
 - Tests use exhaustive loops and hand-written tables, not random generators, because the app has no fast-check dependency (decision 2).
 - Each task references specific requirements for traceability.
 
 ## Task Dependency Graph
+
+Tier B was dropped on 30 November 2026. Do not build it. The graph lists no Tier B task.
 
 ```json
 {
@@ -452,15 +454,7 @@ The plan follows the approved design (option A: four baked laps blended with `le
     { "id": 54, "tasks": ["21.3"] },
     { "id": 55, "tasks": ["22.1"] },
     { "id": 56, "tasks": ["23.1"] },
-    { "id": 57, "tasks": ["23.2"] },
-    { "id": 58, "tasks": ["24.1"] },
-    { "id": 59, "tasks": ["24.2"] },
-    { "id": 60, "tasks": ["24.3"] },
-    { "id": 61, "tasks": ["24.4"] },
-    { "id": 62, "tasks": ["24.5"] },
-    { "id": 63, "tasks": ["24.6"] },
-    { "id": 64, "tasks": ["24.7"] },
-    { "id": 65, "tasks": ["24.8"] }
+    { "id": 57, "tasks": ["23.2"] }
   ]
 }
 ```
