@@ -2,9 +2,9 @@
 
 ## Overview
 
-Skeleton Bench is a browser workbench in `apps/skeleton-bench/`. A person turns one of three machines (a centrifugal pump, a shell-and-tube heat exchanger, a desk lamp), zooms, slides it across the screen, takes it apart and reads about each part. Mouse and keyboard come first. Webcam gestures are Tier B and only add another way to set the same values.
+Skeleton Bench is a browser workbench in `apps/skeleton-bench/`. A person turns one of three machines (a centrifugal pump, a shell-and-tube heat exchanger, a desk lamp), zooms, slides it across the screen, takes it apart and reads about each part. It works with mouse and keyboard.
 
-This design covers Tier A in full and Tier B at the level of pure logic. It follows the approved requirements and the brief. Tier B tasks wait for the User's "go" and for the Gesture_Lab result.
+This design follows the approved requirements and the brief.
 
 Main design choices:
 
@@ -97,7 +97,7 @@ The lower three layers (data, pure logic, PathKit adapter) run in Vitest without
 
 ### State and render loop
 
-App state is one plain object changed by small update functions (set machine, set orbit angle, set Zoom_Value, set Explode_Amount, set offset, set mode, set selected Part, set Look, tour state). Mouse, keyboard and (in Tier B) gestures all call the same setters. The loop draws when state changed, and draws continuously only while the impeller spins. Under reduced motion the impeller is still, so drawing is on demand only.
+App state is one plain object changed by small update functions (set machine, set orbit angle, set Zoom_Value, set Explode_Amount, set offset, set mode, set selected Part, set Look, tour state). Mouse and keyboard call the same setters. The loop draws when state changed, and draws continuously only while the impeller spins. Under reduced motion the impeller is still, so drawing is on demand only.
 
 ## Stage envelope and Exploded_Box
 
@@ -320,7 +320,7 @@ There are 21 scenes (Pump 8, Heat_Exchanger 6, Desk_Lamp 7). Each is 5,280 B (tr
 - **Selection during the Tour.** While the Tour plays or is paused, the app selects the Part whose slot holds the current frame, Part number floor(frame / `TOUR_FRAMES_PER_PART`) counting from 0 in keyboard order, so its selection shell and Inspector details show. Under reduced motion each jump selects the Part it shows. The selection changes only when the Part number changes. The Part buttons, Stage clicks and the selection-clearing Escape press are ignored while the Tour is locked. When the Tour stops or ends, the selection is cleared.
 - **Clearance.** Every baked tour frame must satisfy `CAMERA_MIN_CLEARANCE_M` against the envelope. The ring keeps at least 3.6 * cos(15 degrees) = 3.477 m horizontal radius, so it passes by a wide margin. The test checks all frames anyway.
 - **Linter.** `motionLinter(scene, baked)` runs at load for each tour. Findings go to the Motion_Check in plain words. With no findings the Motion_Check says "No findings reported."
-- **Limits to state.** The tour looks at each Part from the ring distance, so small Parts look small and a Part can be hidden behind others. Zoom-to-part rails are out of Tier A (decision 10).
+- **Limits to state.** The tour looks at each Part from the ring distance, so small Parts look small and a Part can be hidden behind others. Zoom-to-part rails are not included (decision 10).
 
 ### Move across the screen
 
@@ -356,9 +356,9 @@ Two palette objects and two material sets share one layout. X_Ray_Skeleton uses 
 | Stage | Machine on a faint bench grid at y = -0.6 |
 | Inventory | Three cards with project-drawn SVG thumbnails |
 | Inspector | Name, job, material, position text, "sample data" label; the Parts list; empty state "Pick a part to read about it" |
-| Control_Bar | Rotate / Move toggle, explode slider, orbit scrub, zoom slider, Tour, Pause, Stop, Reset position, Spin impeller toggle (Pump only), Look toggle, About button, Gestures toggle (absent or disabled in Tier A) |
+| Control_Bar | Rotate / Move toggle, explode slider, orbit scrub, zoom slider, Tour, Pause, Stop, Reset position, Spin impeller toggle (Pump only), Look toggle, About button |
 | Motion_Check | Linter findings in plain words |
-| About_Panel | Honest limits (Requirement 24), including "machines are not to scale with each other". The gesture statements of 24.5 to 24.9 are stated when Tier B is built; Tier A states only "Hand gestures are not available in this version." |
+| About_Panel | Honest limits (Requirement 24), including "machines are not to scale with each other". It also states that PathKit bakes its paths ahead of time and cannot follow live input (24.4). |
 
 Every control has a visible label and a key hint. Every single-letter shortcut has a visible button (decision 17).
 
@@ -410,7 +410,6 @@ All live in `src/constants.ts`. "Derived" values are checked by a consistency te
 | `CLICK_THRESHOLD_PX` | 5 | px |
 | `BENCH_MAX_FRACTION_AT_0` | 0.25 | fraction |
 | `BENCH_MIN_FRACTION_AT_100` | 0.10 | fraction |
-| `HOLD_MS` | 300 | ms |
 
 **Chosen here: space and camera**
 
@@ -468,18 +467,6 @@ All live in `src/constants.ts`. "Derived" values are checked by a consistency te
 | `FOCUS_SHELL_RIM_M` | 0.007 m |
 | `SHELL_MAX_SCALE` | 3 |
 | `STORAGE_KEY_LOOK`, `STORAGE_KEY_HINT_PREFIX` | as given in the PathKit facts section |
-
-**Tier B initial values (proposals, tuned in the Gesture_Lab, not final)**
-
-| Name | Value |
-| --- | --- |
-| `FIST_OPENNESS_MAX` | 0.15 |
-| `OPEN_DEAD_ZONE` | 0.10 |
-| `PINCH_RATIO_MAX` | 0.25 (thumb-to-index distance divided by palm size) |
-| `SMOOTHING_ALPHA` | 0.4 |
-| `ZOOM_GESTURE_GAIN` | 1.0 |
-| `ROTATE_GESTURE_DEG_PER_FRACTION` | 360 |
-| `NO_HAND_DISARM_MS` | open (Gesture_Lab) |
 
 ## Correctness Properties
 
@@ -600,18 +587,6 @@ For any linter code, `findingToPlainText` returns a non-empty sentence, and an u
 
 For any focus kind, shortcuts are ignored in a text field, select or range slider and handled otherwise. **Validates: Requirements 12.9**
 
-**Tier B properties (added when Tier B starts, all with hand-written fixtures and given timestamps):**
-
-| # | Property | Validates |
-| --- | --- | --- |
-| 23 | A fist held 299 ms does not arm; 300 ms arms. | 28.1, 28.2, 34.9 |
-| 24 | While not armed, Openness 1, 0.5, 1 leaves Explode_Amount unchanged. | 28.3, 34.10 |
-| 25 | After arming, Openness changes the Explode_Amount (0 maps to 0 percent, 1 to 100 percent, with the dead zone). | 28.4 to 28.6, 34.11 |
-| 26 | Each disarm case of open question 24 returns the state to disarmed. | 28.8, 34.12 |
-| 27 | One hand picks rotate or explode, two hands pick zoom, a pinch must be held 300 ms before rotate starts, and a frame with no hand changes nothing. | 26.1 to 26.4, 27.1, 30.3, 34.3, 34.6, 34.7 |
-| 28 | The two-hand ratio converts to a Zoom_Value and then to the camera selection of Requirement 6, with the orbit angle unchanged. | 29.1 to 29.4, 34.4 |
-| 29 | The classifier names a fist, an open palm and a pinch for fixtures; Openness runs from 0 to 1; smoothing moves toward the input by the alpha. | 26.5, 26.6, 34.1, 34.2, 34.5 |
-
 The 5 second limit per test file and the other `testing-conventions` rules apply (Requirement 35.10). Each task in the later `tasks.md` names its source line.
 
 ## Error Handling
@@ -627,13 +602,12 @@ The 5 second limit per test file and the other `testing-conventions` rules apply
 | WebGL unavailable | Show a message that WebGL is needed and what to try next (another browser or enabling hardware acceleration). |
 | Unknown linter code | Show the finding's own message. |
 | Part click hits no Part | Clear the selection (a click only, never a drag). Escape also clears it. |
-| Tier B: camera denied, no webcam, model load fails | Show what failed and that mouse and keyboard still work (Requirements 32.7, 33.4). |
 
 If the S4 manual check fails, the move fallback re-bakes the camera data when the drag ends (Requirement 4.8).
 
 ## Testing Strategy
 
-Vitest runs from `apps/skeleton-bench` with `npm.cmd test`. It needs no browser, no network and no webcam. Expected values are hand-written and never computed by the code under test.
+Vitest runs from `apps/skeleton-bench` with `npm.cmd test`. It needs no browser and no network. Expected values are hand-written and never computed by the code under test.
 
 **Approach.** Kiro writes the checks above as exhaustive loops and tables. The correctness properties apply to pure functions, so exhaustive sweeps are possible. No random property library is used. The checks use plain assertions inside loops, force the edge cases, check `SceneError` instances in thrown-error assertions (for PathKit failures) and keep each file under 5 seconds.
 
@@ -655,30 +629,11 @@ Vitest runs from `apps/skeleton-bench` with `npm.cmd test`. It needs no browser,
 | `findings.test.ts` | Property 21 |
 | `constants.test.ts` | The derived constants (R, speed, r and h from d, grid includes joints) |
 
-**Not tested by Kiro (Requirement 37).** How the app looks, the WebGL output, the View_Offset, clicking a Part, the webcam, real gestures and load time. The User checks these. The Reviewer renders screenshots in a clean copy. Spike S4 and S5 are manual.
+**Not tested by Kiro (Requirement 37).** How the app looks, the WebGL output, the View_Offset, clicking a Part and load time. The User checks these. The Reviewer renders screenshots in a clean copy. Spike S4 is manual.
 
 **Spike order.** S1 to S3 run first as tests. S4 is a manual check by the User. Results go to `docs/build-notes.md`. A failed check stops work and Kiro asks the User (Requirement 4.11).
 
 **Estimates are checked.** Bake times and memory in this design are estimates. The Spike records measured values.
-
-## DROPPED (30 November 2026): Tier B design (logic level)
-
-Tier B waits for the User's "go" and the Gesture_Lab result. The same setters serve mouse, keyboard and gestures (set orbit angle, set Zoom_Value, set Explode_Amount), so a gesture is another input and not another system.
-
-**Pure modules**, each with hand-written landmark fixtures: pose classifier (fist, open palm, pinch) with Openness; smoothing; mode picker by hand count; explode arming state machine; two-hand ratio to Zoom_Value.
-
-**Arming state machine.** Each frame has a timestamp in ms (given as input, never read from a clock), the hand count, the pose and the Openness. States: disarmed, arming (since t), armed.
-
-- A fist (Openness at or below `FIST_OPENNESS_MAX`) held for `HOLD_MS` = 300 ms arms. 299 ms does not.
-- While not armed, Openness changes nothing.
-- Disarm per open question 24: a pinch starts, two hands appear, gestures are turned off, or no hand for `NO_HAND_DISARM_MS` (open).
-- While armed, Explode_Amount follows the smoothed Openness with `OPEN_DEAD_ZONE` at both ends and linear mapping between. On arming there is no jump beyond what the smoothing allows (a fist reads 0).
-
-**Two-hand zoom.** Zoom_Value = clamp(Z_start + (ratio - 1) * `ZOOM_GESTURE_GAIN`, 0, 1). The orbit angle is untouched.
-
-**Rotate.** A pinch held `HOLD_MS`, then hand movement as a fraction of the image width times `ROTATE_GESTURE_DEG_PER_FRACTION` gives an angle. The direction is mirrored so it matches the view. The angle then goes through `angleToFrame`.
-
-**Loading and privacy.** The wasm and model load only after the notice is accepted, self-hosted from the app folder. Camera tracks stop on exit. The notice text follows Requirement 32. Finding out whether the MediaPipe metrics can be switched off is the first Tier B task. Moving the Machine has no gesture. Initial values are listed in the constants table and are proposals.
 
 ## Risks and items for the User
 
@@ -691,7 +646,6 @@ Tier B waits for the User's "go" and the Gesture_Lab result. The same setters se
 7. **Narrow viewports.** An aspect ratio below about 3:4 may crop the Machine at Zoom_Value 0.
 8. **Linear distance zoom.** The image scale changes faster near the end.
 9. **Tour entry and exit are cuts.** No blend is used.
-10. **Open question 24** waits for the Gesture_Lab.
 11. **fast-check is not used.** Properties are checked by exhaustive loops and tables.
 12. **Fixed box below about 50 percent explode.** At Zoom_Value 0, below about 50 percent explode, the offset limit is larger (up to 0.25 of the viewport at 0 percent) and the fixed Exploded_Box may leave the screen at the largest offsets. This is acceptable because the Parts are smaller (closer to the Machine centre) at low explode amounts. Requirement 7.13 guarantees the whole box on screen only at 100 percent explode.
 
@@ -715,7 +669,7 @@ The design does not change the requirements. These items should be changed by th
 | --- | --- |
 | 1 | Architecture (folder plan); PathKit facts (adapter, Vite `fs.allow`, `base`) |
 | 2 | PathKit facts; Constants (axes, fps, tolerances); Testing Strategy |
-| 3 | Looks and theme (hex values by tests); Tier B (licences listed in `THIRD_PARTY.md`) |
+| 3 | Looks and theme (hex values by tests); licences listed in `THIRD_PARTY.md` |
 | 4 | Properties 8 to 10; Testing Strategy (Spike order); Move across the screen (S4 fallback) |
 | 5 | Frame_Mapper; Properties 1, 2, 4 |
 | 6 | Frame_Mapper; Properties 3, 4, 6; Worked value |
@@ -737,17 +691,7 @@ The design does not change the requirements. These items should be changed by th
 | 22 | Looks and theme; Move across the screen (non-drag path); Properties 17, 22 |
 | 23 | PathKit facts (storage keys); Properties 20 |
 | 24 | UI regions (About_Panel); change list (24.1) |
-| 25 | Tier B design |
-| 26 | Tier B design; Property 27, 29 |
-| 27 | Tier B design (Rotate); Property 27 |
-| 28 | Tier B design (arming); Properties 23 to 26 |
-| 29 | Tier B design (two-hand zoom); Property 28 |
-| 30 | Tier B design; Property 27 |
-| 31 | Tier B design (status overlay uses words and a drawn skeleton) |
-| 32 | Tier B design (loading and privacy); Error Handling |
-| 33 | Tier B design (loading and privacy); Error Handling |
-| 34 | Tier B properties 23 to 29 |
 | 35 | Testing Strategy; Correctness Properties |
 | 36 | Architecture (folder plan: `docs/`) |
 | 37 | Testing Strategy (not tested by Kiro) |
-| 38 | Overview (scope); Tier B design (no Move gesture, no pinch-to-explode) |
+| 38 | Overview (scope) |

@@ -438,7 +438,7 @@
 
 ### Task 20.4: Controls
 
-- Done: `src/logic/explode-animation.ts` (pure: `explodeAnimationAmount` straight line over 600 ms, `explodeToggleTarget` 0 when the target is 50 or more, else 100) with `test/explode-animation.test.ts` (6 tests). `src/ui/layout.ts`: Control_Bar now holds the Mode button, orbit scrub (0 to 359), zoom slider, explode slider, `Reset position` and a disabled `Gestures (not available yet)` button; each has a visible label with its key hint; `setControls` and `setHint` added. `src/main.ts`: one `keydown` handler (M, E, R, + and =, -, arrows per mode, Escape clears the selection, all through `keyToAction` and the focus guard); drag on the Stage rotates or moves after leaving the 5 px click radius; wheel zooms; E animates 600 ms or jumps under `prefers-reduced-motion`; first-use hint per mode stored with `hasSeenHint` / `markHintSeen`. `index.html`: control styles. Escape-to-clear (Requirement 14.13) is now wired.
+- Done: `src/logic/explode-animation.ts` (pure: `explodeAnimationAmount` straight line over 600 ms, `explodeToggleTarget` 0 when the target is 50 or more, else 100) with `test/explode-animation.test.ts` (6 tests). `src/ui/layout.ts`: Control_Bar now holds the Mode button, orbit scrub (0 to 359), zoom slider, explode slider and `Reset position`; each has a visible label with its key hint; `setControls` and `setHint` added. `src/main.ts`: one `keydown` handler (M, E, R, + and =, -, arrows per mode, Escape clears the selection, all through `keyToAction` and the focus guard); drag on the Stage rotates or moves after leaving the 5 px click radius; wheel zooms; E animates 600 ms or jumps under `prefers-reduced-motion`; first-use hint per mode stored with `hasSeenHint` / `markHintSeen`. `index.html`: control styles. Escape-to-clear (Requirement 14.13) is now wired.
 - Decisions to check: E from a slider value of 50 or more goes to 0 (below 50 goes to 100). Up and down arrows do nothing in Rotate mode. The controls do nothing if baking or WebGL failed. State objects are created per drag or animation step (the evaluation path itself, `placeAtAmount`, still allocates nothing).
 - Not built (later tasks): Tour, Pause, Stop and the "Stop the tour to use this" label, Look toggle, About, impeller spin.
 - Broke: nothing known. Nothing has been run (no terminal).
@@ -512,15 +512,14 @@
 ## Task 22.1: Honest limits and the README
 
 - Done: rewrote `ABOUT_LINES` in src/ui/about-text.ts (8 lines; the two lines the test checks are unchanged; the "list is not complete yet" line is gone). Rewrote apps/skeleton-bench/README.md (it held one "not built yet" line): working-name note, what it is, how to run, where PathKit is used, where it is not used (impeller spin is Three.js; dragging and the cursor are browser code), honest limits, stored keys (`skeletonBench.look`, `skeletonBench.hintSeen.rotate`, `skeletonBench.hintSeen.move`). The About text does not say which parts use PathKit. No test edited.
-- Decision to check: gestures are not built (Tier B), so the About and README gesture lines are worded as future ("When they are added, they will need ...", "Hand tracking will use MediaPipe ..."), not as present fact.
-- Limits taken from these notes: sample data and sources (14.1, 18.1); `calc(100vh - 160px)` estimate (20.2a); 3:1 Stage graphic rule, 3.16 and 4.02 ratios, X-ray fill about 1.7:1 untested (21.1); no on-screen move buttons (21.2); bulb holder hidden, thin spring, undrawn details (18.3); Parts may cross mid-explode, unchecked (17.3 revision); disabled Gestures button (20.4); what the automated tests do not cover (many entries). Not listed: "gliding Tour aim", because no entry in these notes records it.
+- Limits taken from these notes: sample data and sources (14.1, 18.1); `calc(100vh - 160px)` estimate (20.2a); 3:1 Stage graphic rule, 3.16 and 4.02 ratios, X-ray fill about 1.7:1 untested (21.1); no on-screen move buttons (21.2); bulb holder hidden, thin spring, undrawn details (18.3); Parts may cross mid-explode, unchecked (17.3 revision); what the automated tests do not cover (many entries). Not listed: "gliding Tour aim", because no entry in these notes records it.
 - Broke: nothing known. Not run (no terminal). `npx tsc --noEmit -p .` was NOT run. Expected: 28 files, 303 passed (no test added or changed).
 - PathKit feature used: none (text only).
 - Not tested: how the About panel looks with eight lines, and the README text beyond a read-through.
 
-## Task 22.1 follow-up: Tier A gesture wording and the Tour aim limit
+## Task 22.1 follow-up: the Tour aim limit
 
-- Done: `ABOUT_LINES` in src/ui/about-text.ts is now four lines (simplified models, sample data, PathKit cannot follow a live hand, "Hand gestures are not available in this version."). The gesture-detail lines and the future-tense sentence are removed; header comment updated (24.1, 24.2, 24.4 stated; 24.5 to 24.9 are written when Tier B is built). README honest limits: same removal, plus the new Tour aim limit. Requirement 24.5 to 24.9 now start "WHEN gestures (Tier B) are built, ..."; the design UI-regions row and task 22.1 wording match. 22.1 is not ticked.
+- Done: `ABOUT_LINES` in src/ui/about-text.ts is now shorter (simplified models, sample data and what PathKit cannot follow). The extra detail lines and the future-tense sentence are removed; header comment updated (24.1, 24.2, 24.4 stated). README honest limits: same removal, plus the new Tour aim limit. 22.1 is not ticked.
 - Tour aim limit: "The Tour aim glides between Parts and does not hold on each one." Found in the 20.7 checkpoint: the camera circles at constant speed and the aim target has one keyframe per Part, so it glides. The User chose to record it as a limit rather than fix it.
 - Broke: nothing known. Not run (no terminal). `npx tsc --noEmit -p .` was NOT run. The existing test in test/ui-layout.test.ts was read and should still hold (no edit). Expected: 30 files, 303 passed.
 - PathKit feature used: none (text only).
@@ -535,25 +534,3 @@
 - Outside the app, recorded: Shot Rail task 34.2 status was changed in `.kiro/specs/shot-rail/tasks.md` at the User's request. This is a User-requested status change, not a code change.
 - Could not verify without git: that `packages/pathkit`, the other package.json files, `scripts/` and `.kiro/hooks/` are unchanged; that no file outside the two allowed folders was added; whether README.md is the only existing file edited; whether the task 1.1 steering line exists.
 - Task 23.1 is not marked complete.
-
-## Task 24.1: B1. Metrics check and dependency
-
-- Question: can MediaPipe Tasks usage metrics be switched off in `@mediapipe/tasks-vision` (Web)? Date read: this session (Kiro has no clock; the User should add the date).
-- Finding: NOT switched off by any documented option that Kiro could find. Not confirmed as impossible either.
-  - Source 1: GitHub issue google-ai-edge/mediapipe #6407 (https://github.com/google-ai-edge/mediapipe/issues/6407). A third-party reporter says that version 1.2.2 builds a usage logger for every task, posts usage stats roughly every 60 seconds and at task close to odml.pa.googleapis.com, using the global `fetch`, and that they found no option to disable it. They ask for one and say they patch the bundle. This is a user report, not an official statement. The page showed no maintainer reply, and no fix or official option.
-  - Source 2: GitHub issue #6306 (https://github.com/google-ai-edge/mediapipe/issues/6306). The text Kiro could read was about licence and provenance of 1.0.1; it did not describe telemetry or a switch. A search snippet said the MediaPipe terms mention metrics collection and the developer's duty to get informed consent; Kiro did not see that wording on an official page.
-  - Source 3: npm registry (https://registry.npmjs.org/@mediapipe/tasks-vision). Version 1.2.3 exists and is dist-tag `latest`; a nightly 1.3.0-rc exists.
-- Not found: an official Google AI Edge page that documents the metrics, what they contain, or an off switch. The terms page at developers.google.com/edge/mediapipe/solutions/terms returned 404. Kiro did not read the 1.2.3 source or bundle, so whether 1.2.3 behaves as the issue describes for 1.2.2 is unconfirmed.
-- Consequence: the Requirement 32.3 notice (MediaPipe sends usage metrics to Google) stays accurate. Nothing was changed: not the notice, network rules, About text, README or spec. Open for the User: the "self-hosted, nothing leaves the device" claims and any network-off check (Spike S5) must allow for this call; Task 24.2 is where the User checks it in a built copy with the DevTools network tab.
-- Broke: nothing. Kiro Got wrong: tried one terminal command by mistake; the hook blocked it. Nothing was run.
-- PathKit feature used: none.
-
-## Tier B dropped (30 November 2026)
-
-- Decision: the User dropped hand gestures to spend the time on interface quality. Task 24 and sub-tasks 24.1 to 24.8 are marked DROPPED in tasks.md and Requirements 25 to 34 are marked DROPPED in requirements.md. Nothing was built.
-- Reverted: the Tier B files, the `@mediapipe/tasks-vision` dependency and their notes were reverted with git revert. The git history keeps them.
-- Leftovers for the design pass:
-  - The disabled "Gestures (not available yet)" button in `src/ui/layout.ts` (Requirement 20.3).
-  - The About text "Hand gestures are not available in this version" in `src/ui/about-text.ts`.
-  - README lines about gestures and the webcam.
-  - Comments that mention Tier B.

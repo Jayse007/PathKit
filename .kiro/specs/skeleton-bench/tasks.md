@@ -14,7 +14,7 @@ Read this section first. Then read only the current task.
   - After editing a `.ts` file, check the editor diagnostics for it (say so if they are not visible).
   - Before marking a task done, open every `.ts` file touched, check that each relative import ends in `.js`, and list the files checked.
 - Tests use Vitest with hand-written expected values, never values computed by the code under test.
-  - No browser, no network, no webcam, no random generators, no fast-check.
+  - No browser, no network, no random generators, no fast-check.
   - Exhaustive loops use plain comparisons that throw an Error naming the check, the index and the value. Call `expect` only for once-per-run checks.
   - Force the special cases. Keep each test file under 5 seconds.
   - Use `toThrow` with a SceneError instance for a SceneError. Never weaken a test to make it pass. Never freeze typed arrays; compare copies.
@@ -28,12 +28,11 @@ Read this section first. Then read only the current task.
 - Fonts: use the system font stack and no web fonts, so no font licence is needed.
 - Constants live in one file and tests import them. A consistency test checks the derived constants.
 - At the end of each task, state what was NOT tested (look, WebGL, view offset, clicking, load time).
-- Tier B was dropped on 30 November 2026. Do not build it.
 - A task marked "User checkpoint" needs the User's action or approval. Kiro does not do it.
 
 ## Overview
 
-The plan follows the approved design (option A: four baked laps blended with `lerp` and `slerp`). Pure logic and PathKit scene builders come first and are tested. Rendering and the interface come after. Tier B was dropped on 30 November 2026. Do not build it. Deploy is out of scope (decision 6).
+The plan follows the approved design (option A: four baked laps blended with `lerp` and `slerp`). Pure logic and PathKit scene builders come first and are tested. Rendering and the interface come after. Deploy is out of scope (decision 6).
 
 ## Tasks
 
@@ -54,7 +53,7 @@ The plan follows the approved design (option A: four baked laps blended with `le
     - `vite.config.ts`: `base` `/PathKit/skeleton-bench/`; `server.fs.allow` includes the repository root.
     - `vitest.config.ts`: include `test/**/*.test.ts`, node environment.
     - `.gitignore` (node_modules, dist), a minimal `index.html`, `src/pathkit-api.ts` (the single re-export from `../../../packages/pathkit/src/index.js`).
-    - `src/constants.ts` with every Tier A constant of the design's Constants section, with values exactly as in the design.
+    - `src/constants.ts` with every constant of the design's Constants section, with values exactly as in the design.
     - `THIRD_PARTY.md` (three MIT, @types/three MIT, Vite MIT, Vitest MIT, TypeScript Apache-2.0, pinned versions), and stubs for `docs/build-notes.md` and `docs/sources.md`.
     - Risk to confirm at the first build: Vite resolves the import from outside the app root, and the tsconfig type-checks PathKit source without new errors.
     - _Requirements: 1.1, 1.2, 1.7, 1.8, 2.3, 2.4, 2.6, 2.7, 2.10, 2.11, 3.1, 36.2, 36.3_
@@ -137,7 +136,7 @@ The plan follows the approved design (option A: four baked laps blended with `le
     - Kiro records the result in the build notes. If it fails, stop and ask (fallback: move the Machine and re-bake when the drag ends).
     - _Requirements: 4.7, 4.8, 4.10, 4.11, 12.7_
 
-### Phase 1: Tier A logic (pure, tested)
+### Phase 1: Logic (pure, tested)
 
 - [x] 10. Drag_Range and Fraction_To_Pixels
   - [x] 10.1 Implement them in `src/logic`
@@ -247,7 +246,7 @@ The plan follows the approved design (option A: four baked laps blended with `le
     - The User clicks and focuses a Part in a browser and checks the selection cue. Kiro states what was not tested.
     - _Requirements: 37.1, 37.2_
 
-### Phase 3: Rest of Tier A
+### Phase 3: Rest of the app
 
 - [x] 18. Heat_Exchanger and Desk_Lamp
   - [x] 18.1 Research and write the facts
@@ -293,8 +292,8 @@ The plan follows the approved design (option A: four baked laps blended with `le
     - The User views the layout, the Inspector and the Parts_List in a browser in their own way and reports problems. Kiro states what was not tested. Checks: open a Part: its details open under the button and the button is at the top of the Inspector; scroll up to see the earlier Parts; click the open Part: it closes; open the last Part: its button still reaches the top; click a Part: it is selected and its details open; click empty space: the selection clears and the details close; drag on empty space: the Machine rotates and the selection stays.
     - _Requirements: 21.3, 37.1_
   - [x] 20.4 Controls
-    - Rotate / Move toggle (M), orbit scrub, zoom slider, keys and wheel, explode slider and key E (600 ms animation, jump under reduced motion), Reset position and key R, arrow keys per mode, key hints beside every control, "hint seen" flags. Gestures toggle absent or disabled with a label.
-    - _Requirements: 10.1, 10.3, 10.6, 11.1, 12.1, 12.3, 12.5, 12.8, 13.1, 20.2, 20.3, 20.5, 21.2, 21.4_
+    - Rotate / Move toggle (M), orbit scrub, zoom slider, keys and wheel, explode slider and key E (600 ms animation, jump under reduced motion), Reset position and key R, arrow keys per mode, key hints beside every control, "hint seen" flags.
+    - _Requirements: 10.1, 10.3, 10.6, 11.1, 12.1, 12.3, 12.5, 12.8, 13.1, 20.2, 20.5, 21.2, 21.4_
   - [x] 20.5 User checkpoint: try the controls
     - The User tries the controls in a browser in their own way and reports problems. Kiro states what was not tested.
     - _Requirements: 21.3, 37.1_
@@ -326,73 +325,32 @@ The plan follows the approved design (option A: four baked laps blended with `le
 
 - [x] 22. About_Panel and README
   - [x] 22.1 Write the honest limits and the README
-    - About_Panel and README state: models are simplified and not to scale with each other; specifications are sample data; PathKit cannot follow a live hand; "Hand gestures are not available in this version." The gesture statements of 24.5 to 24.9 (webcam, light and HTTPS; two-hand zoom is the least stable; moving the Machine has no gesture; the classifier is our own code over 21 points; MediaPipe sends usage metrics to Google) are written when Tier B is built. Tier A states only "Hand gestures are not available in this version."
+    - About_Panel and README state: models are simplified and not to scale with each other; specifications are sample data; PathKit bakes its paths ahead of time and cannot follow live input.
     - The README (not the About_Panel) states that the impeller spin is ordinary Three.js code, and dragging and the cursor are ordinary browser code; none use PathKit. The About_Panel does not state which parts use PathKit.
     - README also lists every stored key, notes that "Skeleton Bench" is a working name not trademark-checked, and uses none of the names J.A.R.V.I.S., Marvel or Stark anywhere. The README is the only existing file edited.
-    - _Requirements: 1.6, 3.8, 3.9, 23.2, 24.1 to 24.10_
+    - _Requirements: 1.6, 3.8, 3.9, 23.2, 24.1 to 24.4, 24.10_
 
-- [x] 23. Final Tier A checkpoint
+- [x] 23. Final checkpoint
   - [x] 23.1 Check imports and files
     - Open every `.ts` file in `apps/skeleton-bench` and check that each relative import ends in `.js`; list the files checked. Confirm nothing outside the allowed files changed.
     - _Requirements: 1.4, 1.6, 2.7, 2.9_
   - [x] 23.2 User checkpoint: final run and report
     - The User runs `npm.cmd test`, then `npm.cmd run build`, one at a time from `apps/skeleton-bench`, and pastes both outputs. Kiro reports counts only from that output.
-    - The final report states plainly what was not tested (look, WebGL output, the view offset, clicking a Part, the webcam, real gestures, load time), which items the User checked, and the recorded bake times.
-    - Deploy is out of scope (decision 6). Tier B was dropped on 30 November 2026. Do not build it.
+    - The final report states plainly what was not tested (look, WebGL output, the view offset, clicking a Part, load time), which items the User checked, and the recorded bake times.
+    - Deploy is out of scope (decision 6).
     - _Requirements: 1.8, 35.1, 35.14, 37.1, 37.2, 37.3, 37.4_
 
-### Tier B (DROPPED by the User on 30 November 2026; never built)
-
-- DROPPED: 24. Tier B gestures
-  - Tier B was dropped on 30 November 2026. Do not build it. Sub-tasks are labelled B1 to B8 as in the brief.
-
-  - DROPPED: 24.1 B1. Metrics check and dependency
-    - Find out from primary sources whether MediaPipe Tasks usage metrics can be switched off. Record it in the build notes. Ask the User before changing the notice or the network rules.
-    - Give the User one `npm.cmd install` line to add `@mediapipe/tasks-vision` 1.2.3 exactly; the User runs it.
-    - _Requirements: 2.5, 25.1, 32.8_
-  - DROPPED: 24.2 B2. Spike S5 and licences
-    - User checkpoint: the User checks that the wasm and the model load from the app's own folder in a built copy with the network off, and whether the metrics can be switched off.
-    - Add the Apache-2.0 text; update `THIRD_PARTY.md` (model card, Zhang et al. 2020 arXiv:2006.10214, experimental, out-of-scope uses).
-    - _Requirements: 3.2, 3.3, 3.4, 3.5, 4.9, 33.2_
-
-  - DROPPED: 24.3 B3. Gesture_Lab page
-    - Build a page that shows the 21 landmarks and the pose name live. The User tries it on their own webcam and light. If it fails, stop and ask.
-    - _Requirements: 25.2, 25.3, 25.6_
-
-  - DROPPED: 24.4 B4. Pure gesture logic and tests
-    - Pose classifier (fist, open palm, pinch), Openness 0 to 1, smoothing, mode by hand count, no-hand frames change nothing, pinch held 300 ms before rotate, two-hand ratio to Zoom_Value.
-    - Arming state machine with timestamps as inputs: fist 299 ms does not arm and 300 ms arms; Openness 1, 0.5, 1 without a fist hold changes nothing; after arming Openness sets the Explode_Amount with dead zones; the disarm cases.
-    - Tune the Tier B constants of the design from the Gesture_Lab. Fix `NO_HAND_DISARM_MS` with the User (open question 24). Hand-written landmark fixtures only.
-    - Source line it should catch: change the hold test from `>=` to `>` for 300 ms.
-    - _Requirements: 26.1 to 26.7, 27.1, 28.1 to 28.10, 29.1 to 29.3, 30.1 to 30.3, 34.1 to 34.13 (design Property 23 to 29)_
-
-  - DROPPED: 24.5 B5. Rotate gesture
-    - Wire the pinch rotate to the same orbit setter as the mouse; User checkpoint.
-    - _Requirements: 25.4, 25.5, 27.1, 27.2, 27.3_
-
-  - DROPPED: 24.6 B6. Explode gesture
-    - Wire the armed explode to the same explode setter; use the trigger fallback if the continuous mapping is unstable; User checkpoint.
-    - _Requirements: 25.4, 25.5, 28.1 to 28.10_
-
-  - DROPPED: 24.7 B7. Zoom gesture
-    - Wire the two-hand zoom to the same zoom setter, with the orbit angle unchanged. First to drop if time is short; User checkpoint.
-    - _Requirements: 25.4, 25.5, 29.1 to 29.5_
-
-  - DROPPED: 24.8 B8. Privacy notice, loading and Tier B report
-    - Privacy notice before the camera starts (processed on the device and not sent anywhere; MediaPipe usage metrics to Google; the User can decline and keep mouse and keyboard; nothing recorded or stored). Lazy loading of the wasm and model only after the notice is accepted; loading state; camera tracks stopped on exit; status overlay in words and a drawn hand skeleton; error messages.
-    - Enable the Gestures toggle; update the About_Panel and the README; final Tier B report.
-    - _Requirements: 1.10, 20.3, 23.4, 23.5, 30.4, 31.1, 31.2, 31.3, 32.1 to 32.7, 33.1 to 33.4_
+- [ ] 24. Interface polish
+  - [ ] 24.1 Remove the disabled placeholder button from the Control_Bar and tidy the About_Panel and README wording
+    - _Requirements: 20.1, 20.2, 24.1, 24.2, 24.4_
 
 ## Notes
 
-- Tier B was dropped on 30 November 2026. Do not build it.
 - Checkpoints marked "User checkpoint" need the User's action or approval.
 - Tests use exhaustive loops and hand-written tables, not random generators, because the app has no fast-check dependency (decision 2).
 - Each task references specific requirements for traceability.
 
 ## Task Dependency Graph
-
-Tier B was dropped on 30 November 2026. Do not build it. The graph lists no Tier B task.
 
 ```json
 {
@@ -454,7 +412,8 @@ Tier B was dropped on 30 November 2026. Do not build it. The graph lists no Tier
     { "id": 54, "tasks": ["21.3"] },
     { "id": 55, "tasks": ["22.1"] },
     { "id": 56, "tasks": ["23.1"] },
-    { "id": 57, "tasks": ["23.2"] }
+    { "id": 57, "tasks": ["23.2"] },
+    { "id": 58, "tasks": ["24.1"] }
   ]
 }
 ```
