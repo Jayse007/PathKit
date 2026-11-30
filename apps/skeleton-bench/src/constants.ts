@@ -1,4 +1,4 @@
-// All named constants for Skeleton Bench (Tier A). One file; tests import from here.
+// All named constants for Skeleton Bench. One file; tests import from here.
 // Units: metres, radians internally, degrees only where named *_DEG, time in frames unless named *_MS.
 
 export type AxisName = '+X' | '-X' | '+Y' | '-Y' | '+Z' | '-Z';

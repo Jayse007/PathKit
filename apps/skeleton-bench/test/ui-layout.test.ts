@@ -178,6 +178,6 @@ describe('Escape key and About text (Requirement 24)', () => {
     expect(text).not.toMatch(/not PathKit/i);
     expect(text).not.toMatch(/Three\.js/i);
     expect(text).toContain('The Machines are simplified models built from shapes');
-    expect(text).toContain('PathKit cannot follow a live hand');
+    expect(text).toContain('PathKit bakes its paths ahead of time');
   });
 });

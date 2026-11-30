@@ -83,7 +83,6 @@ export const CONTROL_LABELS = {
   tourStop: 'Stop tour',
   look: 'Look',
   about: 'About',
-  gestures: 'Gestures (not available yet)',
 } as const;
 
 function make<K extends keyof HTMLElementTagNameMap>(
@@ -142,8 +141,8 @@ export function createLayout(doc: Document, root: HTMLElement, catalogue: Catalo
   partsList.setAttribute('aria-label', 'Parts list');
   inspector.appendChild(partsList);
 
-  // Control_Bar (bottom): Rotate / Move toggle, orbit scrub, zoom slider, explode slider, Reset position,
-  // and a disabled Gestures toggle (Requirement 20.3). Tour and Look controls come in later tasks.
+  // Control_Bar (bottom): Rotate / Move toggle, orbit scrub, zoom slider, explode slider, Explode button,
+  // Reset position, Spin impeller, Tour controls, Look toggle and About button.
   const controlBar = make(doc, 'footer', { id: 'control-bar', className: 'control-bar', label: 'Control bar' });
   const controlRow = make(doc, 'div', { className: 'control-row' });
 
@@ -267,12 +266,6 @@ export function createLayout(doc: Document, root: HTMLElement, catalogue: Catalo
   }
   aboutButton.addEventListener('click', () => setAboutOpen(aboutPanel.hidden));
   aboutClose.addEventListener('click', () => setAboutOpen(false));
-
-  // The Gestures toggle is shown disabled while Tier B is locked.
-  const gesturesButton = make(doc, 'button', { id: 'gestures-toggle', className: 'control-button', text: CONTROL_LABELS.gestures });
-  gesturesButton.type = 'button';
-  gesturesButton.disabled = true;
-  controlRow.appendChild(gesturesButton);
 
   const hintLine = make(doc, 'p', { id: 'control-hint', className: 'muted' });
   hintLine.setAttribute('role', 'status');

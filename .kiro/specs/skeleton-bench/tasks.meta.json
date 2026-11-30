@@ -1368,7 +1368,7 @@
         "timestamp": 1795838006626
       }
     ],
-    "23. Final Tier A checkpoint": [
+    "23. Final checkpoint": [
       {
         "executionId": "0df4b9e8-24ce-4146-b5d1-cb81d2085ed7",
         "chatSessionId": "sess_c94c38e3-8bb0-41f9-9fcd-bc44acd0d70d",
@@ -1380,6 +1380,13 @@
         "executionId": "699bdac7-51bc-4590-bc96-e09198a781d4",
         "chatSessionId": "sess_c94c38e3-8bb0-41f9-9fcd-bc44acd0d70d",
         "timestamp": 1795838496178
+      }
+    ],
+    "24.1 Remove the disabled placeholder button from the Control_Bar and tidy the About_Panel and README wording": [
+      {
+        "executionId": "787293d3-eb95-4310-85c2-0b91e408dbd9",
+        "chatSessionId": "sess_a1141198-630b-4e8e-9b7c-79552fe492c1",
+        "timestamp": 1796043864062
       }
     ]
   }

@@ -534,3 +534,8 @@
 - Outside the app, recorded: Shot Rail task 34.2 status was changed in `.kiro/specs/shot-rail/tasks.md` at the User's request. This is a User-requested status change, not a code change.
 - Could not verify without git: that `packages/pathkit`, the other package.json files, `scripts/` and `.kiro/hooks/` are unchanged; that no file outside the two allowed folders was added; whether README.md is the only existing file edited; whether the task 1.1 steering line exists.
 - Task 23.1 is not marked complete.
+
+## Task 24.1: Interface polish, cleanup
+
+- Done: removed an unused placeholder control and reworded the About and README text. Files: src/ui/layout.ts, src/ui/about-text.ts, src/state.ts, src/constants.ts, README.md, test/ui-layout.test.ts, and the task 23 key in .kiro/specs/skeleton-bench/tasks.meta.json.
+- Not run (no terminal). Task 24.1 is not marked complete.

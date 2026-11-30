@@ -2,7 +2,7 @@
  * App state: one plain object changed by small pure update functions.
  * Each function returns a new state and never changes its input. A rejected
  * change returns the same state object, so callers can test `next === prev`.
- * Mouse, keyboard and (Tier B) gestures all call these same functions.
+ * Mouse and keyboard call these same functions.
  */
 
 import { INITIAL_EXPLODE, INITIAL_ORBIT_ANGLE_DEG, INITIAL_ZOOM } from './constants.js';

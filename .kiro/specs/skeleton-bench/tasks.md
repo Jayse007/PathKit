@@ -341,7 +341,7 @@ The plan follows the approved design (option A: four baked laps blended with `le
     - _Requirements: 1.8, 35.1, 35.14, 37.1, 37.2, 37.3, 37.4_
 
 - [ ] 24. Interface polish
-  - [ ] 24.1 Remove the disabled placeholder button from the Control_Bar and tidy the About_Panel and README wording
+  - [-] 24.1 Remove the disabled placeholder button from the Control_Bar and tidy the About_Panel and README wording
     - _Requirements: 20.1, 20.2, 24.1, 24.2, 24.4_
 
 ## Notes
