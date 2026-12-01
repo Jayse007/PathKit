@@ -32,6 +32,9 @@ const HINT_BUTTON_ID = 'mode-hint-dismiss';
 const FOCUS_RETURN_ID = 'stage';
 const ESCAPE_KEY = 'Escape';
 const SEEN_FALLBACK: boolean = false;
+// The tooltip of the dismiss button (Requirement 18.1: a tooltip on every control). layout.ts copies a title
+// into the hint line on keyboard focus.
+const HINT_DISMISS_TOOLTIP = 'Dismiss this hint. It will not show again for this mode.';
 
 export interface Hints {
   /** Show the hint for this mode if it is unseen; otherwise hide any hint. Call at start and on every mode change. */
@@ -50,6 +53,7 @@ export function createHints(storage?: StorageLike | null): Hints | null {
   const button = document.getElementById(HINT_BUTTON_ID);
   if (box === null || text === null || button === null) return null;
   button.textContent = HINT_DISMISS_LABEL;
+  button.title = HINT_DISMISS_TOOLTIP;
 
   // Seen flags: null until read from storage. Read at most once per mode, then kept in memory.
   let seenAngle: boolean | null = null;

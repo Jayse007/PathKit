@@ -417,7 +417,7 @@ Requirement and property numbers refer to `requirements.md` and to the Correctne
       - After editing a `.ts` file check the editor diagnostics for it (say so if they are not visible). Before marking the sub-task done, open every `.ts` file touched, check that each relative import ends in `.js`, and list the files checked. After the checkpoint add one short entry to `apps/shot-rail/docs/build-notes.md`.
       - The look is checked against the pictures in `.kiro/specs/shot-rail/restyle/` (`L1-H.png`, `L1-H-move.png`, `L1-H-1280.png`, `spark-reference.png`, `spark-nose.png`). They are illustrative, not pixel-exact; their numbers are samples.
       - If something in `restyle-brief.md` or `design.md` conflicts with the repository, stop and ask the User.
-    - _Requirements: 3.1, 3.19, 3.20, 5.6, 6.5, 7.4, 8.16, 11.7, 11.12, 12.7, 17.3 to 17.18, 18.1, 18.2, 19.2_
+    - _Requirements: 3.1, 3.19, 3.20, 5.6, 6.5, 7.4, 8.16, 11.7, 11.12, 12.7, 17.3 to 17.19, 18.1, 18.2, 19.2_
     - [x] 36.4.1 Group 1: tokens and palette (design R1)
       - Files it may touch: `src/view/palette.ts`, `index.html` (the `:root` block and the `:focus-visible` rule only), `test/view/palette.test.ts`.
       - Write first, in `palette.test.ts` (hand-written): `mixHex('#1d1f21', '#f2f2f1', 0.10)` is `#323436`, with 0.62 it is `#a1a2a2`, `mixHex('#17181a', '#ff8a1f', 0.18)` is `#412d1b`; `hexNumber('#20242a')` is `0x20242a`; bad input throws naming the value. The ratio table of `restyle-brief.md` section 2 (text on panel 15.86, page 17.12, control 13.73, view 14.76; muted on panel 8.36, page 9.02, view 7.78, control 7.24; accent text on panel 8.91 and on the selected tint 6.51; text on accent at the three gradient stops 9.49, 7.10, 5.76; warning on panel 5.98, on page 6.45; accent on panel 7.54, strong on panel 3.47, strong on control 3.01, the orange fill on panel 6.80, the focus ring on panel 15.86), each within 0.01, replaces the three old hand-worked ratios. The 4.5 and 3 floors run over the new `TEXT_PAIRS` and `NON_TEXT_PAIRS`. The `:root` table gains `--accent`, `--accent-text`, `--on-accent` and the three gradient stops, and `--accent-gradient` is checked for `145deg` and the three stops in order. The stray-colour check skips `car-profile.ts`.
@@ -428,8 +428,8 @@ Requirement and property numbers refer to `requirements.md` and to the Correctne
       - Not tested: how every old CSS rule reads with the new tokens; the look in a real browser.
       - _Requirements: 17.6, 17.12, 17.13, 19.2_
     - [ ] 36.4.2 Group 2: layout shell (design R2)
-      - Split in two: 36.4.2a (the pure sizing rule) and 36.4.2b (the page structure that uses it).
-      - [ ] 36.4.2a The sizing rule (pure)
+      - Split in three: 36.4.2a (the pure sizing rule), 36.4.2b (the page structure that uses it) and 36.4.2c (the small-window notice).
+      - [x] 36.4.2a The sizing rule (pure)
         - Files it may touch: `src/view/layout-rules.ts` (add only; its existing exports and tests are untouched), `test/view/layout-rules.test.ts`.
         - Write first (hand-written, design R2 and Property 16): 1366 x 640 gives centre 794, main 794 x 446, filmstrip 54, timeline 96; 1280 x 640 gives 708, 708 x 398, 70, 112; 1340 x 640 gives 768, 768 x 432, 68, 110; 1336 x 640 gives 764, 764 x 429, 70, 112; 1920 x 1080 gives 1348, 1348 x 758, 70, 112; 2560 x 640 gives 793, 793 x 446, 54, 96; 1000 x 500 equals the 1280 x 640 row; 1366.9 x 640.4 equals the 1366 row; `NaN` and `Infinity` throw naming the value. A sweep of every width from 1280 to 2600 at height 640 checks the invariants of Property 16 with plain comparisons.
         - Then: `computeLayoutSizes(viewportWidth, viewportHeight)` and its named constants, exactly as R2 states.
@@ -440,12 +440,21 @@ Requirement and property numbers refer to `requirements.md` and to the Correctne
         - _Requirements: 17.1, 17.5, 17.11_
       - [ ] 36.4.2b The layout shell
         - Files it may touch: `src/view/layout.ts` (`applySizes`), `index.html` (the grid, `#stage-frame`, the regions and their ids), `src/view/hints.ts` (a `title` on the dismiss button only), `src/main.ts` (container ids only).
-        - Then (the sizing rule from 36.4.2a is the only logic; no new pure rule): `applySizes()` writes `--centre-w`, `--main-w`, `--main-h`, `--filmstrip-h` and `--timeline-h` at start and on `resize` (one `requestAnimationFrame` per burst). `index.html`: the three columns `244px var(--centre-w) 280px`, `gap: 12px`, panels with radius 12, rails with `overflow-y: auto` (never `overflow: hidden`), the wrapper `#stage-frame` around `#stage` with the caption pill and the first-time hint strip as its siblings, the Timeline and Status_Block regions under the main view (`#status` and `#term-hint` with the labels "Status" and "Hint"), the right rail with its three panels holding the existing `#grid`, `#overview` and the readout container. `#stage` keeps its `tabindex`, `role` and `title`; `#mode-hint`, `#mode-hint-text` and `#mode-hint-dismiss` keep their ids. Only structure and sizes change; no component is restyled yet.
+        - Then (the sizing rule from 36.4.2a is the only logic; no new pure rule): `applySizes()` writes `--centre-w`, `--main-w`, `--main-h`, `--filmstrip-h` and `--timeline-h` at start and on `resize` (one `requestAnimationFrame` per burst). `index.html`: the three columns `244px var(--centre-w) 280px`, `gap: 12px`, panels with radius 12, rails with `overflow-y: auto` (never `overflow: hidden`), the wrapper `#stage-frame` around `#stage` with the caption pill and the first-time hint strip as its siblings, the Timeline and Status_Block regions under the main view (`#status` and `#term-hint` with the labels "Status" and "Hint"), the right rail with its three panels holding the existing `#grid`, `#overview` and the readout container. `#stage` keeps its `tabindex`, `role` and `title`; `#mode-hint`, `#mode-hint-text` and `#mode-hint-dismiss` keep their ids. Only structure and sizes change; no component is restyled yet. Decisions made while building it: the old Shot strip section is kept in the page but `hidden` until 36.4.5c (visible, it would push the page past 640 px); the caption pill over the main view says "Main camera view" with no camera id yet (the id needs wiring in `main.ts`, left for a later task); the old media query for narrow windows is removed (below 1280 x 640 is out of scope); `main.ts` needed no change because no container id changed.
         - Source line it should catch: delete the `:focus-visible` rule or add `overflow: hidden` to the new CSS (the existing focus-ring test fails).
         - Checkpoint: the User runs `npm.cmd test`, then `npm.cmd run build`, one at a time from `apps/shot-rail`, and pastes both outputs. Expected: every test file passes.
         - The User checks by eye (a browser window at 1366 x 640 and at 1280 x 640): three columns and no page scroll; the main view about 794 x 446 and 708 x 398; the Timeline directly under it; the Status line and Hint line under the Timeline; the first-time hint over the bottom of the main view; play, the tiles, the controls and the readout still work.
         - Not tested: the look; a real window resize; the 1366 x 640 and 1280 x 640 assumptions (not measured).
         - _Requirements: 17.1, 17.2, 17.5, 17.9, 17.11, 18.3_
+      - [ ] 36.4.2c Small-window notice (design R2, Requirement 17.19)
+        - Files it may touch: `src/view/layout-rules.ts` (add only), `src/view/layout.ts`, `index.html`, `test/view/layout-rules.test.ts`.
+        - Write first (hand-written, design R2): `windowSizeNotice(1280, 600)` is `null`; `(1366, 645)` is `null`; `(1366.9, 640.4)` is `null`; `(1279, 700)` is the sentence `This app works best in a desktop window of 1280 x 640 or larger. Your window is 1279 x 700. Make the window larger, or zoom the page out (Ctrl and minus).`; `(1350, 599)` is the same sentence with `1350 x 599`; `(1093, 590)` is the sentence with `1093 x 590`; `NaN` and `Infinity` throw naming the value. `NOTICE_MIN_HEIGHT_PX` is 600 and `MIN_VIEWPORT_HEIGHT_PX` is still 640 (one check each).
+        - Then: `NOTICE_MIN_HEIGHT_PX` (600) next to the other layout minimums, and `windowSizeNotice(width, height)` in `layout-rules.ts`; in `layout.ts`, the notice element handling inside the same one-`requestAnimationFrame`-per-burst callback as `applySizes` (text written only when it changes, hidden when the function returns `null`, hidden for good after Dismiss, nothing stored), and `onViewportChange(listener)`, the hook that same callback uses to call listeners with `window.innerWidth` and `window.innerHeight` (36.4.6c uses it for the Readout); in `index.html`, `#window-notice` (`position: fixed` at the top, `--panel-bg`, 1 px `--accent` border, `role="status"`, the sentence and a Dismiss button with an accessible name and a `title`). The notice never changes the layout.
+        - Source line it should catch: use 640 instead of `NOTICE_MIN_HEIGHT_PX` in the function (the 1280 x 600 row then gives text instead of `null`), or write the window size as `H x W`.
+        - Checkpoint: the User runs `npm.cmd test`, then `npm.cmd run build`, one at a time from `apps/shot-rail`, and pastes both outputs. Expected: `layout-rules.test.ts` passes with the new rows and every other test file passes.
+        - The User checks by eye: at 1280 x 640 or larger there is no notice; shrink the window below 1280 wide (or below 600 high): the strip appears at the top with the real window size, the page layout does not move; Dismiss hides it; making the window larger and then smaller again does not bring it back; reload brings it back when the window is small; between 600 and 639 high there is no notice.
+        - Not tested: the look of the strip; screen-reader announcement; the browser's zoom behaviour (Ctrl and minus); nothing stored (by reading the code only).
+        - _Requirements: 17.11, 17.19, 18.1_
     - [ ] 36.4.3 Group 3: left rail (design R3)
       - Split in three: 36.4.3a (pure texts and icons), 36.4.3b (the Angle-mode rail), 36.4.3c (the Move-mode panel and the check squares).
       - [ ] 36.4.3a Pure texts and the first icons
@@ -513,9 +522,9 @@ Requirement and property numbers refer to `requirements.md` and to the Correctne
       - Split in three: 36.4.6a (pure rules), 36.4.6b (Status_Block, hover Hint, button, popover), 36.4.6c (the Readout).
       - [ ] 36.4.6a Pure rules
         - Files it may touch: `src/view/motion-check-button-rules.ts` (new), `src/view/readout-rules.ts`, and their tests in `test/view/`.
-        - Write first (hand-written): `motionCheckButtonState(2, false)` text `Motion check · 2 findings`, `(1, false)` `Motion check · 1 finding`, `(0, false)` `Motion check · no findings` with no diamond, and a failed check `Motion check · could not run` with a diamond; `angleRowText('high angle', 206)` is `High angle · 20.6°`; `framingRowText('medium', 56)` is `Medium · 56%`; the Angle and Framing row tooltips are the term line followed by the cut-off text.
+        - Write first (hand-written): `motionCheckButtonState(2, false)` text `Motion check · 2 findings`, `(1, false)` `Motion check · 1 finding`, `(0, false)` `Motion check · no findings` with no diamond, and a failed check `Motion check · could not run` with a diamond; `angleRowText('high angle', 206)` is `High angle · 20.6°`; `framingRowText('medium', 56)` is `Medium · 56%`; the Angle and Framing row tooltips are the term line followed by the cut-off text; `readoutMoreOpenByDefault(699)` is false, `(699.9)` false (floored), `(700)` true, `(752)` true, `(640)` false, and `NaN` and `Infinity` throw naming the value.
         - Then: the functions. `READOUT_LABELS` keeps its entries until 36.4.6c.
-        - Source line it should catch: drop the singular, or format the elevation with two decimals.
+        - Source line it should catch: drop the singular, format the elevation with two decimals, or make `readoutMoreOpenByDefault` return true from 699.
         - Checkpoint: the User runs `npm.cmd test`, then `npm.cmd run build`, one at a time from `apps/shot-rail`, and pastes both outputs. Expected: the new tests pass and every other test file passes.
         - The User checks by eye: nothing.
         - Not tested: anything in a browser.
@@ -530,10 +539,10 @@ Requirement and property numbers refer to `requirements.md` and to the Correctne
         - _Requirements: 8.16, 9.1, 9.2, 9.3, 9.4, 9.5, 9.6, 9.7, 9.8, 17.4, 18.1_
       - [ ] 36.4.6c The Readout
         - Files it may touch: `src/view/readout.ts`, `src/view/readout-rules.ts`, `index.html`, `src/main.ts` (the readout container id only).
-        - Then: the four rows (Angle `High angle · 20.6°`, Framing `Medium · 56%`, Field of view the horizontal value with the vertical value in its tooltip, Distance the Straight_Line_Distance), each value still focusable and each row's tooltip with its cut-off; the "More" button (`aria-expanded`, collapsed by default) and `#readout-more-body` with the "commonly said" note, its source and the cut-off wording, `max-height: 96px; overflow-y: auto`; the existing "write text only when it changes" rules kept; the rows and labels no longer used are deleted with their tests (R12).
+        - Then: the four rows (Angle `High angle · 20.6°`, Framing `Medium · 56%`, Field of view the horizontal value with the vertical value in its tooltip, Distance the Straight_Line_Distance), each value still focusable and each row's tooltip with its cut-off; the "More" button (`aria-expanded` always matching the real state) and `#readout-more-body` with the "commonly said" note, its source and the cut-off wording, `max-height: 96px; overflow-y: auto`; the default state from `readoutMoreOpenByDefault(window.innerHeight)` (closed under 700 px high, open at 700 or more), set by a listener registered with `onViewportChange` (from 36.4.2c) on load and on resize only until the User has pressed the button, after which the User's choice is kept until reload (nothing stored); the Readout is `flex: 0 1 auto` and only the body gives, so the right rail never scrolls and the Stage_Overview stays at 96 px or more (design R7); the existing "write text only when it changes" rules kept; the rows and labels no longer used are deleted with their tests (R12).
         - Source line it should catch: none new; the existing `readout-rules` and `shot-measures` tests must keep passing apart from the rewritten label rows.
         - Checkpoint: the User runs `npm.cmd test`, then `npm.cmd run build`, one at a time from `apps/shot-rail`, and pastes both outputs. Expected: every test file passes.
-        - The User checks by eye: the four rows against `L1-H.png`; More opens and closes (`aria-expanded`), scrolls inside the panel, and the Stage_Overview gives up the height; the Distance is the straight-line distance (8.5 m for height 3.0 and distance 8.0).
+        - The User checks by eye: the four rows against `L1-H.png`; More opens and closes (`aria-expanded`), scrolls inside the panel, and the Stage_Overview gives up the height; the Distance is the straight-line distance (8.5 m for height 3.0 and distance 8.0). The default: in a window 752 high (for example 1350 x 752) More is open on load and the right rail does not scroll; at 640 high it is closed on load; pressing the button overrides the default (resize the window across 700 after pressing: the choice stays; reload: the default comes back). Check the Stage_Overview is not below about 96 px, and say what the More button row measures (design assumes 28 px).
         - Not tested: the More disclosure's look (the User has not seen a picture of it); the look.
         - _Requirements: 5.6, 5.8, 6.5, 7.3, 7.4, 17.4, 17.17, 17.18_
     - [ ] 36.4.7 Group 7: right rail (design R7)
@@ -594,9 +603,9 @@ Requirement and property numbers refer to `requirements.md` and to the Correctne
   - [ ] 36.5 User checkpoint: view the polished interface
     - The User views the final interface in a browser at 1366 x 640 and at 1280 x 640 and compares it with `restyle/L1-H.png`, `L1-H-move.png`, `L1-H-1280.png`, `spark-reference.png` and `spark-nose.png`. Kiro gives the two commands, one at a time, from `apps/shot-rail`: `npm.cmd test`, then `npm.cmd run build`, and reports the counts from the pasted output only.
     - The User checks the items that design.md says cannot be measured by a test: the left rail height at 1366 x 640 and at 1280 x 640 (about 4 px spare by arithmetic, no scroll in the rail); whether the Thirds and Safe area row fits with its key chips; the car from four sides and the nose, with every light on the body; the Motion check popover and the Filmstrip hover guide positions; the focus ring on every control, including the new ones (Tab through the whole page, and the About dialog); no page scroll at either size; the First-time hint strip; reduced motion still jumps.
-    - Also do the About text and README check named in 51.2 (the car is drawn in code with baked shading and no lighting).
+    - Also do the About text and README check named in 51.2 (the car is drawn in code with baked shading and no lighting), and check that the README and the About text say the app is made for desktop browsers, in a window of 1280 x 640 or larger, and that phones and tablets are not a target (Requirements 17.11, 17.19). Check the small-window notice (36.4.2c) once more at the final look.
     - Kiro states what was not tested: the look in a real browser, the WebGL output, the PNG download, the feel of the controls, screen-reader output, and windows below 1280 x 640.
-    - _Requirements: 3.19, 3.20, 17.1 to 17.18, 18.1, 18.2, 19.3, 25.1, 25.2_
+    - _Requirements: 3.19, 3.20, 17.1 to 17.19, 18.1, 18.2, 19.3, 25.1, 25.2_
 
 - [ ] 37. Controls and keyboard wiring
   - [x] 37.1 Implement `src/view/controls.ts`
@@ -942,27 +951,28 @@ Requirement and property numbers refer to `requirements.md` and to the Correctne
     { "id": 111, "tasks": ["36.4.1"] },
     { "id": 112, "tasks": ["36.4.2a"] },
     { "id": 113, "tasks": ["36.4.2b"] },
-    { "id": 114, "tasks": ["36.4.3a"] },
-    { "id": 115, "tasks": ["36.4.3b"] },
-    { "id": 116, "tasks": ["36.4.3c"] },
-    { "id": 117, "tasks": ["36.4.4"] },
-    { "id": 118, "tasks": ["36.4.5a"] },
-    { "id": 119, "tasks": ["36.4.5b"] },
-    { "id": 120, "tasks": ["36.4.5c"] },
-    { "id": 121, "tasks": ["36.4.6a"] },
-    { "id": 122, "tasks": ["36.4.6b"] },
-    { "id": 123, "tasks": ["36.4.6c"] },
-    { "id": 124, "tasks": ["36.4.7a"] },
-    { "id": 125, "tasks": ["36.4.7b"] },
-    { "id": 126, "tasks": ["36.4.8"] },
-    { "id": 127, "tasks": ["36.4.9a"] },
-    { "id": 128, "tasks": ["36.4.9b"] },
-    { "id": 129, "tasks": ["36.4.9c"] },
-    { "id": 130, "tasks": ["36.5"] },
-    { "id": 131, "tasks": ["54.1"] },
-    { "id": 132, "tasks": ["54.2"] },
-    { "id": 133, "tasks": ["55.1"] },
-    { "id": 134, "tasks": ["55.2"] }
+    { "id": 114, "tasks": ["36.4.2c"] },
+    { "id": 115, "tasks": ["36.4.3a"] },
+    { "id": 116, "tasks": ["36.4.3b"] },
+    { "id": 117, "tasks": ["36.4.3c"] },
+    { "id": 118, "tasks": ["36.4.4"] },
+    { "id": 119, "tasks": ["36.4.5a"] },
+    { "id": 120, "tasks": ["36.4.5b"] },
+    { "id": 121, "tasks": ["36.4.5c"] },
+    { "id": 122, "tasks": ["36.4.6a"] },
+    { "id": 123, "tasks": ["36.4.6b"] },
+    { "id": 124, "tasks": ["36.4.6c"] },
+    { "id": 125, "tasks": ["36.4.7a"] },
+    { "id": 126, "tasks": ["36.4.7b"] },
+    { "id": 127, "tasks": ["36.4.8"] },
+    { "id": 128, "tasks": ["36.4.9a"] },
+    { "id": 129, "tasks": ["36.4.9b"] },
+    { "id": 130, "tasks": ["36.4.9c"] },
+    { "id": 131, "tasks": ["36.5"] },
+    { "id": 132, "tasks": ["54.1"] },
+    { "id": 133, "tasks": ["54.2"] },
+    { "id": 134, "tasks": ["55.1"] },
+    { "id": 135, "tasks": ["55.2"] }
   ]
 }
 ```

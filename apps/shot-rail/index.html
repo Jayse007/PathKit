@@ -27,10 +27,14 @@
         --glow: 0 6px 16px rgba(255,122,20,.30), inset 0 1px 0 rgba(255,255,255,.35);
         --focus: #f2f2f1; /* the text colour: the ring sits on the panel, not on the orange */
         --warning: #ff5c7a; /* pink-red: the motion check and findings, always with a text label */
-        --column-width: 260px;
-        --gap: 16px;
-        --overview-size: 240px;
-        --main-height-offset: 280px; /* page height the main view leaves for the status line, hint and timeline */
+        --gap: 12px;
+        /* The sizes of the centre column. applySizes() in src/view/layout.ts writes them from computeLayoutSizes
+           (src/view/layout-rules.ts) at start and on resize. These are the 1366 x 640 values, used until it runs. */
+        --centre-w: 794px;
+        --main-w: 794px;
+        --main-h: 446px;
+        --filmstrip-h: 54px;
+        --timeline-h: 96px;
       }
       * {
         box-sizing: border-box;
@@ -43,14 +47,17 @@
         font-size: 14px;
         line-height: 1.4;
       }
+      /* Page shell (task 36.4.2b, design R2): three columns with 12 px margins and gaps. The left rail is 244 wide,
+         the right rail 280, the centre column --centre-w. The page is at least 640 high and the rails fill it.
+         Below 1280 x 640 the page scrolls (out of scope, Requirement 17.11). */
       #app {
         display: grid;
-        grid-template-columns: var(--column-width) minmax(0, 1fr) var(--column-width);
-        grid-template-areas: "controls main readout";
+        grid-template-columns: 244px var(--centre-w) 280px;
+        grid-template-rows: minmax(0, 1fr);
+        justify-content: center;
         gap: var(--gap);
         padding: var(--gap);
-        min-height: 100vh;
-        align-content: start;
+        height: max(100vh, 640px);
       }
       h2 {
         margin: 0 0 8px;
@@ -61,7 +68,7 @@
       .panel {
         background: var(--panel-bg);
         border: 1px solid var(--border);
-        border-radius: 4px;
+        border-radius: 12px;
         padding: 12px;
         min-width: 0;
       }
@@ -72,20 +79,44 @@
       .empty-message[hidden] {
         display: none;
       }
+      /* The left rail fills the page height. overflow-y: auto is a fallback until the rail is restyled (36.4.3, 36.4.4). */
       #controls-column {
-        grid-area: controls;
-        align-self: start;
-      }
-      #readout-column {
-        grid-area: readout;
-        align-self: start;
+        align-self: stretch;
+        min-height: 0;
+        overflow-y: auto;
       }
       #main-column {
-        grid-area: main;
         min-width: 0;
       }
+      /* The right rail: Camera views (natural height), Stage overview (the rest, 96 px at least) and Readout.
+         The Readout gives up height first and scrolls inside itself until it is restyled (36.4.6, 36.4.7). */
+      #right-rail {
+        display: flex;
+        flex-direction: column;
+        gap: var(--gap);
+        min-width: 0;
+        min-height: 0;
+      }
+      #camera-views-panel {
+        flex: 0 0 auto;
+        overflow-x: auto;
+      }
+      #overview-panel {
+        flex: 1 1 0;
+        min-height: 96px;
+        overflow-y: auto;
+      }
+      #readout-column {
+        flex: 0 1 auto;
+        min-height: 0;
+        overflow-y: auto;
+      }
+      /* The Timeline panel is --timeline-h high (the filmstrip height plus 42). */
       #timeline-region {
         margin-top: var(--gap);
+        height: var(--timeline-h);
+        padding: 8px 12px;
+        overflow-y: auto;
       }
       .field {
         display: flex;
@@ -139,52 +170,87 @@
         outline: 2px solid var(--focus);
         outline-offset: 2px;
       }
-      /* The main view is the largest region: it fills its column, capped so the timeline stays on screen. */
-      #stage {
-        width: min(100%, calc((100vh - var(--main-height-offset)) * 16 / 9));
-        min-width: 320px;
-        max-width: 100%;
-        aspect-ratio: 16 / 9;
+      /* The main view: --main-w x --main-h with a 2 px accent border inside that box. #stage-frame holds the 3D view
+         (#stage, which main-view.ts fills), the caption pill and the first-time hint strip, so those two sit over
+         the picture without being inside #stage (main-view.ts replaces the children of #stage). */
+      #stage-frame {
+        position: relative;
+        width: var(--main-w);
+        height: var(--main-h);
+        border: 2px solid var(--accent);
+        border-radius: 12px;
         background: var(--view-bg);
       }
-      #status {
-        display: block;
-        min-height: 1.4em;
-        margin-top: 8px;
+      #stage {
+        width: 100%;
+        height: 100%;
+        min-width: 0;
+        border-radius: 10px;
+        background: var(--view-bg);
       }
-      #term-hint {
-        margin: 4px 0 0;
-        min-height: 1.4em;
+      #stage canvas {
+        border-radius: 10px;
+      }
+      #stage-caption {
+        position: absolute;
+        top: 12px;
+        left: 12px;
+        padding: 3px 10px;
+        background: var(--caption-bg);
+        border: 1px solid var(--accent);
+        border-radius: 8px;
+        font-size: 13px;
+        pointer-events: none;
+      }
+      /* The Status_Block: 10 px under the Timeline, two lines in 52 px. The status message may take two lines and
+         scrolls inside itself beyond that; the hint is one line with an ellipsis. */
+      #status-block {
+        margin-top: 10px;
+        height: 52px;
+        font-size: 13px;
+        line-height: 17px;
+      }
+      .status-line {
+        margin: 0;
+      }
+      #status-line {
+        max-height: 34px;
+        overflow-y: auto;
+      }
+      #hint-line {
         color: var(--text-muted);
+        white-space: nowrap;
+        text-overflow: ellipsis;
+        overflow-x: clip;
       }
-      /* First-time mode hint (task 41.1): in the page flow under the main view, so it covers nothing. No animation. */
+      /* First-time mode hint (task 41.1): a one-line strip over the bottom of the main view (design R2). No animation. */
       #mode-hint {
+        position: absolute;
+        left: 12px;
+        right: 12px;
+        bottom: 12px;
+        z-index: 2;
         display: flex;
         flex-wrap: wrap;
         align-items: center;
         gap: 4px 12px;
-        margin-top: 8px;
-        padding: 6px 12px;
-        background: var(--panel-bg);
+        padding: 4px 10px;
+        background: var(--caption-bg);
         border: 1px solid var(--border);
-        border-radius: 4px;
+        border-radius: 8px;
+        font-size: 13px;
       }
       #mode-hint[hidden] {
         display: none;
       }
-      #side-views {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: flex-start;
-        gap: var(--gap);
-        margin-top: var(--gap);
-      }
+      /* The Stage_Overview box is square until task 36.4.7b makes it follow its panel. */
       #overview {
-        width: var(--overview-size);
-        height: var(--overview-size);
+        width: 100%;
+        aspect-ratio: 1;
         background: var(--view-bg);
       }
-      /* Shot strip (task 44.3): the pictures sit in a row that wraps. 8px is the same gap as the camera tiles. */
+      /* Shot strip (task 44.3): the pictures sit in a row that wraps. 8px is the same gap as the camera tiles.
+         The section is hidden until task 36.4.5c puts the pictures inside the Timeline. */
       #strip {
         display: flex;
         flex-wrap: wrap;
@@ -271,20 +337,6 @@
         animation-iteration-count: 1 !important;
         scroll-behavior: auto !important;
       }
-      /* Narrow window: one column, main view first. 900px is this app's own choice. */
-      @media (max-width: 900px) {
-        #app {
-          grid-template-columns: minmax(0, 1fr);
-          grid-template-areas:
-            "main"
-            "controls"
-            "readout";
-        }
-        #stage {
-          width: 100%;
-          min-width: 0;
-        }
-      }
     </style>
   </head>
   <body>
@@ -312,35 +364,40 @@
       </aside>
 
       <main id="main-column">
-        <div id="stage" tabindex="0" role="group" aria-label="Main camera view"></div>
-        <div id="mode-hint" role="note" hidden>
-          <span id="mode-hint-text"></span>
-          <button id="mode-hint-dismiss" type="button"></button>
+        <div id="stage-frame">
+          <div id="stage" tabindex="0" role="group" aria-label="Main camera view"></div>
+          <span id="stage-caption" aria-hidden="true">Main camera view</span>
+          <div id="mode-hint" role="note" hidden>
+            <span id="mode-hint-text"></span>
+            <button id="mode-hint-dismiss" type="button"></button>
+          </div>
         </div>
         <section id="timeline-region" class="panel" aria-label="Timeline">
-          <h2>Timeline</h2>
           <div id="timeline" role="group" aria-label="Timeline: play, pause, scrub and frame counter"></div>
         </section>
-        <span id="status" role="status"></span>
-        <p id="term-hint"></p>
-        <div id="side-views">
-          <section aria-label="Stage overview">
-            <h2>Stage overview</h2>
-            <div id="overview" title="Stage overview: top-down view of the car, road, cameras and rails"></div>
-          </section>
-          <section aria-label="Camera views">
-            <h2>Camera views</h2>
-            <div id="grid" role="group" aria-label="Coverage grid: one tile per camera. Choose a tile to make it the main camera."></div>
-            <p id="grid-move-message" class="empty-message" hidden></p>
-          </section>
-          <section aria-label="Shot strip"><h2>Shot strip</h2><div id="strip"></div></section>
+        <div id="status-block">
+          <p id="status-line" class="status-line"><strong>Status</strong> <span id="status" role="status"></span></p>
+          <p id="hint-line" class="status-line"><strong>Hint</strong> <span id="term-hint"></span></p>
         </div>
+        <!-- Hidden until task 36.4.5c, which puts these pictures inside the Timeline as its filmstrip. -->
+        <section id="strip-section" aria-label="Shot strip" hidden><h2>Shot strip</h2><div id="strip"></div></section>
       </main>
 
-      <aside id="readout-column" class="panel" aria-label="Readout">
-        <h2>Readout</h2>
-        <p id="readout-empty" class="empty-message"></p>
-      </aside>
+      <div id="right-rail">
+        <section id="camera-views-panel" class="panel" aria-label="Camera views">
+          <h2>Camera views</h2>
+          <div id="grid" role="group" aria-label="Coverage grid: one tile per camera. Choose a tile to make it the main camera."></div>
+          <p id="grid-move-message" class="empty-message" hidden></p>
+        </section>
+        <section id="overview-panel" class="panel" aria-label="Stage overview">
+          <h2>Stage overview</h2>
+          <div id="overview" title="Stage overview: top-down view of the car, road, cameras and rails"></div>
+        </section>
+        <aside id="readout-column" class="panel" aria-label="Readout">
+          <h2>Readout</h2>
+          <p id="readout-empty" class="empty-message"></p>
+        </aside>
+      </div>
     </div>
     <dialog id="about-panel" aria-labelledby="about-title">
       <header id="about-header">

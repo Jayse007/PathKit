@@ -9,12 +9,45 @@
 // control, including the ones later tasks add, because it reads the title at the moment of focus.
 // A title is also the accessible description of a labelled control, so screen readers get the same text.
 
-import { EMPTY_REGIONS, HINT_PLACEHOLDER, TERM_BINDINGS, hintTextFor } from './layout-rules.js';
+import { EMPTY_REGIONS, HINT_PLACEHOLDER, TERM_BINDINGS, computeLayoutSizes, hintTextFor } from './layout-rules.js';
 
 const HINT_ID = 'term-hint';
 
+// The sizes of the centre column (task 36.4.2b, design R2) are written as CSS variables on <html>. index.html
+// declares the 1366 x 640 values as defaults, so the page is laid out before this script runs.
+let resizeFrame = 0;
+
+/**
+ * Sizes the centre column for the current window: computeLayoutSizes (layout-rules.ts, pure) gives the numbers
+ * and this writes --centre-w, --main-w, --main-h, --filmstrip-h and --timeline-h. Runs at start and after a
+ * resize (one animation frame per burst). It is not a per-frame path.
+ */
+export function applySizes(): void {
+  const sizes = computeLayoutSizes(window.innerWidth, window.innerHeight);
+  const style = document.documentElement.style;
+  style.setProperty('--centre-w', `${sizes.centreWidth}px`);
+  style.setProperty('--main-w', `${sizes.mainWidth}px`);
+  style.setProperty('--main-h', `${sizes.mainHeight}px`);
+  style.setProperty('--filmstrip-h', `${sizes.filmstripHeight}px`);
+  style.setProperty('--timeline-h', `${sizes.timelineHeight}px`);
+}
+
+// Everything that follows a resize runs in this one callback (36.4.2c adds the small-window notice here).
+const onResizeFrame = (): void => {
+  resizeFrame = 0;
+  applySizes();
+};
+
+const scheduleResize = (): void => {
+  if (resizeFrame !== 0) return;
+  resizeFrame = window.requestAnimationFrame(onResizeFrame);
+};
+
 /** Writes the empty-region messages, the term titles and the hint-line listeners. Call once, first. */
 export function applyLayout(): void {
+  applySizes();
+  window.addEventListener('resize', scheduleResize);
+
   for (const region of EMPTY_REGIONS) {
     const box = document.getElementById(region.messageId);
     if (box !== null) box.textContent = region.message;
