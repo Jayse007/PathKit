@@ -6,7 +6,7 @@ Shot Rail is a demo app in `apps/shot-rail/` that answers one question: "If I fi
 
 The app uses PathKit for the work a plain camera cannot do: the subject follows a closed road path and aligns to it, several cameras sit around the subject and keep aiming at it, the main camera can follow its own path, and the motion linter checks the camera move. PathKit `followPath` moves an entity at constant speed. The app bakes the subject at constant speed in finer steps (`Bake_Oversample` baked frames per displayed frame). The car's speeding up and slowing down is app code: a pure frame remap picks, for each displayed frame, which baked frame to read. The subject's position and orientation, and the keyframed target for the cameras, all come from that same baked frame.
 
-This document is derived from `.kiro/specs/shot-rail/brief.md` (DRAFT 1, 2026-11-24), the decisions the User gave for the open questions, and the steering files `agent-workflow`, `coordinate-conventions`, `testing-conventions`, `typescript-imports` and `windows-terminal`. Each requirement is marked P1 (must ship), P2 or P3 (only if time remains), or "All" for rules that apply across priorities. The brief's build order has phases 0 to 5 (Spike, Pure logic, Stage and views, Modes and timeline, Design pass, Manual and deploy). Phases appear here only as context. This document contains no tasks.
+This document is derived from `.kiro/specs/shot-rail/brief.md` (DRAFT 1, 2026-11-24), the restyle brief `.kiro/specs/shot-rail/restyle-brief.md` (FINAL for the design, 2026-12-01, with amendments A11 to A17 added 2 December), the decisions the User gave for the open questions, and the steering files `agent-workflow`, `coordinate-conventions`, `testing-conventions`, `typescript-imports` and `windows-terminal`. Each requirement is marked P1 (must ship), P2 or P3 (only if time remains), or "All" for rules that apply across priorities. The brief's build order has phases 0 to 5 (Spike, Pure logic, Stage and views, Modes and timeline, Design pass, Manual and deploy). Phases appear here only as context. This document contains no tasks.
 
 ## Open questions and conflicts
 
@@ -27,7 +27,7 @@ Items 1 to 16, 19 and 20 are decided. Items 17 and 18 remain as written.
 13. **Deploy.** Decided: deploy is out of scope; only the Vite `base` setting and a working build are in scope.
 14. **Package versions and fonts.** Decided: pinned versions are three 0.187.0, @types/three 0.187.0, vite 7.3.8, vitest 3.2.7 and typescript 5.9.3; no font is added, the app uses the system font stack.
 15. **Bake timing (S5).** Decided: the spike records and prints the bake time and does not fail on timing.
-16. **Contrast checking.** Decided: a pure contrast-ratio function is tested over the palette's text and background pairs.
+16. **Contrast checking.** Decided: a pure contrast-ratio function is tested over the palette's text and background pairs (at least 4.5 to 1) and over its non-text pairs (at least 3 to 1), as Requirement 19.2 states.
 17. **Constraint names.**
     - Issue: the brief names `followPath`, `alignToPath`, `orbitAround` and `aimAt`. PathKit's `index.ts` exports the types `FollowPathConstraint`, `AimAtConstraint` and `OrbitAroundConstraint`.
     - Assumption: requirements use the brief's names. The design must confirm the exact option names, for example how `alignToPath` is set.
@@ -73,10 +73,13 @@ Items 1 to 16, 19 and 20 are decided. Items 17 and 18 remain as written.
 - **Target_Converter**: The pure logic that turns the Subject's baked positions into a keyframed target with one keyframe per displayed frame, each equal to the baked position at the baked frame the Frame_Remap picks for that displayed frame.
 - **Motion_Check**: The list of findings produced by PathKit's `motionLinter` on the camera scene, shown in plain words.
 - **Finding**: One item returned by `motionLinter`.
-- **Timeline**: The bottom control with play, pause, scrub, frame counter and Finding marks.
+- **Timeline**: The bottom control. It is made of the Filmstrip, a ruler, a playhead pill and a hover guide, with step back, play or pause, step forward, a time readout and Finding marks on the ruler.
+- **Filmstrip**: The six pictures of the Shot_Strip placed side by side inside the Timeline, each with a frame-number chip, sharing the Timeline's scrub control.
+- **Status_Block**: The two-line area under the Timeline. Line 1 shows the Status message, the Undo button and the Motion_Check_Button. Line 2 shows the Hint line.
+- **Motion_Check_Button**: The button in the Status_Block that shows the number of Findings and opens the Motion_Check list in a popover above it.
 - **Playback_Rate_Grid**: The named constant 10, the number of Coverage_Grid re-renders per second while the Timeline is playing.
-- **Shot_Strip**: Six small pictures taken along the shot (P2).
-- **Capture**: Saving the current frame as a PNG (P2).
+- **Shot_Strip**: Six small pictures taken along the shot (P2). They are shown as the Filmstrip inside the Timeline.
+- **Capture**: Saving the current frame as a PNG (P2), started from the round Capture button in the controls column.
 - **Stage_Overview**: The small top-down 3D view of Subject, road, Cameras and Camera paths.
 - **About_Panel**: The panel that shows the honest limits.
 - **Thirds_Guide**: The rule-of-thirds overlay. **Safe_Area_Guide**: The safe-area overlay.
@@ -132,8 +135,8 @@ Items 1 to 16, 19 and 20 are decided. Items 17 and 18 remain as written.
 
 #### Acceptance Criteria
 
-1. THE Shot_Rail_App SHALL draw the car from simple shapes made in code (boxes, cylinders and outlines pushed into solids), with no real brand, logo or plate text and with no downloaded model.
-2. THE Shot_Rail_App SHALL draw the car with no real brand, logo or licence plate text.
+1. THE Shot_Rail_App SHALL draw the car from simple shapes made in code (boxes, cylinders and outlines pushed into solids), with no real brand, logo or licence plate text and with no downloaded model.
+2. (Merged into criterion 1. The number is left empty so that every later criterion and cross-reference keeps its number.)
 3. THE Shot_Rail_App SHALL move the car along the Road with PathKit `followPath` and `alignToPath`.
 4. THE Frame_Remap SHALL convert each whole displayed frame number into a whole baked frame number with easing, so that the car speeds up and slows down along the Road, and THE Shot_Rail_App SHALL read the Subject's position and orientation, and the keyframed target for the Cameras, from that same baked frame.
 5. THE Frame_Remap SHALL be pure: the same displayed frame number SHALL always give the same baked frame number.
@@ -191,7 +194,7 @@ Items 1 to 16, 19 and 20 are decided. Items 17 and 18 remain as written.
 3. WHEN the Elevation is above 10 degrees and up to and including 60 degrees, THE Label_Module SHALL return "high angle".
 4. WHEN the Elevation is above 60 degrees, THE Label_Module SHALL return "overhead".
 5. THE Label_Module SHALL define the thresholds -10, 10 and 60 as named constants in one file.
-6. THE Shot_Rail_App SHALL show each threshold next to its label and describe the thresholds as this app's own cut-offs, in the wording of the Term_Text module.
+6. THE Shot_Rail_App SHALL show the threshold for each Readout label in the Readout's "More" section and in the label's tooltip, and SHALL describe the thresholds as this app's own cut-offs, in the wording of the Term_Text module.
 7. THE Shot_Rail_App SHALL NOT state as fact what an angle does to the viewer.
 8. WHERE a note about the effect of an angle is shown, THE Shot_Rail_App SHALL mark it "commonly said" and the Sources_File SHALL record its source.
 9. THE Label_Module SHALL calculate Elevation from the Camera position to the true Subject centre, not to the shifted Orbit_Centre.
@@ -206,7 +209,7 @@ Items 1 to 16, 19 and 20 are decided. Items 17 and 18 remain as written.
 2. WHEN the Fill_Fraction is from 35 percent up to and including 70 percent, THE Label_Module SHALL return "medium".
 3. WHEN the Fill_Fraction is below 35 percent, THE Label_Module SHALL return "wide".
 4. THE Label_Module SHALL define the thresholds 35 and 70 as named constants in the same file as the angle thresholds.
-5. THE Shot_Rail_App SHALL show each threshold next to its label and describe the thresholds as this app's own cut-offs, in the wording of the Term_Text module.
+5. THE Shot_Rail_App SHALL show the threshold for each Readout label in the Readout's "More" section and in the label's tooltip, and SHALL describe the thresholds as this app's own cut-offs, in the wording of the Term_Text module.
 6. THE Fill_Fraction function SHALL return the larger of (projected 3D bounding box height / frame height) and (projected 3D bounding box width / frame width), as a percentage.
 7. THE Fill_Fraction function SHALL be pure and SHALL work over projected points passed in as input.
 8. IF the Fill_Fraction is below 0 or above 100 percent, or is not a finite number, THEN THE Label_Module SHALL fail with an error message that names the invalid value.
@@ -253,7 +256,7 @@ Items 1 to 16, 19 and 20 are decided. Items 17 and 18 remain as written.
 13. IF Spike S6 shows that one scene cannot hold a path camera plus orbiting Cameras, THEN THE Shot_Rail_App SHALL bake the Main_Camera in its own scene, without asking the User, and the result SHALL be recorded in Build_Notes.
 14. THE Shot_Builder SHALL give each orbiting Camera an Orbit_Centre equal to the Subject position shifted up or down by the Camera height, and SHALL give `aimAt` the true Subject position.
 15. WHEN the Shot_Type, its settings or the Shot_Length change, THE Shot_Rail_App SHALL leave the Timeline paused and SHALL NOT start playback after the re-bake.
-16. WHILE Move_Mode is active, THE Shot_Rail_App SHALL show the Shot_Type control, the Shot_Length control and the line 'Main camera: <id>'. WHILE Angle_Mode is active, THE Shot_Rail_App SHALL hide them. The sample menu, the guides, the Timeline, the Readout and the Motion_Check SHALL be shown in both modes. A key that changes a setting whose control is hidden SHALL still change it, and the status line SHALL state the new value.
+16. WHILE Move_Mode is active, THE Shot_Rail_App SHALL show the Shot_Type control, the Shot_Length control and the line 'Main camera: <id>'. WHILE Angle_Mode is active, THE Shot_Rail_App SHALL hide them. The sample menu, the guides, the Timeline and the Readout SHALL be shown in both modes. The Motion_Check SHALL be shown in both modes as the Motion_Check_Button in the Status_Block, which opens a popover above it with the list of Findings inside. A key that changes a setting whose control is hidden SHALL still change it, and the status line SHALL state the new value.
 
 ### Requirement 9: Motion check (P1)
 
@@ -295,7 +298,7 @@ Items 1 to 16, 19 and 20 are decided. Items 17 and 18 remain as written.
 4. IF the scrub value is below 0 or above the last frame, THEN THE Frame_Mapper SHALL clamp the frame number to the range from 0 to the last frame.
 5. IF the scrub value is not a finite number, THEN THE Frame_Mapper SHALL return an error that names the invalid value.
 6. THE Frame_Mapper SHALL convert a frame number to time in seconds at 30 frames per second, and the time in seconds back to the same frame number, without loss for every whole frame in the shot.
-7. THE Timeline SHALL provide play, pause, scrub, a frame counter, and marks at the frames of the Findings.
+7. THE Timeline SHALL provide step back, play, pause, step forward, scrub, a frame counter (the time readout), a ruler, a playhead pill, a hover guide for pointer hover, and marks at the frames of the Findings.
 8. WHEN the User presses play, THE Timeline SHALL advance one whole frame per frame interval.
 9. WHEN playback reaches the last frame, THE Timeline SHALL stop at the last frame.
 10. WHILE the Timeline is playing, THE Shot_Rail_App SHALL evaluate baked data only and SHALL NOT bake.
@@ -316,7 +319,7 @@ Items 1 to 16, 19 and 20 are decided. Items 17 and 18 remain as written.
 4. WHEN the User activates a picture, THE Timeline SHALL move to that frame.
 5. WHEN the shot changes, THE Shot_Rail_App SHALL redraw the Shot_Strip.
 6. THE Shot_Rail_App SHALL take the six pictures at distinct frame numbers for every Shot_Length from 60 to 600.
-7. WHERE the Shot_Strip is provided, THE six pictures SHALL sit inside the Timeline as its filmstrip, each with a frame-number chip, and SHALL share the Timeline's scrub control, so that criterion 3 stays true.
+7. WHERE the Shot_Strip is provided, THE Shot_Rail_App SHALL place the six pictures inside the Timeline as its Filmstrip, each with a frame-number chip, and SHALL make them share the Timeline's scrub control, so that criterion 3 stays true.
 
 ### Requirement 13: Capture (P2)
 
@@ -374,7 +377,7 @@ Dropped on 28 November 2026 by the User: the car is the only Subject. Not to be 
 
 1. THE Shot_Rail_App SHALL show a main camera view in a 16:9 frame, as the largest region.
 2. THE Shot_Rail_App SHALL show a Stage_Overview as a small top-down 3D view with the Subject, road, Cameras and Camera paths.
-3. THE Shot_Rail_App SHALL show controls on the left: mode tabs (Angle, Move), camera list, bearing, height, horizontal distance, lens, Shot_Type, Shot_Length and the round Capture and About buttons.
+3. THE Shot_Rail_App SHALL show controls on the left: mode tabs (Angle, Move), camera list, bearing, height, horizontal distance, lens, Shot_Type, Shot_Length, the sample-shot select, the Thirds and Safe area checks and the round Capture and About buttons.
 4. THE Shot_Rail_App SHALL show a readout on the right: Angle_Label, Framing_Label, field of view and Straight_Line_Distance. THE Motion_Check list SHALL open from a button in the status block.
 5. THE Shot_Rail_App SHALL show the Timeline directly below the main camera view.
 6. THE Shot_Rail_App SHALL use a dark look with one orange accent for selection, the main action and the playhead, and a pink-red reserved for warnings, always with a text label.
@@ -386,7 +389,9 @@ Dropped on 28 November 2026 by the User: the car is the only Subject. Not to be 
 12. THE Shot_Rail_App palette SHALL define these colour tokens: page `#0e0f11`, panel `#17181a`, view `#1d1f21`, control `#232527`, line `#303235`, strong `#6b6e73`, text `#f2f2f1`, muted `#b0b2b5`, accent `#ff8a1f`, accent text `#ffa24d`, text on accent `#240d00`, and warning `#ff5c7a`. Every filled active control SHALL use the accent gradient from `#ffa62e` through `#ff7a0d` to `#f26200`.
 13. THE Shot_Rail_App palette SHALL list these text pairs, each at 4.5 to 1 or more: text on panel, page, control and view; muted on panel, page, view and control; accent text on panel and on the selected tint (accent at 18 percent over panel); text on accent at each of the three gradient stops; warning on panel and on page. THE palette SHALL list these non-text pairs, each at 3 to 1 or more: accent on panel, strong on panel, strong on control, the accent fill on panel, and the focus ring (text colour) on panel.
 14. THE Shot_Rail_App SHALL make every click and touch target at least 24 px wide and 24 px high.
-15. THE Shot_Rail_App SHALL draw every active control in the same filled orange style and SHALL also mark it by weight or by a mark, so that the active state is not shown by colour alone.
+15. THE Shot_Rail_App SHALL draw the active state of the mode control, the lens presets, the Shot_Type buttons, the check squares and the Main badge in the same filled orange style. THE selected camera chip and the selected Camera view tile SHALL use the selected tint (the accent at 18 percent over the panel) with an accent border and heavier weight instead of a filled orange. THE Shot_Rail_App SHALL also mark every active state by weight or by a mark, so that no active state is shown by colour alone.
+16. THE Shot_Rail_App SHALL show every time reading (the playhead pill, the hover guide and the time readout) with the frame number first and then the seconds with two decimals. The playhead pill and the hover guide SHALL read, for example, "Frame 96 · 3.20 s" and "Frame 150 · 5.00 s", and the time readout SHALL read, for example, "96 / 239 · 3.20 s".
+17. THE Readout's Distance row SHALL show the Straight_Line_Distance, and THE Readout SHALL keep its existing labels: Angle, Framing, Field of view and Distance.
 
 ### Requirement 18: Intuitive use (P1)
 
@@ -394,8 +399,8 @@ Dropped on 28 November 2026 by the User: the car is the only Subject. Not to be 
 
 #### Acceptance Criteria
 
-1. THE Shot_Rail_App SHALL show a visible text label and a tooltip on every control.
-2. THE Shot_Rail_App SHALL make every control operable from the keyboard, with the key shown beside it.
+1. THE Shot_Rail_App SHALL show a visible text label and a tooltip on every control that has a visible text label. THE Shot_Rail_App SHALL give every icon-only control (step back, play or pause, step forward, and the x on a camera chip) an accessible name and a tooltip that includes its key, for example "Play (Space)", and THE Hint line SHALL repeat the name and the key while the control is hovered or focused.
+2. THE Shot_Rail_App SHALL make every control operable from the keyboard. For a control with a visible text label, the key SHALL be shown beside it. For an icon-only control, the key SHALL be given in its accessible name, its tooltip and the Hint line (criterion 1).
 3. WHEN a mode opens for the first time, THE Shot_Rail_App SHALL show a one-line hint for that mode.
 4. WHEN the User dismisses a hint, THE Shot_Rail_App SHALL store a seen flag for that mode, and SHALL NOT show the hint again for that mode.
 5. WHERE a list or region is empty, THE Shot_Rail_App SHALL show a message that states what the User can do next.
