@@ -75,7 +75,7 @@ Items 1 to 16, 19 and 20 are decided. Items 17 and 18 remain as written.
 - **Finding**: One item returned by `motionLinter`.
 - **Timeline**: The bottom control. It is made of the Filmstrip, a ruler, a playhead pill and a hover guide, with step back, play or pause, step forward, a time readout and Finding marks on the ruler.
 - **Filmstrip**: The six pictures of the Shot_Strip placed side by side inside the Timeline, each with a frame-number chip, sharing the Timeline's scrub control.
-- **Status_Block**: The two-line area under the Timeline. Line 1 shows the Status message, the Undo button and the Motion_Check_Button. Line 2 shows the Hint line.
+- **Status_Block**: The two-line area under the Timeline. Line 1 shows the Status message and the Motion_Check_Button. Line 2 shows the Hint line.
 - **Motion_Check_Button**: The button in the Status_Block that shows the number of Findings and opens the Motion_Check list in a popover above it.
 - **Playback_Rate_Grid**: The named constant 10, the number of Coverage_Grid re-renders per second while the Timeline is playing.
 - **Shot_Strip**: Six small pictures taken along the shot (P2). They are shown as the Filmstrip inside the Timeline.
@@ -401,7 +401,7 @@ Dropped on 28 November 2026 by the User: the car is the only Subject. Not to be 
 #### Acceptance Criteria
 
 1. THE Shot_Rail_App SHALL give every control an accessible name and a tooltip. A control with a visible text label SHALL show that label. An icon-only control (step back, play or pause, step forward, and the x on a camera chip) SHALL have a tooltip and accessible name that include its key where it has one, for example "Play (Space)", "Step back (Left arrow)" and "Step forward (Right arrow)". The x on a camera chip has no key; its accessible name and tooltip are "Remove <camera id>", for example "Remove cam-2". THE Hint line SHALL repeat the name, and the key where there is one, while the control is hovered or focused.
-2. THE Shot_Rail_App SHALL make every control operable from the keyboard, with the key shown beside each control that has a visible text label. An icon-only control SHALL give its key, where it has one, in its accessible name, its tooltip and the Hint line (criterion 1). A control that has no key (the x on a camera chip) SHALL be reachable with the Tab key and activated with Enter or Space.
+2. THE Shot_Rail_App SHALL make every control operable from the keyboard. A control with a visible text label SHALL show its key beside it where there is room. Where there is no room (the Sample shot select, the number fields, and the Thirds and Safe area row if it does not fit), the control SHALL give its key in its tooltip and in the Hint line. An icon-only control SHALL give its key, where it has one, in its accessible name, its tooltip and the Hint line (criterion 1). A control that has no key (the x on a camera chip) SHALL be reachable with the Tab key and activated with Enter or Space.
 3. WHEN a mode opens for the first time, THE Shot_Rail_App SHALL show a one-line hint for that mode.
 4. WHEN the User dismisses a hint, THE Shot_Rail_App SHALL store a seen flag for that mode, and SHALL NOT show the hint again for that mode.
 5. WHERE a list or region is empty, THE Shot_Rail_App SHALL show a message that states what the User can do next.
