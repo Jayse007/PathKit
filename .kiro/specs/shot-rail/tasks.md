@@ -24,7 +24,7 @@ Read this section first. Then read only the current task.
 - Do not say a task is done until the User has run the command and pasted passing output. Report the passed, failed and skipped counts from the pasted output only. If output is missing or cut off, ask again. If a task is blocked, stop and ask.
 - After every task, add one short entry to `apps/shot-rail/docs/build-notes.md`: what was done, what broke, what Kiro got wrong, which PathKit feature was used.
 - Do not edit anything under `packages/pathkit`, any other `package.json`, `scripts/guard-*`, `.kiro/hooks/guard-*`, `scripts/check-constraints*` or `scripts/setup*`. Name no file or hook with the prefix `guard-`.
-  - New files go only inside `apps/shot-rail/` (plus this spec). The only existing file that may change is `apps/shot-rail/README.md`.
+  - New files go only inside `apps/shot-rail/` (plus this spec). The only file that existed before this spec began and may change is `apps/shot-rail/README.md`; files this spec created may be changed (Requirements 1.6 and 1.7).
 - Any "commonly said" note about an angle needs a source recorded in `docs/sources.md` (claim, source, date checked). Write nothing from memory. The User checks the text before it ships.
 - Fonts: use the system font stack and no font files.
 - Constants live in `src/logic/constants.ts`, with values exactly as in the design's Named constants table. Tests import them. A consistency test checks the derived constants.
@@ -332,8 +332,8 @@ Requirement and property numbers refer to `requirements.md` and to the Correctne
 
 - [x] 30. Subject and road drawing
   - [x] 30.1 Implement the car and the road in `src/view/subject-view.ts`
-    - Car from boxes and cylinders only, no brand, logo or plate text, drawn offset down by `SUBJECT_CENTRE_HEIGHT` so the entity origin is the box centre. Road mesh at ground level from `ROAD_DRAW_SAMPLES` samples along the curve. The car pose comes from the baked subject at the remapped baked frame.
-    - _Requirements: 3.1, 3.2, 3.3, 3.4, 3.12_
+    - Car from boxes and cylinders only (the requirement now reads "simple shapes made in code", and task 36.4.9 replaces this car with the Spark car), no brand, logo or licence plate text (now part of 3.1; 3.2 is merged into it), drawn offset down by `SUBJECT_CENTRE_HEIGHT` so the entity origin is the box centre. Road mesh at ground level from `ROAD_DRAW_SAMPLES` samples along the curve. The car pose comes from the baked subject at the remapped baked frame.
+    - _Requirements: 3.1 (3.2 is merged into 3.1), 3.3, 3.4, 3.12_
   - [x] 30.2 User checkpoint: view the car on the road
     - The User views the car and the road in a browser in their own way and scrubs through frames (without a dev-server request from Kiro). Check the car sits on the road, faces its direction of travel, and speeds up and slows down along a lap. Kiro states what was not tested.
     - _Requirements: 3.4, 3.9, 25.1, 25.2_
@@ -379,11 +379,11 @@ Requirement and property numbers refer to `requirements.md` and to the Correctne
 
 - [x] 34. Timeline UI
   - [x] 34.1 Implement `src/view/timeline.ts`
-    - Play, pause, scrub, frame counter, finding marks at the frames of the findings. Play and pause use the pure state from Task 33. The scrub uses `scrubToFrame`. Labels and tooltips on every control. Starts paused at frame 0. Stops at the last frame. While playing it evaluates only and never bakes.
-    - _Requirements: 11.7, 11.8, 11.9, 11.10, 11.12, 11.13, 18.1_
+    - Play, pause, scrub, frame counter, finding marks at the frames of the findings (Requirement 11.7 now also lists step back, step forward, a ruler, a playhead pill and a hover guide; task 36.4.5 builds them). Play and pause use the pure state from Task 33. The scrub uses `scrubToFrame`. Labels and tooltips on every control. Starts paused at frame 0. Stops at the last frame. While playing it evaluates only and never bakes.
+    - _Requirements: 11.7, 11.8, 11.9, 11.10, 11.12 (reworded: step back, play or pause and step forward follow 18.1 and 18.2), 11.13, 17.16, 18.1_
   - [x] 34.2 User checkpoint: try the Timeline
     - The User tries play, pause, scrub and the frame counter in a browser in their own way. Check the app opens paused at frame 0 and never starts by itself. Also check: scrub to a frame, then turn the wheel over the main view: the picture zooms and the lens menu shows Custom; the page does not scroll. Kiro states what was not tested.
-    - _Requirements: 11.7, 11.13, 11.14, 25.1, 25.2_
+    - _Requirements: 11.7, 11.13, 11.14, 17.16, 25.1, 25.2_
   - [x] 34.3 Lens zoom rule (pure), tests and wheel wiring
     - Pure functions in `src/logic/lens-zoom.ts` with hand-written tests in `test/logic/lens-zoom.test.ts`; a `lensZoom` line in `term-text.ts`; then one function in `src/main.ts` that sets the main camera's lens everywhere (the picture, the camera's saved lens, its Coverage_Grid tile, the lens menu), used by the lens menu and by the wheel over the main view. The slider and the + and - keys come with tasks 37.1 and 37.2. Source line it should catch: swap the zoom direction, or remove the 24 to 85 clamp.
     - _Requirements: 4.10, 4.11, 4.12_
@@ -391,11 +391,11 @@ Requirement and property numbers refer to `requirements.md` and to the Correctne
 - [x] 35. Keyboard map (pure first)
   - [x] 35.1 Implement `src/logic/key-map.ts`
     - Pure `actionForKey(key, focusInTextField)` from the design's Keyboard map: Space, Left, Right, Home, End, A, M, 1 to 6, L, + (and =), -, S, T, G, C, ?. No action while focus is in a text or number field. Each action has exactly one primary key (= is an alias of +).
-    - _Requirements: 11.12, 18.2_
+    - _Requirements: 11.12, 18.1, 18.2_
   - [x] 35.2 Write the key map tests
     - Every key in the table gives its action (hand-written). Unknown keys give none. Every action appears for exactly one primary key (= is an alias of +). Typing "a" or "1" in a number field gives no action.
     - Source line it should catch: map `M` to the same action as `A`, or drop the text-field check.
-    - _Requirements: 11.12, 18.2 (design Keyboard map)_
+    - _Requirements: 11.12, 18.1, 18.2 (design Keyboard map; 36.4.5a compares the icon-only button names with these keys)_
 
 - [ ] 36. Interface layout
   - [x] 36.1 Implement the layout in `index.html` and `src/view/layout.ts`
@@ -407,16 +407,200 @@ Requirement and property numbers refer to `requirements.md` and to the Correctne
   - [ ] 36.3 Revisit the layout when every region exists
     - Plan with the User how everything fits one screen in a full-screen PC window. PC only; phones are not a target.
     - _Requirements: 17.1, 17.2, 17.3, 17.4, 17.5_
-  - [~] 36.4 Build the agreed layout and style changes
-    - Written after 36.3 as one spec task per change group, from the plan the User and the Reviewer agree. Change the stylesheet, layout and view code only; do not change src/logic, and the pure rules keep their tests.
-    - _Requirements: 17.1 to 17.6, 17.9_
-  - [~] 36.5 User checkpoint: view the polished interface
-    - The User views the interface in a browser at full-screen PC size and reports problems. Kiro states what was not tested.
-    - _Requirements: 17.1 to 17.6, 25.1, 25.2_
+  - [ ] 36.4 Build the agreed layout and style changes
+    - The nine change groups of `design.md` "Restyle" R11 (`restyle-brief.md` section 8), built one group at a time in order 1 to 9. Read only the R-section of the group you are on (R1 to R10) and its row in R11. The sub-tasks below are numbered 36.4.1 to 36.4.9; a group that is too large for one session is split into lettered parts (for example 36.4.5a, 36.4.5b), and every part ends in its own User checkpoint.
+    - Rules for every sub-task of 36.4:
+      - Say which sub-task is starting. Change only the files it names (from design.md R11). Never change anything under `src/logic/` (not even `constants.ts`), never add a dependency, a font file, or an image or icon from outside the repository. Icons are inline SVG drawn in code (`src/view/icons.ts`). Keep the system font stack.
+      - Pure rules first: write each new pure rule's hand-written test before the code that uses it (tests with the expected values from design.md, never values read from the code under test). The pure rules and tests that exist keep passing. The only existing tests that may change are the ones named in design.md R12. Never weaken a test to make it pass.
+      - Kiro runs no command. At the checkpoint give the User these two commands, one at a time, each on one line, from `apps/shot-rail`: `npm.cmd test`, then `npm.cmd run build`. The User pastes both outputs. Report the counts of tests passed, failed and skipped from the pasted output only. If the output is missing or cut off, ask again. Do not say the sub-task is done until the User has pasted passing results (and, where the sub-task says so, has looked at the page).
+      - Each sub-task ends with what was NOT tested: always the look in a real browser, the WebGL output and the feel of the controls, plus the items the sub-task names.
+      - After editing a `.ts` file check the editor diagnostics for it (say so if they are not visible). Before marking the sub-task done, open every `.ts` file touched, check that each relative import ends in `.js`, and list the files checked. After the checkpoint add one short entry to `apps/shot-rail/docs/build-notes.md`.
+      - The look is checked against the pictures in `.kiro/specs/shot-rail/restyle/` (`L1-H.png`, `L1-H-move.png`, `L1-H-1280.png`, `spark-reference.png`, `spark-nose.png`). They are illustrative, not pixel-exact; their numbers are samples.
+      - If something in `restyle-brief.md` or `design.md` conflicts with the repository, stop and ask the User.
+    - _Requirements: 3.1, 3.19, 3.20, 5.6, 6.5, 7.4, 8.16, 11.7, 11.12, 12.7, 17.3 to 17.18, 18.1, 18.2, 19.2_
+    - [ ] 36.4.1 Group 1: tokens and palette (design R1)
+      - Files it may touch: `src/view/palette.ts`, `index.html` (the `:root` block and the `:focus-visible` rule only), `test/view/palette.test.ts`.
+      - Write first, in `palette.test.ts` (hand-written): `mixHex('#1d1f21', '#f2f2f1', 0.10)` is `#323436`, with 0.62 it is `#a1a2a2`, `mixHex('#17181a', '#ff8a1f', 0.18)` is `#412d1b`; `hexNumber('#20242a')` is `0x20242a`; bad input throws naming the value. The ratio table of `restyle-brief.md` section 2 (text on panel 15.86, page 17.12, control 13.73, view 14.76; muted on panel 8.36, page 9.02, view 7.78, control 7.24; accent text on panel 8.91 and on the selected tint 6.51; text on accent at the three gradient stops 9.49, 7.10, 5.76; warning on panel 5.98, on page 6.45; accent on panel 7.54, strong on panel 3.47, strong on control 3.01, the orange fill on panel 6.80, the focus ring on panel 15.86), each within 0.01, replaces the three old hand-worked ratios. The 4.5 and 3 floors run over the new `TEXT_PAIRS` and `NON_TEXT_PAIRS`. The `:root` table gains `--accent`, `--accent-text`, `--on-accent` and the three gradient stops, and `--accent-gradient` is checked for `145deg` and the three stops in order. The stray-colour check skips `car-profile.ts`.
+      - Then: `palette.ts` gets the R1 tokens and exports (`ACCENT`, `ACCENT_GRADIENT_START`, `_MID`, `_END`, `ACCENT_TEXT`, `TEXT_ON_ACCENT`, `SELECTED_TINT`, `CAR_MARKER`, the stage exports in number form), `mixHex`, `hexNumber`, the new pair lists, the new values of `WARNING`, `FOCUS_RING` and `MAIN_CAMERA`, and the `LEGACY_*` exports for every old colour literal that a view file still holds (R1 lists them). `FINDING_MARK` and `CAR_*` stay until 36.4.5b and 36.4.9c. `index.html`: the `:root` values, and the new variables `--accent`, `--accent-gradient`, `--accent-text`, `--on-accent`, `--selected-tint`, `--caption-bg`, `--glow`. The first `:focus-visible` rule keeps `outline: 2px solid var(--focus)`. Change no other CSS.
+      - Source line it should catch: change `ACCENT_GRADIENT_MID` in `palette.ts` only, or change `--panel-bg` in `index.html` only.
+      - Checkpoint: the User runs `npm.cmd test`, then `npm.cmd run build`, one at a time from `apps/shot-rail`, and pastes both outputs. Expected: `palette.test.ts` passes, and every other test file passes unchanged.
+      - The User checks by eye: the page still opens and works in its old layout, now with the black and orange colours and no teal or amber.
+      - Not tested: how every old CSS rule reads with the new tokens; the look in a real browser.
+      - _Requirements: 17.6, 17.12, 17.13, 19.2_
+    - [ ] 36.4.2 Group 2: layout shell (design R2)
+      - Split in two: 36.4.2a (the pure sizing rule) and 36.4.2b (the page structure that uses it).
+      - [ ] 36.4.2a The sizing rule (pure)
+        - Files it may touch: `src/view/layout-rules.ts` (add only; its existing exports and tests are untouched), `test/view/layout-rules.test.ts`.
+        - Write first (hand-written, design R2 and Property 16): 1366 x 640 gives centre 794, main 794 x 446, filmstrip 54, timeline 96; 1280 x 640 gives 708, 708 x 398, 70, 112; 1340 x 640 gives 768, 768 x 432, 68, 110; 1336 x 640 gives 764, 764 x 429, 70, 112; 1920 x 1080 gives 1348, 1348 x 758, 70, 112; 2560 x 640 gives 793, 793 x 446, 54, 96; 1000 x 500 equals the 1280 x 640 row; 1366.9 x 640.4 equals the 1366 row; `NaN` and `Infinity` throw naming the value. A sweep of every width from 1280 to 2600 at height 640 checks the invariants of Property 16 with plain comparisons.
+        - Then: `computeLayoutSizes(viewportWidth, viewportHeight)` and its named constants, exactly as R2 states.
+        - Source line it should catch: use `Math.round` instead of `Math.floor` for `mainHeight` (1366 then gives 447), or drop the clamp to 70.
+        - Checkpoint: the User runs `npm.cmd test`, then `npm.cmd run build`, one at a time from `apps/shot-rail`, and pastes both outputs. Expected: `layout-rules.test.ts` passes with the new rows and every other test file passes.
+        - The User checks by eye: nothing (no visible change yet).
+        - Not tested: that the numbers fit the real window; the 1366 x 640 and 1280 x 640 budgets are assumed, not measured.
+        - _Requirements: 17.1, 17.5, 17.11_
+      - [ ] 36.4.2b The layout shell
+        - Files it may touch: `src/view/layout.ts` (`applySizes`), `index.html` (the grid, `#stage-frame`, the regions and their ids), `src/view/hints.ts` (a `title` on the dismiss button only), `src/main.ts` (container ids only).
+        - Then (the sizing rule from 36.4.2a is the only logic; no new pure rule): `applySizes()` writes `--centre-w`, `--main-w`, `--main-h`, `--filmstrip-h` and `--timeline-h` at start and on `resize` (one `requestAnimationFrame` per burst). `index.html`: the three columns `244px var(--centre-w) 280px`, `gap: 12px`, panels with radius 12, rails with `overflow-y: auto` (never `overflow: hidden`), the wrapper `#stage-frame` around `#stage` with the caption pill and the first-time hint strip as its siblings, the Timeline and Status_Block regions under the main view (`#status` and `#term-hint` with the labels "Status" and "Hint"), the right rail with its three panels holding the existing `#grid`, `#overview` and the readout container. `#stage` keeps its `tabindex`, `role` and `title`; `#mode-hint`, `#mode-hint-text` and `#mode-hint-dismiss` keep their ids. Only structure and sizes change; no component is restyled yet.
+        - Source line it should catch: delete the `:focus-visible` rule or add `overflow: hidden` to the new CSS (the existing focus-ring test fails).
+        - Checkpoint: the User runs `npm.cmd test`, then `npm.cmd run build`, one at a time from `apps/shot-rail`, and pastes both outputs. Expected: every test file passes.
+        - The User checks by eye (a browser window at 1366 x 640 and at 1280 x 640): three columns and no page scroll; the main view about 794 x 446 and 708 x 398; the Timeline directly under it; the Status line and Hint line under the Timeline; the first-time hint over the bottom of the main view; play, the tiles, the controls and the readout still work.
+        - Not tested: the look; a real window resize; the 1366 x 640 and 1280 x 640 assumptions (not measured).
+        - _Requirements: 17.1, 17.2, 17.5, 17.9, 17.11, 18.3_
+    - [ ] 36.4.3 Group 3: left rail (design R3)
+      - Split in three: 36.4.3a (pure texts and icons), 36.4.3b (the Angle-mode rail), 36.4.3c (the Move-mode panel and the check squares).
+      - [ ] 36.4.3a Pure texts and the first icons
+        - Files it may touch: `src/view/controls-rules.ts`, `src/view/icons.ts` (new: x, plus, check), `test/view/controls-rules.test.ts`.
+        - Write first (hand-written): `shotLengthHelpText(240)` is `Whole number from 60 to 600. 240 frames last 8 s.`, 60 gives `... 60 frames last 2 s.`, 90 gives `3 s`, 100 gives `3.33 s`, 600 gives `20 s`; `withKeyHint('Bearing: the direction the camera stands, measured from north.', '(Up/Down)')` is that text followed by a space and `(Up/Down)`, and an empty hint returns the tooltip unchanged.
+        - Then: the two functions, and `icons.ts` with the path data of R9 for x, plus and check (inline SVG, `stroke="currentColor"`, `aria-hidden="true"`; DOM code, so no test imports it).
+        - Source line it should catch: format 100 frames as `3.3 s`, or drop the space before the key hint.
+        - Checkpoint: the User runs `npm.cmd test`, then `npm.cmd run build`, one at a time from `apps/shot-rail`, and pastes both outputs. Expected: `controls-rules.test.ts` passes with the new rows and every other test file passes.
+        - The User checks by eye: nothing (no visible change yet).
+        - Not tested: the icons' look; `icons.ts` has no test.
+        - _Requirements: 17.3, 18.1, 18.2_
+      - [ ] 36.4.3b The Angle-mode rail
+        - Files it may touch: `src/view/controls.ts`, `src/view/samples-menu.ts` (the tooltip key text only), `src/view/layout-rules.ts` (`TERM_BINDINGS` element id only), `src/view/icons.ts`, `index.html`, `src/main.ts` (the lens squares replace the lens select; the camera chips).
+        - Then: the segmented mode control (the existing `aria-pressed` buttons with the A and M chips); the camera chips (3 columns, id only, the 24 px wide remove button with the x icon, `aria-label` and `title` "Remove cam-2", hidden on the main chip, the Add chip, dashed empty slots, the active chip in the selected tint with an accent border and weight 600); the header "Placement of cam-1" and the three fields with `withKeyHint` tooltips; the four lens squares and the 24 px slider, "Custom · N mm" beside the Lens header between presets; the section-header key chips (Cameras `1 to 6`, Lens `L` and `+ -`); the Sample shot tooltip with `(Up/Down)`; the rail's item gap 6 px. `mode-panels-rules.ts` is unchanged.
+        - Source line it should catch: none new (the pure texts are tested in 36.4.3a); the existing `controls-rules` and `mode-panels-rules` tests must keep passing.
+        - Checkpoint: the User runs `npm.cmd test`, then `npm.cmd run build`, one at a time from `apps/shot-rail`, and pastes both outputs. Expected: every test file passes.
+        - The User checks by eye (Angle mode, against `L1-H.png`): chips, fields, lens squares and slider; the lens squares, the slider, the wheel and the L, + and - keys still change the lens and the "Custom" text; chip clicks and the keys 1 to 6 select cameras; Add and the x work; the rail does not scroll at 1366 x 640 and 1280 x 640 (the design leaves about 4 px spare).
+        - Not tested: the rail height measured (arithmetic only); the focus ring; the look.
+        - _Requirements: 4.11, 7.2, 7.13, 17.3, 17.14, 17.15, 18.1, 18.2_
+      - [ ] 36.4.3c The Move-mode panel and the check squares
+        - Files it may touch: `src/view/controls.ts`, `src/view/guides-view.ts` (`createGuideToggle` markup only), `src/view/icons.ts`, `index.html`, `src/main.ts` (only if an id changes).
+        - Then: the "Main camera: cam-1" line, the 2 x 2 Shot_Type squares (they replace the select; the S key still cycles through the same handler), the Frames field with the `shotLengthHelpText` line below it (updated as the field changes), and the Thirds and Safe area squares: a native checkbox with `appearance: none`, 32 x 32, the check drawn in both states (stroke 2.4 on, 1.75 off), the optional key chip after the label, the tooltip always ending with the key. If the row does not fit in the real browser, drop the `keyText` argument and say so.
+        - Source line it should catch: none new; the existing guide, controls and keyboard tests must keep passing.
+        - Checkpoint: the User runs `npm.cmd test`, then `npm.cmd run build`, one at a time from `apps/shot-rail`, and pastes both outputs. Expected: every test file passes.
+        - The User checks by eye (Move mode, against `L1-H-move.png`): the shot type squares, the Frames field and its help line (60, 100, 240, 600 and a refused 59); the T and G keys and the two squares; whether the Thirds and Safe area row fits with its key chips.
+        - Not tested: the Thirds and Safe area row width (cannot be tested); the focus ring; the look.
+        - _Requirements: 8.1, 8.8, 8.9, 8.16, 17.3, 17.14, 17.15, 18.2_
+    - [ ] 36.4.4 Group 4: the dock (design R4)
+      - Files it may touch: `index.html`, `src/view/icons.ts` (capture, info), `src/main.ts` only if an id changes. Not in design R11 and needing the User's OK at the start of this sub-task: `src/view/capture.ts` and `src/view/about-panel.ts`, because each sets `textContent` on its button and would wipe the disc and label; the edit is one line each (set the title and leave the markup alone when the button already has children).
+      - Write first: nothing pure (the tooltips are the existing ones).
+      - Then: the two round `<button>` elements, 22 px apart, ids `capture-button` and `about-button` unchanged. Capture: the 44 px gradient disc with the capture icon, the 3 px panel gap and the 1.5 px accent ring at 70 percent, the glow, the label "Capture" in accent text weight 600 and the `C` chip. About: the 44 px `--control-bg` disc with the info icon, the label "About" and a `?` chip. The focus ring goes round the whole button.
+      - Source line it should catch: none new; the existing focus-ring test must keep passing.
+      - Checkpoint: the User runs `npm.cmd test`, then `npm.cmd run build`, one at a time from `apps/shot-rail`, and pastes both outputs. Expected: every test file passes.
+      - The User checks by eye: both buttons against `L1-H.png`; clicking Capture saves a PNG; the C key and the ? key; the About panel opens and closes and focus returns to its button; the focus ring.
+      - Not tested: the PNG download (the User's own check); the look.
+      - _Requirements: 13.1, 17.3, 18.1, 18.2, 21.7_
+    - [ ] 36.4.5 Group 5: Timeline (design R5)
+      - Split in three: 36.4.5a (pure rules), 36.4.5b (transport, ruler, playhead, diamonds), 36.4.5c (the Filmstrip, pointer scrubbing and the hover guide).
+      - [ ] 36.4.5a Pure rules
+        - Files it may touch: `src/view/timeline-rules.ts` (add; the old counter function stays until 36.4.5b), `src/view/shot-strip-rules.ts`, `src/view/cover-size-rules.ts` (new), `src/view/icon-button-rules.ts` (new), and a test file for each in `test/view/`.
+        - Write first (hand-written; design Properties 17 and 21): `buildTimeTexts(240)`: `pill[96]` is `Frame 96 · 3.20 s`, `pill[150]` is `Frame 150 · 5.00 s`, `pill[239]` is `Frame 239 · 7.97 s`, `readout[96]` is `96 / 239 · 3.20 s`, and for every length from 60 to 600 every pill has the frame first and two decimals; `rulerTicks(239)` ticks every 15 frames and labels 0, 60, 120 and 180 only; `rulerLabelVisible` is false for a label whose box, widened by 4 px, overlaps a pill and true when it clears by more than 4 px; `pillCentre` never lets the pill leave the track; `stripChipText(143)` is `143`; `coverRenderSize(102, 54, 1)` is 102 x 58, `(88, 70, 1)` is 125 x 71, `(124, 72, 1)` is 128 x 72, and the pixel-ratio cap applies; `iconButtonText` gives `Step back (Left arrow)`, `Play (Space)`, `Pause (Space)`, `Step forward (Right arrow)` and `Remove cam-2`, and a test finds `toggle-play`, `step-back` and `step-forward` in `PRIMARY_KEYS` of `logic/key-map.ts` and compares their keys with those names.
+        - Then: the five functions (and the display-name table in `icon-button-rules.ts`).
+        - Source line it should catch: use `toFixed(1)` for the seconds, change the Left arrow key in `key-map.ts` without the name, or compute the cover width from the height only.
+        - Checkpoint: the User runs `npm.cmd test`, then `npm.cmd run build`, one at a time from `apps/shot-rail`, and pastes both outputs. Expected: the four test files pass and every other test file passes.
+        - The User checks by eye: nothing (no visible change yet).
+        - Not tested: anything in a browser.
+        - _Requirements: 11.7, 12.2, 12.3, 17.16, 18.1, 18.2_
+      - [ ] 36.4.5b Transport, time readout, ruler, playhead, diamonds
+        - Files it may touch: `src/view/timeline.ts`, `src/view/timeline-rules.ts` (delete the old counter function and rewrite its test), `src/view/icons.ts`, `src/view/palette.ts` (delete `FINDING_MARK`), `index.html`, `src/main.ts` (Timeline wiring only).
+        - Then: the three round buttons (step back 34, play 46 with the 3 px gap and 1 px ring, step forward 34; the play icon swaps with pause; names, tooltips and `aria-label` from `iconButtonText`; the step buttons call the same function as the Left and Right keys, pause and never start playback); the time readout pill; the ruler with ticks and labels (a label hidden when it would touch a pill); the playhead (2 px accent line, 10 px dot, gradient pill with `pill[frame]`, moved with `transform`, nothing created per frame); the finding diamonds (10 px, warning colour, `aria-hidden`, `title` "Finding at frame N") and a visually hidden text summary; the panel height `--timeline-h`; the scrub `<input type="range">` stays, transparent and laid over the (still empty) Filmstrip area, with native pointer handling for now.
+        - Source line it should catch: none new (36.4.5a covers the rules); the existing playback, mapper and focus-ring tests must keep passing.
+        - Checkpoint: the User runs `npm.cmd test`, then `npm.cmd run build`, one at a time from `apps/shot-rail`, and pastes both outputs. Expected: every test file passes (the old counter test is replaced).
+        - The User checks by eye (against `L1-H.png`): the buttons and icons, the readout `96 / 239 · 3.20 s` style, the playhead pill, the ruler and the diamonds; Space, Left and Right; the step buttons pause and the app never starts playing by itself; the hover Hint line for the icon-only buttons comes with 36.4.6b.
+        - Not tested: the look; the hover Hint (not built yet); the focus rings.
+        - _Requirements: 11.7, 11.8, 11.9, 11.12, 11.13, 11.14, 17.16, 18.1, 18.2, 19.4_
+      - [ ] 36.4.5c Filmstrip, pointer scrubbing and hover guide
+        - Files it may touch: `src/view/shot-strip.ts`, `src/view/shot-strip-rules.ts`, `src/view/timeline.ts` (pointer handling and the hover guide), `index.html`, `src/main.ts` (the strip container and the seek callback).
+        - Then: the six pictures as `<button aria-label="Go to frame 143">` in the Timeline (grid, 2 px gaps, outer radius 10 on the first and last picture only, `object-fit: cover`, render size from `coverRenderSize`, redraw on `ResizeObserver`), each with its frame chip; the old Shot_Strip section is removed from the page; the scrub input `pointer-events: none`; the filmstrip container handles `pointerdown`, `pointermove` and `pointerup` with `setPointerCapture` (movement over 4 px is a drag and scrubs through the same path as the slider; a press and release is a click and seeks to that picture's frame; the click after a drag is cancelled); the hover guide (1 px dashed `--text` line and the outlined pill with `pill[frame]`, shown on pointer hover only and hidden while dragging).
+        - Source line it should catch: none new; the existing `strip-frames` and `shot-strip-rules` tests must keep passing.
+        - Checkpoint: the User runs `npm.cmd test`, then `npm.cmd run build`, one at a time from `apps/shot-rail`, and pastes both outputs. Expected: every test file passes.
+        - The User checks by eye: six pictures with the chips 0, 48, 96, 143, 191, 239 at 240 frames and distinct frames at 60 and 600; drag scrubs; a click on a picture jumps to its own frame; Tab to a picture then Enter; the hover guide position and text; the Left, Right, Home and End keys on the scrub input; at 1280 the pictures are 88 x 70 (a centre crop).
+        - Not tested: the hover guide position (the User's eye); drag feel; the look.
+        - _Requirements: 11.3, 11.7, 12.1, 12.2, 12.3, 12.4, 12.5, 12.6, 12.7, 17.16_
+    - [ ] 36.4.6 Group 6: Status_Block, Motion_Check_Button and popover, Readout (design R6, R7)
+      - Split in three: 36.4.6a (pure rules), 36.4.6b (Status_Block, hover Hint, button, popover), 36.4.6c (the Readout).
+      - [ ] 36.4.6a Pure rules
+        - Files it may touch: `src/view/motion-check-button-rules.ts` (new), `src/view/readout-rules.ts`, and their tests in `test/view/`.
+        - Write first (hand-written): `motionCheckButtonState(2, false)` text `Motion check · 2 findings`, `(1, false)` `Motion check · 1 finding`, `(0, false)` `Motion check · no findings` with no diamond, and a failed check `Motion check · could not run` with a diamond; `angleRowText('high angle', 206)` is `High angle · 20.6°`; `framingRowText('medium', 56)` is `Medium · 56%`; the Angle and Framing row tooltips are the term line followed by the cut-off text.
+        - Then: the functions. `READOUT_LABELS` keeps its entries until 36.4.6c.
+        - Source line it should catch: drop the singular, or format the elevation with two decimals.
+        - Checkpoint: the User runs `npm.cmd test`, then `npm.cmd run build`, one at a time from `apps/shot-rail`, and pastes both outputs. Expected: the new tests pass and every other test file passes.
+        - The User checks by eye: nothing.
+        - Not tested: anything in a browser.
+        - _Requirements: 9.7, 17.4, 17.17, 17.18_
+      - [ ] 36.4.6b Status_Block, hover Hint, Motion_Check_Button and popover
+        - Files it may touch: `src/view/motion-check.ts`, `src/view/layout.ts` (the hover Hint listeners), `index.html`, `src/main.ts`.
+        - Then: `layout.ts` also copies the nearest `title` into `#term-hint` on `pointerover` and restores the focused element's title (or the placeholder) on `pointerout`; the Status_Block has line 1 "Status" and the message plus the Motion_Check_Button at the right, line 2 "Hint" and the hint on one line (`white-space: nowrap; text-overflow: ellipsis; overflow-x: clip`, never `overflow: hidden`); `motion-check.ts` is rewritten as the 28 px button (`aria-expanded`, `aria-controls`, warning border and diamond, chevron) and the popover (360 wide, at most 220 high, `overflow-y: auto`, above the button, right-aligned, rows from `buildMotionCheckRows`, each finding with a frame a `<button>` that calls the Timeline's `seekTo`); Esc closes it with `preventDefault` and `stopPropagation` and returns focus to the button, an outside `pointerdown` closes it (focus returns only if it was inside), Tab out of it closes it; a visually hidden `role="status"` text is rewritten only when the rows change; the code keeps the line `label.textContent = row.severityLabel`. The old list and its heading are removed.
+        - Source line it should catch: remove `label.textContent = row.severityLabel` (the existing focus-ring test fails).
+        - Checkpoint: the User runs `npm.cmd test`, then `npm.cmd run build`, one at a time from `apps/shot-rail`, and pastes both outputs. Expected: every test file passes.
+        - The User checks by eye: the button text with findings (a sample that has them) and with none, if a shot without findings can be made; open, Esc, outside click, Tab out, focus return and `aria-expanded` (browser tools); clicking a finding moves the Timeline and pauses; the popover position above the button; hovering step back, play and step forward shows `Step back (Left arrow)`, `Play (Space)` and `Step forward (Right arrow)` in the Hint line; the first-time hint's Esc is not triggered by the popover's Esc.
+        - Not tested: the popover position and the hover Hint (the User's eye); screen-reader output; the look.
+        - _Requirements: 8.16, 9.1, 9.2, 9.3, 9.4, 9.5, 9.6, 9.7, 9.8, 17.4, 18.1_
+      - [ ] 36.4.6c The Readout
+        - Files it may touch: `src/view/readout.ts`, `src/view/readout-rules.ts`, `index.html`, `src/main.ts` (the readout container id only).
+        - Then: the four rows (Angle `High angle · 20.6°`, Framing `Medium · 56%`, Field of view the horizontal value with the vertical value in its tooltip, Distance the Straight_Line_Distance), each value still focusable and each row's tooltip with its cut-off; the "More" button (`aria-expanded`, collapsed by default) and `#readout-more-body` with the "commonly said" note, its source and the cut-off wording, `max-height: 96px; overflow-y: auto`; the existing "write text only when it changes" rules kept; the rows and labels no longer used are deleted with their tests (R12).
+        - Source line it should catch: none new; the existing `readout-rules` and `shot-measures` tests must keep passing apart from the rewritten label rows.
+        - Checkpoint: the User runs `npm.cmd test`, then `npm.cmd run build`, one at a time from `apps/shot-rail`, and pastes both outputs. Expected: every test file passes.
+        - The User checks by eye: the four rows against `L1-H.png`; More opens and closes (`aria-expanded`), scrolls inside the panel, and the Stage_Overview gives up the height; the Distance is the straight-line distance (8.5 m for height 3.0 and distance 8.0).
+        - Not tested: the More disclosure's look (the User has not seen a picture of it); the look.
+        - _Requirements: 5.6, 5.8, 6.5, 7.3, 7.4, 17.4, 17.17, 17.18_
+    - [ ] 36.4.7 Group 7: right rail (design R7)
+      - Split in two: 36.4.7a (the Camera views tiles), 36.4.7b (the Stage_Overview).
+      - [ ] 36.4.7a Camera views tiles
+        - Files it may touch: `src/view/coverage-grid.ts`, `src/view/coverage-grid-rules.ts` (only if the Add tile needs a rule, with its test written first), `index.html`, `src/main.ts` (the Add callback and the Move-mode message).
+        - Then: 2 columns of 6 slots, each 72 high, radius 8, 1 px `--border`, the canvas filling the tile (`object-fit: cover`, size from `coverRenderSize`), a caption strip with the id only; the Main tile with a 2 px accent border, a caption on the selected tint with weight 700 and a "Main" badge (gradient, `--on-accent`, 12 px, 700, radius 4); the tile's `aria-label` (for example `cam-1, high angle, medium, main camera`) and `title` (`cam-1: High angle · Medium`) rewritten only when the labels change; the "Add camera" tile (same callback as the Add chip, refused with the 6-camera message when full) and dashed empty slots; in Move mode the tiles are hidden and `#grid-move-message` shows 'Camera views are shown in Angle mode (key A).'.
+        - Source line it should catch: none new; the existing `coverage-grid-rules` tests must keep passing.
+        - Checkpoint: the User runs `npm.cmd test`, then `npm.cmd run build`, one at a time from `apps/shot-rail`, and pastes both outputs. Expected: every test file passes.
+        - The User checks by eye: the tiles against `L1-H.png`; clicking a tile makes it main and the status line says what changed; hovering a tile shows its angle and framing words in the Hint line; the Add tile; the seventh camera refused; Move mode shows the message.
+        - Not tested: the tile names read by a screen reader; the look.
+        - _Requirements: 7.1, 7.4, 7.5, 7.11, 17.14, 17.15, 18.1_
+      - [ ] 36.4.7b Stage_Overview
+        - Files it may touch: `src/view/stage-overview.ts`, `src/view/subject-view.ts` (the `carModel` option and the exposed `car` group only), `index.html`, `src/main.ts` (only if wiring changes).
+        - Then: the overview is no longer square: on every size change it sets the canvas to its box and calls `computeTopDownFraming` again with the new aspect from the ground points kept at `setLayout`; the car is a flat text-colour square marker on `subjectView.car` (`createSubjectView(roadPoints, { carModel: false })` builds no car mesh); the main camera marker keeps its cone with a page-colour outline cone behind it. The existing `stage-overview-framing` tests stay unchanged.
+        - Source line it should catch: none new.
+        - Checkpoint: the User runs `npm.cmd test`, then `npm.cmd run build`, one at a time from `apps/shot-rail`, and pastes both outputs. Expected: every test file passes.
+        - The User checks by eye: the overview in Angle and Move mode at 1366 and 1280 (the box is not square); the markers, the rails and the car marker follow the shot.
+        - Not tested: the look; the colours (36.4.8 moves them to the palette).
+        - _Requirements: 17.2_
+    - [ ] 36.4.8 Group 8: stage colours in the five 3D views (design R8)
+      - Files it may touch: `src/view/main-view.ts`, `src/view/coverage-grid.ts`, `src/view/shot-strip.ts`, `src/view/stage-overview.ts`, `src/view/subject-view.ts` (the road only), `src/view/palette.ts` (delete the `LEGACY_*` exports whose last user is gone). `aux-renderer.ts` sets no colour and is not touched.
+      - Write first: nothing new; the stray-colour check in `palette.test.ts` is the proof (it fails on any literal that is not a palette value).
+      - Then: replace the local colour constants (backgrounds, grid colours, road colours, tile borders, caption colours, marker colours, the `#f2f2f2` in the message helpers) with the palette exports of R1. The guides keep their `rgba()` lines.
+      - Source line it should catch: put `0x20242a` back in `main-view.ts` after its legacy export is deleted (the stray-colour check fails).
+      - Checkpoint: the User runs `npm.cmd test`, then `npm.cmd run build`, one at a time from `apps/shot-rail`, and pastes both outputs. Expected: every test file passes.
+      - The User checks by eye: the main view, the tiles, the filmstrip, the overview and the road use the same dark view colour, grid colours and road colours; the main marker is orange and the others muted; against `L1-H.png`.
+      - Not tested: the look of the car (it still has its old colours until 36.4.9c); the look.
+      - _Requirements: 17.6, 17.12, 19.2_
+    - [ ] 36.4.9 Group 9: the Spark car (design R10)
+      - Split in three: 36.4.9a (`car-profile.ts`), 36.4.9b (`car-shading.ts`), 36.4.9c (`subject-view.ts`).
+      - [ ] 36.4.9a The car profile (pure)
+        - Files it may touch: `src/view/car-profile.ts` (new), `test/view/car-profile.test.ts` (new).
+        - Write first (hand-written, design R10 and Property 19): `carExtents()` has max |x| at most 0.9, min y at least 0, max y at most 1.4 and max |z| at most 2.2 (the literals, plus one check that `CAR_HALF_EXTENT_X`, `_Y` and `_Z` equal them); the body outline, the cabin outline and `bodyOutlineWithArches` have no crossing edges and one winding; every arch point is inside the original outline and at least 0.1 m below the top edge at its z; the scale functions give 1 at |z| 1.3 and 0.91 at |z| 2.15, and 1 at y 0.89 and 0.8 at y 1.39; every light's centre is within 12 mm of the outline at its z.
+        - Then: the data of `restyle-brief.md` section 7 (outline points, arches, cabin, wheels, lights, colours including `#1b2136` and `#fff1dc`) and the pure functions of R10; the sizes the brief does not give (door bars, mirrors, rear trim, the under-body block's y range) are named constants chosen against `spark-reference.png` and checked by the fit tests.
+        - Source line it should catch: raise the spoiler lip so its top is 1.41, move a wheel to x 0.80, or put a headlight where `outlineYAt` is 0.1 m lower.
+        - Checkpoint: the User runs `npm.cmd test`, then `npm.cmd run build`, one at a time from `apps/shot-rail`, and pastes both outputs. Expected: `car-profile.test.ts` passes and every other test file passes.
+        - The User checks by eye: nothing.
+        - Not tested: the look of the car; the extents of the built mesh (only the data is tested).
+        - _Requirements: 3.1, 3.19_
+      - [ ] 36.4.9b Baked shading (pure)
+        - Files it may touch: `src/view/car-shading.ts` (new), `test/view/car-shading.test.ts` (new).
+        - Write first (hand-computed): `shadeFace` for an up-facing, a down-facing and a side-facing face at heights 0, 0.275 and 0.55; the height factor 0.72 at y 0 and 1 at 0.55; `srgbToLinear('#ffffff')` is (1, 1, 1) and `'#000000'` is (0, 0, 0); a flat colour is returned unchanged. State the reading of "base brightness" used (relative luminance of the base in linear space) in the test comment.
+        - Then: the functions of R10; the light direction (-0.35, 0.85, 0.40), the shadow and highlight colours come from `car-profile.ts`, so this file has no colour literal.
+        - Source line it should catch: swap the sign of the light's x, or apply the height factor to a light.
+        - Checkpoint: the User runs `npm.cmd test`, then `npm.cmd run build`, one at a time from `apps/shot-rail`, and pastes both outputs. Expected: `car-shading.test.ts` passes and every other test file passes.
+        - The User checks by eye: nothing.
+        - Not tested: how the shading looks.
+        - _Requirements: 3.20_
+      - [ ] 36.4.9c The car mesh
+        - Files it may touch: `src/view/subject-view.ts`, `src/view/palette.ts` (delete `CAR_*` and the car `LEGACY_*` exports).
+        - Then: `buildSparkCar()` builds the body and cabin with `ExtrudeGeometry` from the outlines (quarter turn about Y with the outline's z sign flipped, so no triangle winding is reversed), scales x per vertex, adds the small parts, lights and wheels (built once, placed at four positions), concatenates the positions by hand into one non-indexed `BufferGeometry` (no `three/examples` import), computes each triangle's normal and height, colours it with `shadeFace` in linear space and writes one colour per vertex; one `MeshBasicMaterial({ vertexColors: true })`; no scene light; the outer group origin and the lowered inner group as now; `dispose()` releases the car and the road; the header comment "boxes and cylinders only" is replaced.
+        - Source line it should catch: none new; the existing tests and the 36.4.9a and 36.4.9b tests must keep passing.
+        - Checkpoint: the User runs `npm.cmd test`, then `npm.cmd run build`, one at a time from `apps/shot-rail`, and pastes both outputs. Expected: every test file passes.
+        - The User checks by eye: the car from four sides and the nose against `spark-reference.png` and `spark-nose.png`; every light sits on the body in every view (the first prototype put them in the air); the car stays on the road and fits its box; the shading reads as painted; the main view, tiles, filmstrip and overview all show the new car (the overview shows the flat marker).
+        - Not tested: the look from every angle; the extents of the built mesh; WebGL output.
+        - _Requirements: 3.1, 3.19, 3.20_
+  - [ ] 36.5 User checkpoint: view the polished interface
+    - The User views the final interface in a browser at 1366 x 640 and at 1280 x 640 and compares it with `restyle/L1-H.png`, `L1-H-move.png`, `L1-H-1280.png`, `spark-reference.png` and `spark-nose.png`. Kiro gives the two commands, one at a time, from `apps/shot-rail`: `npm.cmd test`, then `npm.cmd run build`, and reports the counts from the pasted output only.
+    - The User checks the items that design.md says cannot be measured by a test: the left rail height at 1366 x 640 and at 1280 x 640 (about 4 px spare by arithmetic, no scroll in the rail); whether the Thirds and Safe area row fits with its key chips; the car from four sides and the nose, with every light on the body; the Motion check popover and the Filmstrip hover guide positions; the focus ring on every control, including the new ones (Tab through the whole page, and the About dialog); no page scroll at either size; the First-time hint strip; reduced motion still jumps.
+    - Also do the About text and README check named in 51.2 (the car is drawn in code with baked shading and no lighting).
+    - Kiro states what was not tested: the look in a real browser, the WebGL output, the PNG download, the feel of the controls, screen-reader output, and windows below 1280 x 640.
+    - _Requirements: 3.19, 3.20, 17.1 to 17.18, 18.1, 18.2, 19.3, 25.1, 25.2_
 
 - [ ] 37. Controls and keyboard wiring
   - [x] 37.1 Implement `src/view/controls.ts`
-    - Mode tabs (Angle, Move), camera list (up to 6), bearing, height, horizontal distance, lens presets, a lens slider from 24 to 85 mm and a 'Custom' entry in the lens menu, Shot_Type, Shot_Length. Each control has a visible text label, a tooltip and its key shown beside it. A non-drag alternative for every drag action (typed number fields and keys). Shot_Length refuses 59 or 601 with the message from Task 19. Changing any setting marks the rig dirty and never starts playback.
+    - Mode tabs (Angle, Move), camera list (up to 6), bearing, height, horizontal distance, lens presets, a lens slider from 24 to 85 mm and a 'Custom' entry in the lens menu, Shot_Type, Shot_Length. Each control has a visible text label, a tooltip and its key shown beside it (Requirement 18.2 now says: where there is room; otherwise in the tooltip and the Hint line; the restyle in 36.4.3 applies it). A non-drag alternative for every drag action (typed number fields and keys). Shot_Length refuses 59 or 601 with the message from Task 19. Changing any setting marks the rig dirty and never starts playback.
     - _Requirements: 7.2, 7.3, 7.12, 8.1, 8.8, 8.9, 8.12, 8.15, 17.3, 18.1, 18.2, 19.7_
   - [x] 37.1a Camera views in Move mode
     - In Move mode hide the Coverage_Grid tile pictures and show 'Camera views are shown in Angle mode (key A).'; in Angle mode show them again and redraw at once. Use the single mode-change path, so the buttons and the A and M keys behave the same.
@@ -427,7 +611,7 @@ Requirement and property numbers refer to `requirements.md` and to the Correctne
     - In Angle mode show the camera list with Add camera, the placement fields (bearing, height and Horizontal_Distance) and the lens controls, and hide the Shot_Type and Shot_Length controls. In Move mode do the reverse and show the line 'Main camera: <id>'. Hide with the `hidden` attribute, keep the DOM, update rows in place, and move focus to the active mode button if the focused control is hidden. Use the single mode-change path. A pure `isPanelVisible` in `src/view/mode-panels-rules.ts` decides which panel shows in which mode, with a table test. Keys for a hidden control still work and the status line states the new value.
     - _Requirements: 7.13, 7.14, 8.16_
   - [x] 37.2 Wire the keys in `src/view/keyboard.ts`
-    - Attach one `keydown` handler that calls `actionForKey` and dispatches the action. Show the key beside each control.
+    - Attach one `keydown` handler that calls `actionForKey` and dispatches the action. Show the key beside each control (where there is room, Requirement 18.2; icon-only controls give it in their name, tooltip and the Hint line, Requirement 18.1).
     - _Requirements: 11.12, 18.2_
   - [x] 37.3 User checkpoint: try the controls
     - The User tries the controls and the keys in a browser in their own way and reports problems. Check typed values work as an alternative to dragging. Kiro states what was not tested.
@@ -435,15 +619,15 @@ Requirement and property numbers refer to `requirements.md` and to the Correctne
 
 - [x] 38. Readout
   - [x] 38.1 Implement `src/view/readout.ts`
-    - Angle_Label, Framing_Label, horizontal and vertical field of view, Straight_Line_Distance (read-only), each with a text label. Each threshold is shown next to its label and described as this app's own cut-offs (wording and hover lines from src/logic/term-text.ts). The angle effect notes, if any, are marked "commonly said" and each has its source in `docs/sources.md`; with no source found, no note is shown. Elevation uses the true subject position.
-    - _Requirements: 5.6, 5.7, 5.8, 6.5, 7.3, 7.4, 17.4_
+    - Angle_Label, Framing_Label, horizontal and vertical field of view, Straight_Line_Distance (read-only), each with a text label. Each threshold is shown next to its label and described as this app's own cut-offs (wording and hover lines from src/logic/term-text.ts); the restyle (36.4.6c) moves the thresholds into the Readout's "More" section and the label's tooltip (Requirements 5.6, 6.5, 17.18). The angle effect notes, if any, are marked "commonly said" and each has its source in `docs/sources.md`; with no source found, no note is shown. Elevation uses the true subject position.
+    - _Requirements: 5.6, 5.7, 5.8, 6.5, 7.3, 7.4 (the Angle_Label and Framing_Label in the Readout for the Main_Camera), 17.4, 17.17, 17.18_
   - [x] 38.2 User checkpoint: view the readout and approve any angle notes
     - The User views the readout in a browser in their own way and approves every "commonly said" note and its source before it is kept. Kiro states what was not tested.
     - _Requirements: 5.8, 24.4, 25.1_
 
 - [x] 39. Motion check list
   - [x] 39.1 Implement `src/logic/motion-check-model.ts` (pure) and `src/view/motion-check.ts`
-    - Pure model: findings to rows (wording, one-line explanation, text severity label, frame); activating a row returns that frame; empty list and error states give their messages. The view lists the rows as buttons that work with Enter and Space, uses the amber accent for warnings together with the text label, and moves the Timeline to the frame.
+    - Pure model: findings to rows (wording, one-line explanation, text severity label, frame); activating a row returns that frame; empty list and error states give their messages. The view lists the rows as buttons that work with Enter and Space, uses the warning colour (pink-red; first built as an amber accent) for warnings together with the text label. The restyle (36.4.6b) moves the list into a popover opened by the Motion_Check_Button in the Status_Block, and moves the Timeline to the frame.
     - _Requirements: 9.1, 9.2, 9.3, 9.4, 9.5, 9.6, 9.7, 9.8_
   - [x] 39.2 Write the motion check model tests
     - Two findings at frames 10 and 200 give two rows with the right words and the label "Warning" or "Note"; activating row 2 returns 200; an empty list gives the no-problems row; an error gives a row with "what failed" and "what to do".
@@ -503,9 +687,9 @@ Requirement and property numbers refer to `requirements.md` and to the Correctne
     - Source line it should catch: use `round(k * length / 5)` so the last value is the shot length (out of range).
     - _Requirements: 12.2, 12.6_
   - [x] 44.3 Implement the strip view in `src/view/shot-strip.ts`
-    - Six pictures from the shared auxiliary renderer into per-picture 2D canvases, each labelled with its frame number; activating one moves the Timeline there; redraws when the shot changes.
+    - Six pictures from the shared auxiliary renderer into per-picture 2D canvases, each labelled with its frame number; activating one moves the Timeline there; redraws when the shot changes. (Requirement 12.7 now places these six pictures inside the Timeline as its Filmstrip, each with a frame-number chip, sharing the Timeline's scrub control; task 36.4.5c re-houses this view there.)
     - The pure label text is in `src/view/shot-strip-rules.ts`, with its tests in `test/view/shot-strip-rules.test.ts`.
-    - _Requirements: 12.1, 12.3, 12.4, 12.5_
+    - _Requirements: 12.1, 12.3, 12.4, 12.5, 12.7_
   - [x] 44.4 User checkpoint: view the Shot_Strip
     - The User views the strip in a browser in their own way. Kiro states what was not tested.
     - _Requirements: 12.1, 12.4, 25.1, 25.2_
@@ -543,12 +727,12 @@ Requirement and property numbers refer to `requirements.md` and to the Correctne
 
 - [x] 47. Palette and contrast
   - [x] 47.1 Define the palette in `src/view/palette.ts`
-    - Dark "previz desk" colours as named pairs (text, background) for every text use, with one warm amber accent reserved for warnings. The CSS reads the same values.
-    - _Requirements: 17.6, 19.1_
+    - Dark colours as named pairs (text, background) for every text use, with one orange accent and a pink-red reserved for warnings (first built as a "previz desk" look with an amber accent; the restyle in 36.4.1 replaces the values and adds the non-text pairs). The CSS reads the same values.
+    - _Requirements: 17.6, 17.12, 17.13, 19.1_
   - [x] 47.2 Write the palette contrast test
-    - Every declared text and background pair has a ratio of at least `CONTRAST_MIN_RATIO` (4.5). The amber on its background is included. The test names the pair on failure.
+    - Every declared text and background pair has a ratio of at least `CONTRAST_MIN_RATIO` (4.5). The warning colour on its background is included. The non-text pairs are checked against `NON_TEXT_CONTRAST_MIN` (3), as Requirement 19.2 now states. The test names the pair on failure.
     - Source line it should catch: lighten a background colour so one pair falls below 4.5.
-    - _Requirements: 19.1, 19.2 (design Property 14)_
+    - _Requirements: 17.13, 19.1, 19.2 (design Property 14)_
 
 - [x] 48. Focus rings and colour-free meaning
   - [x] 48.1 Add focus rings and text labels
@@ -575,7 +759,7 @@ Requirement and property numbers refer to `requirements.md` and to the Correctne
     - _Requirements: 19.5, 19.6, 25.1_
 
 - [ ] 50. REPLACED Visual polish rounds
-  - Replaced on 29 November 2026 by the User: the interface polish is done as a design pass with the Reviewer, after task 36.3. Kiro builds each agreed change from a spec task (36.4). No screenshot rounds with Kiro.
+  - Replaced on 29 November 2026 by the User: the interface polish is done as a design pass with the Reviewer, after task 36.3. Kiro builds each agreed change from a spec task (36.4). No screenshot rounds with Kiro. Superseded: 36.4 now holds the nine change groups (36.4.1 to 36.4.9) and 36.5 is the final look check; do not build 50.1 to 50.3.
   - [ ]* 50.1 REPLACED User checkpoint: screenshots, round 1
     - The User sends screenshots of Angle mode and Move mode. Kiro lists what to improve.
     - _Requirements: 17.6, 25.2_
@@ -594,6 +778,7 @@ Requirement and property numbers refer to `requirements.md` and to the Correctne
     - _Requirements: 2.10, 20.4, 21.6, 24.3_
   - [x] 51.2 User checkpoint: read the README
     - The User reads and approves the README.
+    - After the restyle (36.4.9c) check that the About text and the README still say the car is a stand-in drawn in code, that its shading is painted in (baked into the car's colours) and that there is no lighting in the scene (Requirements 3.1, 3.20, 21.1). Name the new colours (orange accent, pink-red warning) only if the About text or the README already mentions colours. The About wording stays as approved in 42.3 unless the User agrees a change.
     - _Requirements: 21.6, 24.3_
 
 - [x] 52. Sources and build notes
@@ -603,7 +788,7 @@ Requirement and property numbers refer to `requirements.md` and to the Correctne
 
 - [x] 53. Final check and report
   - [x] 53.1 Open every `.ts` file and check imports
-    - Open every `.ts` file in `apps/shot-rail` and check that each relative import ends in `.js`; list the files checked. Confirm nothing outside the allowed files changed (nothing under `packages/pathkit`, no other `package.json`, no guard file).
+    - Open every `.ts` file in `apps/shot-rail` and check that each relative import ends in `.js`; list the files checked. Confirm nothing outside the allowed files changed (nothing under `packages/pathkit`, no other `package.json`, no guard file; of the files that existed before this spec began, only `apps/shot-rail/README.md` changed; files this spec created may change, Requirements 1.6 and 1.7).
     - _Requirements: 1.2, 1.5, 1.6, 1.7, 1.8_
   - [x] 53.2 User checkpoint: final run and report
     - The User runs `npm.cmd test`, then `npm.cmd run build`, one at a time from `apps/shot-rail`, and pastes both outputs. Kiro reports counts only from that output.
@@ -754,10 +939,30 @@ Requirement and property numbers refer to `requirements.md` and to the Correctne
     { "id": 108, "tasks": ["52.1"] },
     { "id": 109, "tasks": ["53.1"] },
     { "id": 110, "tasks": ["53.2"] },
-    { "id": 111, "tasks": ["54.1"] },
-    { "id": 112, "tasks": ["54.2"] },
-    { "id": 113, "tasks": ["55.1"] },
-    { "id": 114, "tasks": ["55.2"] }
+    { "id": 111, "tasks": ["36.4.1"] },
+    { "id": 112, "tasks": ["36.4.2a"] },
+    { "id": 113, "tasks": ["36.4.2b"] },
+    { "id": 114, "tasks": ["36.4.3a"] },
+    { "id": 115, "tasks": ["36.4.3b"] },
+    { "id": 116, "tasks": ["36.4.3c"] },
+    { "id": 117, "tasks": ["36.4.4"] },
+    { "id": 118, "tasks": ["36.4.5a"] },
+    { "id": 119, "tasks": ["36.4.5b"] },
+    { "id": 120, "tasks": ["36.4.5c"] },
+    { "id": 121, "tasks": ["36.4.6a"] },
+    { "id": 122, "tasks": ["36.4.6b"] },
+    { "id": 123, "tasks": ["36.4.6c"] },
+    { "id": 124, "tasks": ["36.4.7a"] },
+    { "id": 125, "tasks": ["36.4.7b"] },
+    { "id": 126, "tasks": ["36.4.8"] },
+    { "id": 127, "tasks": ["36.4.9a"] },
+    { "id": 128, "tasks": ["36.4.9b"] },
+    { "id": 129, "tasks": ["36.4.9c"] },
+    { "id": 130, "tasks": ["36.5"] },
+    { "id": 131, "tasks": ["54.1"] },
+    { "id": 132, "tasks": ["54.2"] },
+    { "id": 133, "tasks": ["55.1"] },
+    { "id": 134, "tasks": ["55.2"] }
   ]
 }
 ```
