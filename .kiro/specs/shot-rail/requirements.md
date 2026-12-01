@@ -103,8 +103,8 @@ Items 1 to 16, 19 and 20 are decided. Items 17 and 18 remain as written.
 3. THE Shot_Rail_App SHALL share no code with `apps/skeleton-bench/`.
 4. WHERE a small helper from `apps/skeleton-bench/` is needed, THE Shot_Rail_App SHALL contain a copy of that helper inside `apps/shot-rail/`.
 5. IF a change would alter any file under `packages/pathkit`, any other `package.json`, `scripts/guard-*`, `.kiro/hooks/guard-*`, `scripts/check-constraints*` or `scripts/setup*`, THEN Kiro SHALL stop and ask the User instead of making that change.
-6. THE Shot_Rail_App work SHALL create new files only inside `apps/shot-rail/` and `.kiro/specs/shot-rail/`.
-7. THE Shot_Rail_App work SHALL change only one existing file, `apps/shot-rail/README.md`.
+6. THE Shot_Rail_App work SHALL create new files only inside `apps/shot-rail/` and `.kiro/specs/shot-rail/`. In this requirement, "existing file" means a file that existed before the Shot Rail spec began; files created by this spec MAY be changed.
+7. THE Shot_Rail_App work SHALL change only one existing file, `apps/shot-rail/README.md`. Files created by this spec are not existing files and MAY be changed.
 8. THE Shot_Rail_App work SHALL give no new file or hook a name that begins with `guard-`.
 9. THE Shot_Rail_App `vite.config.ts` SHALL set the Vite `base` option to `/PathKit/shot-rail/`.
 10. THE Shot_Rail_App SHALL produce a successful build with `npm.cmd run build` from `apps/shot-rail`, and the deploy workflow SHALL remain out of scope (open question 13).
@@ -132,7 +132,7 @@ Items 1 to 16, 19 and 20 are decided. Items 17 and 18 remain as written.
 
 #### Acceptance Criteria
 
-1. THE Shot_Rail_App SHALL draw the car from boxes and cylinders only.
+1. THE Shot_Rail_App SHALL draw the car from simple shapes made in code (boxes, cylinders and outlines pushed into solids), with no real brand, logo or plate text and with no downloaded model.
 2. THE Shot_Rail_App SHALL draw the car with no real brand, logo or licence plate text.
 3. THE Shot_Rail_App SHALL move the car along the Road with PathKit `followPath` and `alignToPath`.
 4. THE Frame_Remap SHALL convert each whole displayed frame number into a whole baked frame number with easing, so that the car speeds up and slows down along the Road, and THE Shot_Rail_App SHALL read the Subject's position and orientation, and the keyframed target for the Cameras, from that same baked frame.
@@ -150,6 +150,8 @@ Items 1 to 16, 19 and 20 are decided. Items 17 and 18 remain as written.
 16. THE Shot_Rail_App SHALL declare the car's `forwardAxis` and `upAxis` on the car entity and SHALL NOT hard-code them in shared logic.
 17. IF the Frame_Remap input is not a whole number of 0 or more, THEN THE Frame_Remap SHALL fail with an error that names the invalid value.
 18. THE Shot_Rail_App SHALL bake the Subject scene at constant speed with a baked frame rate equal to `Frame_Rate` x `Bake_Oversample` (240 fps), and SHALL call `evaluateEntity` only with whole baked frame numbers.
+19. THE car SHALL fit inside a box 1.8 m wide, 1.4 m high and 4.4 m long, centred on the car's origin, with the ground at the bottom of the box.
+20. THE Shot_Rail_App SHALL paint the car's shading into its colours and SHALL add no scene light for it.
 
 ### Requirement 4: Lens maths (P1)
 
@@ -218,7 +220,7 @@ Items 1 to 16, 19 and 20 are decided. Items 17 and 18 remain as written.
 1. WHILE Angle_Mode is active, THE Shot_Rail_App SHALL show a Coverage_Grid of up to 6 small Camera views. WHILE Move_Mode is active, THE Shot_Rail_App SHALL hide the Camera view pictures and show the line 'Camera views are shown in Angle mode (key A).' The pictures SHALL be drawn again when Angle_Mode becomes active.
 2. THE Shot_Rail_App SHALL let the User set each Camera's bearing, height, Horizontal_Distance and lens.
 3. THE Shot_Rail_App SHALL label the distance control as the horizontal distance (the orbit radius) and SHALL show the Straight_Line_Distance as a read-only value.
-4. THE Shot_Rail_App SHALL show the Angle_Label and the Framing_Label on each Camera view in the Coverage_Grid.
+4. THE Shot_Rail_App SHALL show the Angle_Label and the Framing_Label of each Camera view in the tile's accessible name, its tooltip and the hint line while the tile is hovered or focused, and in the Readout for the Main_Camera. The tile caption SHALL show the ID only.
 5. WHEN the User clicks a Camera view, THE Shot_Rail_App SHALL make that Camera the Main_Camera. IF another Camera is a push-in or crane shot (only the Main_Camera can be a rail shot), THEN THE Shot_Rail_App SHALL change that Camera to an orbit shot, keeping its bearing, height, Horizontal_Distance and lens, and SHALL say so in the status line.
 6. THE Shot_Rail_App SHALL keep each Camera aimed at the Subject with PathKit `orbitAround` and `aimAt`, with `orbitAround` listed before `aimAt` in the constraint order.
 7. THE Shot_Rail_App SHALL orbit each Camera around the Orbit_Centre (the Subject position shifted up or down by the Camera height) and SHALL aim each Camera at the true Subject position.
@@ -264,7 +266,7 @@ Items 1 to 16, 19 and 20 are decided. Items 17 and 18 remain as written.
 3. WHEN the User activates a Finding, THE Shot_Rail_App SHALL move the Timeline to the frame of that Finding.
 4. THE Shot_Rail_App SHALL allow activating a Finding with the keyboard.
 5. THE Shot_Rail_App SHALL show each Finding's severity with text, not with colour alone.
-6. WHERE a Finding is a warning, THE Shot_Rail_App SHALL use the amber accent together with a text label.
+6. WHERE a Finding is a warning, THE Shot_Rail_App SHALL use the pink-red warning colour together with a text label.
 7. IF `motionLinter` returns no Findings, THEN THE Shot_Rail_App SHALL show a message that states that no problems were found and that the check is rough.
 8. IF the baking or the linting fails, THEN THE Shot_Rail_App SHALL show a message that states what failed and what the User can do next.
 
@@ -314,6 +316,7 @@ Items 1 to 16, 19 and 20 are decided. Items 17 and 18 remain as written.
 4. WHEN the User activates a picture, THE Timeline SHALL move to that frame.
 5. WHEN the shot changes, THE Shot_Rail_App SHALL redraw the Shot_Strip.
 6. THE Shot_Rail_App SHALL take the six pictures at distinct frame numbers for every Shot_Length from 60 to 600.
+7. WHERE the Shot_Strip is provided, THE six pictures SHALL sit inside the Timeline as its filmstrip, each with a frame-number chip, and SHALL share the Timeline's scrub control, so that criterion 3 stays true.
 
 ### Requirement 13: Capture (P2)
 
@@ -371,14 +374,19 @@ Dropped on 28 November 2026 by the User: the car is the only Subject. Not to be 
 
 1. THE Shot_Rail_App SHALL show a main camera view in a 16:9 frame, as the largest region.
 2. THE Shot_Rail_App SHALL show a Stage_Overview as a small top-down 3D view with the Subject, road, Cameras and Camera paths.
-3. THE Shot_Rail_App SHALL show controls on the left: mode tabs (Angle, Move), camera list, bearing, height, horizontal distance, lens, Shot_Type and Shot_Length.
-4. THE Shot_Rail_App SHALL show a readout on the right: Angle_Label, Framing_Label, field of view, Straight_Line_Distance and the Motion_Check list.
+3. THE Shot_Rail_App SHALL show controls on the left: mode tabs (Angle, Move), camera list, bearing, height, horizontal distance, lens, Shot_Type, Shot_Length and the round Capture and About buttons.
+4. THE Shot_Rail_App SHALL show a readout on the right: Angle_Label, Framing_Label, field of view and Straight_Line_Distance. THE Motion_Check list SHALL open from a button in the status block.
 5. THE Shot_Rail_App SHALL show the Timeline directly below the main camera view.
-6. THE Shot_Rail_App SHALL use a dark "previz desk" look with one warm amber accent reserved for warnings.
+6. THE Shot_Rail_App SHALL use a dark look with one orange accent for selection, the main action and the playhead, and a pink-red reserved for warnings, always with a text label.
 7. WHEN the User toggles the Thirds_Guide, THE Shot_Rail_App SHALL show or hide the thirds lines on the main camera view.
 8. WHEN the User toggles the Safe_Area_Guide, THE Shot_Rail_App SHALL show or hide the safe-area outline on the main camera view.
 9. THE Shot_Rail_App SHALL use plain labels.
 10. WHERE a term needs explaining, THE Shot_Rail_App SHALL show a one-line explanation on hover and on keyboard focus.
+11. THE Shot_Rail_App layout SHALL fit a 1366 x 640 px and a 1280 x 640 px window without scrolling. Widths below 1280 px and heights below 640 px are out of scope.
+12. THE Shot_Rail_App palette SHALL define these colour tokens: page `#0e0f11`, panel `#17181a`, view `#1d1f21`, control `#232527`, line `#303235`, strong `#6b6e73`, text `#f2f2f1`, muted `#b0b2b5`, accent `#ff8a1f`, accent text `#ffa24d`, text on accent `#240d00`, and warning `#ff5c7a`. Every filled active control SHALL use the accent gradient from `#ffa62e` through `#ff7a0d` to `#f26200`.
+13. THE Shot_Rail_App palette SHALL list these text pairs, each at 4.5 to 1 or more: text on panel, page, control and view; muted on panel, page, view and control; accent text on panel and on the selected tint (accent at 18 percent over panel); text on accent at each of the three gradient stops; warning on panel and on page. THE palette SHALL list these non-text pairs, each at 3 to 1 or more: accent on panel, strong on panel, strong on control, the accent fill on panel, and the focus ring (text colour) on panel.
+14. THE Shot_Rail_App SHALL make every click and touch target at least 24 px wide and 24 px high.
+15. THE Shot_Rail_App SHALL draw every active control in the same filled orange style and SHALL also mark it by weight or by a mark, so that the active state is not shown by colour alone.
 
 ### Requirement 18: Intuitive use (P1)
 
@@ -400,7 +408,7 @@ Dropped on 28 November 2026 by the User: the car is the only Subject. Not to be 
 #### Acceptance Criteria
 
 1. THE Shot_Rail_App SHALL use text and background colour pairs with a contrast ratio of at least 4.5 to 1.
-2. THE Shot_Rail_App SHALL provide a pure contrast-ratio function, and the Test_Suite SHALL check every text and background pair in the palette against 4.5 to 1.
+2. THE Shot_Rail_App SHALL provide a pure contrast-ratio function, and the Test_Suite SHALL check every text and background pair in the palette against 4.5 to 1 and every non-text pair listed in Requirement 17.13 against 3 to 1.
 3. THE Shot_Rail_App SHALL show a visible focus ring on every focusable control.
 4. THE Shot_Rail_App SHALL convey no meaning by colour alone.
 5. WHILE the User's system setting `prefers-reduced-motion` is "reduce", THE Shot_Rail_App SHALL replace animated interface transitions with jumps.
@@ -425,7 +433,7 @@ Dropped on 28 November 2026 by the User: the car is the only Subject. Not to be 
 
 #### Acceptance Criteria
 
-1. THE About_Panel SHALL state that the Subject is a stand-in drawn from shapes and that there is no lighting, exposure or depth-of-field simulation.
+1. THE About_Panel SHALL state that the Subject is a stand-in drawn from shapes and that there is no lighting, exposure or depth-of-field simulation (the car's shading is painted in).
 2. THE About_Panel SHALL state that angles are measured from the world axes and not from the car's heading, so a turning car changes its relation to a fixed-bearing Camera, unless Spike S3 shows otherwise.
 3. THE About_Panel SHALL state that PathKit allows one path per scene, so the Subject and the Cameras are baked in separate scenes, and that the Main_Camera has its own scene if Spike S6 requires it.
 4. THE About_Panel SHALL state that the lens maths assumes the 36 mm sensor and that another sensor changes the angles.
