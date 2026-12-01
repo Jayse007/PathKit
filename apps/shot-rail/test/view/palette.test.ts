@@ -1,21 +1,36 @@
 /// <reference types="vite/client" />
-// Palette contrast and drift tests (task 47.2).
+// Palette contrast and drift tests (task 47.2, extended by task 36.4.1 for the restyle: design R1, Property 14
+// and Property 18). Every expected value below is written by hand from restyle-brief.md section 2; none is read
+// from the code under test.
 //
 // Source lines these tests should catch:
-//   - lighten PANEL_BACKGROUND in palette.ts so a pair falls below 4.5;
+//   - change ACCENT_GRADIENT_MID in palette.ts only (the ratio table and the :root table fail);
 //   - change --panel-bg in index.html only (the palette is not changed);
-//   - change MARK_COLOUR in timeline.ts to another hex.
+//   - lighten PANEL_BACKGROUND in palette.ts so a pair falls below 4.5;
+//   - put a colour literal that is not in the palette into a view file.
 import { describe, expect, it } from 'vitest';
 import * as palette from '../../src/view/palette.js';
 import {
+  ACCENT,
+  ACCENT_GRADIENT_END,
+  ACCENT_GRADIENT_MID,
+  ACCENT_GRADIENT_START,
+  ACCENT_TEXT,
+  CONTROL_BACKGROUND,
   CONTROL_BORDER,
   NON_TEXT_CONTRAST_MIN,
   NON_TEXT_PAIRS,
   PAGE_BACKGROUND,
   PANEL_BACKGROUND,
+  SELECTED_TINT,
   TEXT,
+  TEXT_MUTED,
+  TEXT_ON_ACCENT,
   TEXT_PAIRS,
+  VIEW_BACKGROUND,
   WARNING,
+  hexNumber,
+  mixHex,
 } from '../../src/view/palette.js';
 import { contrastRatio } from '../../src/logic/contrast.js';
 import { CONTRAST_MIN_RATIO } from '../../src/logic/constants.js';
@@ -25,6 +40,114 @@ const viewFiles = import.meta.glob('../../src/view/*.ts', { query: '?raw', impor
   string,
   string
 >;
+
+// The ratios of restyle-brief.md section 2 (computed 1 December 2026), keyed by the pair label in palette.ts.
+const EXPECTED_TEXT_RATIOS: Readonly<Record<string, number>> = {
+  'text on panel': 15.86,
+  'text on page': 17.12,
+  'text on control': 13.73,
+  'text on view': 14.76,
+  'muted on panel': 8.36,
+  'muted on page': 9.02,
+  'muted on view': 7.78,
+  'muted on control': 7.24,
+  'accent text on panel': 8.91,
+  'accent text on selected tint': 6.51,
+  'text on accent, gradient start': 9.49,
+  'text on accent, gradient mid': 7.1,
+  'text on accent, gradient end': 5.76,
+  'warning on panel': 5.98,
+  'warning on page': 6.45,
+};
+
+const EXPECTED_NON_TEXT_RATIOS: Readonly<Record<string, number>> = {
+  'accent on panel': 7.54,
+  'strong on panel': 3.47,
+  'strong on control': 3.01,
+  'orange fill on panel': 6.8,
+  'focus ring on panel': 15.86,
+};
+
+const RATIO_TOLERANCE = 0.01;
+
+describe('mixHex and hexNumber', () => {
+  it('mixes colours per channel, rounded, in lower case', () => {
+    expect(mixHex('#1d1f21', '#f2f2f1', 0.1)).toBe('#323436');
+    expect(mixHex('#1d1f21', '#f2f2f1', 0.62)).toBe('#a1a2a2');
+    expect(mixHex('#17181a', '#ff8a1f', 0.18)).toBe('#412d1b');
+    expect(mixHex('#17181A', '#FF8A1F', 0)).toBe('#17181a');
+    expect(mixHex('#17181a', '#ff8a1f', 1)).toBe('#ff8a1f');
+  });
+
+  it('turns a colour into the number Three.js takes', () => {
+    expect(hexNumber('#20242a')).toBe(0x20242a);
+    expect(hexNumber('#FFFFFF')).toBe(0xffffff);
+    expect(hexNumber('#000000')).toBe(0);
+  });
+
+  it('throws naming the value for bad input', () => {
+    expect(() => mixHex('red', '#ffffff', 0.5)).toThrow('red');
+    expect(() => mixHex('#ffffff', '#12345', 0.5)).toThrow('#12345');
+    expect(() => mixHex('#ffffff', '#000000', 1.5)).toThrow('1.5');
+    expect(() => mixHex('#ffffff', '#000000', Number.NaN)).toThrow('NaN');
+    expect(() => hexNumber('20242a')).toThrow('20242a');
+  });
+});
+
+describe('the tokens have the values of the brief', () => {
+  it('surface, text, accent and warning tokens', () => {
+    const table: ReadonlyArray<readonly [string, string, string]> = [
+      ['page', PAGE_BACKGROUND, '#0e0f11'],
+      ['panel', PANEL_BACKGROUND, '#17181a'],
+      ['view', VIEW_BACKGROUND, '#1d1f21'],
+      ['control', CONTROL_BACKGROUND, '#232527'],
+      ['line', palette.BORDER, '#303235'],
+      ['strong', CONTROL_BORDER, '#6b6e73'],
+      ['text', TEXT, '#f2f2f1'],
+      ['muted', TEXT_MUTED, '#b0b2b5'],
+      ['accent', ACCENT, '#ff8a1f'],
+      ['gradient start', ACCENT_GRADIENT_START, '#ffa62e'],
+      ['gradient mid', ACCENT_GRADIENT_MID, '#ff7a0d'],
+      ['gradient end', ACCENT_GRADIENT_END, '#f26200'],
+      ['accent text', ACCENT_TEXT, '#ffa24d'],
+      ['text on accent', TEXT_ON_ACCENT, '#240d00'],
+      ['warning', WARNING, '#ff5c7a'],
+      ['selected tint', SELECTED_TINT, '#412d1b'],
+      ['focus ring', palette.FOCUS_RING, '#f2f2f1'],
+      ['road', palette.ROAD, '#323436'],
+      ['road centre line', palette.ROAD_CENTRE_LINE, '#a1a2a2'],
+      ['grid line', palette.GRID_LINE, '#303235'],
+      ['grid centre line', palette.GRID_CENTRE_LINE, '#6b6e73'],
+      ['main camera marker', palette.MAIN_CAMERA, '#ff8a1f'],
+      ['other camera marker', palette.OTHER_CAMERA, '#b0b2b5'],
+      ['car marker', palette.CAR_MARKER, '#f2f2f1'],
+    ];
+    const problems: string[] = [];
+    for (const [name, actual, expected] of table) {
+      if (actual.toLowerCase() !== expected) problems.push(`${name}: palette ${actual}, expected ${expected}`);
+    }
+    expect(problems, problems.join('; ')).toEqual([]);
+  });
+
+  it('the stage colours in number form match their strings', () => {
+    const table: ReadonlyArray<readonly [string, number, number]> = [
+      ['STAGE_BACKGROUND_HEX', palette.STAGE_BACKGROUND_HEX, 0x1d1f21],
+      ['GRID_LINE_HEX', palette.GRID_LINE_HEX, 0x303235],
+      ['GRID_CENTRE_LINE_HEX', palette.GRID_CENTRE_LINE_HEX, 0x6b6e73],
+      ['ROAD_HEX', palette.ROAD_HEX, 0x323436],
+      ['ROAD_CENTRE_LINE_HEX', palette.ROAD_CENTRE_LINE_HEX, 0xa1a2a2],
+      ['MAIN_CAMERA_HEX', palette.MAIN_CAMERA_HEX, 0xff8a1f],
+      ['OTHER_CAMERA_HEX', palette.OTHER_CAMERA_HEX, 0xb0b2b5],
+      ['CAR_MARKER_HEX', palette.CAR_MARKER_HEX, 0xf2f2f1],
+      ['PAGE_BACKGROUND_HEX', palette.PAGE_BACKGROUND_HEX, 0x0e0f11],
+    ];
+    const problems: string[] = [];
+    for (const [name, actual, expected] of table) {
+      if (actual !== expected) problems.push(`${name}: ${actual.toString(16)}, expected ${expected.toString(16)}`);
+    }
+    expect(problems, problems.join('; ')).toEqual([]);
+  });
+});
 
 describe('text pairs reach the text minimum', () => {
   it.each(TEXT_PAIRS.map((p) => [p.label, p.foreground, p.background] as const))(
@@ -44,15 +167,39 @@ describe('non-text pairs reach the non-text minimum', () => {
   );
 });
 
-describe('hand-worked ratios', () => {
-  it('text on page is about 16.06', () => {
-    expect(contrastRatio(TEXT, PAGE_BACKGROUND)).toBeCloseTo(16.06, 1);
+describe('the pairs and their hand-written ratios', () => {
+  const check = (
+    pairs: readonly { readonly label: string; readonly foreground: string; readonly background: string }[],
+    expected: Readonly<Record<string, number>>,
+  ): string[] => {
+    const problems: string[] = [];
+    const seen = new Set<string>();
+    for (const pair of pairs) {
+      seen.add(pair.label);
+      const want = expected[pair.label];
+      if (want === undefined) {
+        problems.push(`${pair.label}: no hand-written ratio`);
+        continue;
+      }
+      const got = contrastRatio(pair.foreground, pair.background);
+      if (Math.abs(got - want) > RATIO_TOLERANCE) {
+        problems.push(`${pair.label}: ratio ${got.toFixed(3)}, expected ${want}`);
+      }
+    }
+    for (const label of Object.keys(expected)) {
+      if (!seen.has(label)) problems.push(`${label}: pair missing from the palette`);
+    }
+    return problems;
+  };
+
+  it('every text pair matches the brief within 0.01 and none is missing', () => {
+    const problems = check(TEXT_PAIRS, EXPECTED_TEXT_RATIOS);
+    expect(problems, problems.join('; ')).toEqual([]);
   });
-  it('warning on panel is about 9.03', () => {
-    expect(contrastRatio(WARNING, PANEL_BACKGROUND)).toBeCloseTo(9.03, 1);
-  });
-  it('control border on panel is about 3.76', () => {
-    expect(contrastRatio(CONTROL_BORDER, PANEL_BACKGROUND)).toBeCloseTo(3.76, 1);
+
+  it('every non-text pair matches the brief within 0.01 and none is missing', () => {
+    const problems = check(NON_TEXT_PAIRS, EXPECTED_NON_TEXT_RATIOS);
+    expect(problems, problems.join('; ')).toEqual([]);
   });
 });
 
@@ -61,7 +208,12 @@ describe('index.html and the view files agree with the palette', () => {
     expect(Object.keys(viewFiles).length).toBeGreaterThan(15);
   });
 
-  it('the :root variables in index.html equal the palette constants', () => {
+  const rootBlock = (): string => {
+    const rootMatch = /:root\s*\{([^}]*)\}/.exec(indexHtml);
+    return rootMatch === null ? '' : (rootMatch[1] ?? '');
+  };
+
+  it('the :root colour variables in index.html equal the palette constants', () => {
     const variables: ReadonlyArray<readonly [string, string]> = [
       ['--page-bg', palette.PAGE_BACKGROUND],
       ['--panel-bg', palette.PANEL_BACKGROUND],
@@ -71,19 +223,50 @@ describe('index.html and the view files agree with the palette', () => {
       ['--control-border', palette.CONTROL_BORDER],
       ['--text', palette.TEXT],
       ['--text-muted', palette.TEXT_MUTED],
+      ['--accent', palette.ACCENT],
+      ['--accent-text', palette.ACCENT_TEXT],
+      ['--on-accent', palette.TEXT_ON_ACCENT],
       ['--focus', palette.FOCUS_RING],
       ['--warning', palette.WARNING],
     ];
-    const rootMatch = /:root\s*\{([^}]*)\}/.exec(indexHtml);
-    const rootBlock = rootMatch === null ? '' : (rootMatch[1] ?? '');
+    const block = rootBlock();
     const problems: string[] = [];
-    if (rootMatch === null) problems.push(':root block: not found');
+    if (block === '') problems.push(':root block: not found');
     for (const [name, expected] of variables) {
-      const found = new RegExp(`${name}\\s*:\\s*(#[0-9a-fA-F]{6})(?![0-9a-zA-Z_-])`).exec(rootBlock);
+      const found = new RegExp(`${name}\\s*:\\s*(#[0-9a-fA-F]{6})(?![0-9a-zA-Z_-])`).exec(block);
       if (found === null || found[1] === undefined) {
         problems.push(`${name}: not found`);
       } else if (found[1].toLowerCase() !== expected.toLowerCase()) {
         problems.push(`${name}: index.html ${found[1].toLowerCase()}, palette ${expected.toLowerCase()}`);
+      }
+    }
+    expect(problems, problems.join('; ')).toEqual([]);
+  });
+
+  it('the accent gradient is 145deg with the three stops in order at 0, 55 and 100 percent', () => {
+    const found =
+      /--accent-gradient\s*:\s*linear-gradient\(\s*145deg\s*,\s*(#[0-9a-fA-F]{6})\s+0%\s*,\s*(#[0-9a-fA-F]{6})\s+55%\s*,\s*(#[0-9a-fA-F]{6})\s+100%\s*\)/.exec(
+        rootBlock(),
+      );
+    expect(found, '--accent-gradient is missing or not in the form linear-gradient(145deg, a 0%, b 55%, c 100%)').not.toBeNull();
+    const stops = [found?.[1], found?.[2], found?.[3]].map((s) => (s ?? '').toLowerCase());
+    expect(stops).toEqual([ACCENT_GRADIENT_START, ACCENT_GRADIENT_MID, ACCENT_GRADIENT_END]);
+  });
+
+  it('the CSS-only variables have the values of the brief', () => {
+    const table: ReadonlyArray<readonly [string, string]> = [
+      ['--selected-tint', 'color-mix(in srgb, var(--accent) 18%, var(--panel-bg))'],
+      ['--caption-bg', 'color-mix(in srgb, var(--page-bg) 88%, transparent)'],
+      ['--glow', '0 6px 16px rgba(255,122,20,.30), inset 0 1px 0 rgba(255,255,255,.35)'],
+    ];
+    const block = rootBlock();
+    const problems: string[] = [];
+    for (const [name, expected] of table) {
+      const found = new RegExp(`${name}\\s*:\\s*([^;]*);`).exec(block);
+      if (found === null || found[1] === undefined) {
+        problems.push(`${name}: not found`);
+      } else if (found[1].trim() !== expected) {
+        problems.push(`${name}: index.html "${found[1].trim()}", expected "${expected}"`);
       }
     }
     expect(problems, problems.join('; ')).toEqual([]);
@@ -96,7 +279,8 @@ describe('index.html and the view files agree with the palette', () => {
     const sources: Array<readonly [string, string]> = [['index.html', indexHtml]];
     for (const [path, text] of Object.entries(viewFiles)) {
       const name = path.split('/').pop() ?? path;
-      if (name === 'palette.ts') continue;
+      // palette.ts holds the colours; car-profile.ts (task 36.4.9a) holds the car's colours as data.
+      if (name === 'palette.ts' || name === 'car-profile.ts') continue;
       sources.push([name, text]);
     }
     const strays: string[] = [];

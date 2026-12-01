@@ -404,7 +404,7 @@ Requirement and property numbers refer to `requirements.md` and to the Correctne
   - [x] 36.2 User checkpoint: view the layout
     - The User views the layout in a browser in their own way and reports problems. Kiro states what was not tested.
     - _Requirements: 17.1 to 17.5, 25.1, 25.2_
-  - [ ] 36.3 Revisit the layout when every region exists
+  - [x] 36.3 Revisit the layout when every region exists
     - Plan with the User how everything fits one screen in a full-screen PC window. PC only; phones are not a target.
     - _Requirements: 17.1, 17.2, 17.3, 17.4, 17.5_
   - [ ] 36.4 Build the agreed layout and style changes
@@ -474,7 +474,7 @@ Requirement and property numbers refer to `requirements.md` and to the Correctne
         - Not tested: the Thirds and Safe area row width (cannot be tested); the focus ring; the look.
         - _Requirements: 8.1, 8.8, 8.9, 8.16, 17.3, 17.14, 17.15, 18.2_
     - [ ] 36.4.4 Group 4: the dock (design R4)
-      - Files it may touch: `index.html`, `src/view/icons.ts` (capture, info), `src/main.ts` only if an id changes. Not in design R11 and needing the User's OK at the start of this sub-task: `src/view/capture.ts` and `src/view/about-panel.ts`, because each sets `textContent` on its button and would wipe the disc and label; the edit is one line each (set the title and leave the markup alone when the button already has children).
+      - Files it may touch: `index.html`, `src/view/icons.ts` (capture, info), `src/view/capture.ts` and `src/view/about-panel.ts`, `src/main.ts` only if an id changes. The User approved the edits to `capture.ts` and `about-panel.ts` (they were not in the first draft of design R11): each sets `textContent` on its button and would wipe the disc and label, so the edit is one line each: set the title and leave the markup alone when the button already has children.
       - Write first: nothing pure (the tooltips are the existing ones).
       - Then: the two round `<button>` elements, 22 px apart, ids `capture-button` and `about-button` unchanged. Capture: the 44 px gradient disc with the capture icon, the 3 px panel gap and the 1.5 px accent ring at 70 percent, the glow, the label "Capture" in accent text weight 600 and the `C` chip. About: the 44 px `--control-bg` disc with the info icon, the label "About" and a `?` chip. The focus ring goes round the whole button.
       - Source line it should catch: none new; the existing focus-ring test must keep passing.
@@ -585,7 +585,7 @@ Requirement and property numbers refer to `requirements.md` and to the Correctne
         - _Requirements: 3.20_
       - [ ] 36.4.9c The car mesh
         - Files it may touch: `src/view/subject-view.ts`, `src/view/palette.ts` (delete `CAR_*` and the car `LEGACY_*` exports).
-        - Then: `buildSparkCar()` builds the body and cabin with `ExtrudeGeometry` from the outlines (quarter turn about Y with the outline's z sign flipped, so no triangle winding is reversed), scales x per vertex, adds the small parts, lights and wheels (built once, placed at four positions), concatenates the positions by hand into one non-indexed `BufferGeometry` (no `three/examples` import), computes each triangle's normal and height, colours it with `shadeFace` in linear space and writes one colour per vertex; one `MeshBasicMaterial({ vertexColors: true })`; no scene light; the outer group origin and the lowered inner group as now; `dispose()` releases the car and the road; the header comment "boxes and cylinders only" is replaced.
+        - Then: `buildSparkCar()` builds the body and cabin with `ExtrudeGeometry` from the outlines (quarter turn about Y with the outline's z sign flipped, so no triangle winding is reversed), scales x per vertex, adds the small parts, lights and wheels (built once, placed at four positions), concatenates the positions by hand into one non-indexed `BufferGeometry` (no `three/examples` import), computes each triangle's normal and height, colours it with `shadeFace` in linear space and writes one colour per vertex; one `MeshBasicMaterial({ vertexColors: true })`; no scene light; the outer group origin and the lowered inner group as now; `dispose()` releases the car and the road; the header comment "boxes and cylinders only" is replaced. The `carModel: false` option added in 36.4.7b must keep working in the rewrite: when it is false no car mesh is built (the car group is still exposed for the overview's marker), and the option must be kept in the new `createSubjectView`.
         - Source line it should catch: none new; the existing tests and the 36.4.9a and 36.4.9b tests must keep passing.
         - Checkpoint: the User runs `npm.cmd test`, then `npm.cmd run build`, one at a time from `apps/shot-rail`, and pastes both outputs. Expected: every test file passes.
         - The User checks by eye: the car from four sides and the nose against `spark-reference.png` and `spark-nose.png`; every light sits on the body in every view (the first prototype put them in the air); the car stays on the road and fits its box; the shading reads as painted; the main view, tiles, filmstrip and overview all show the new car (the overview shows the flat marker).
@@ -627,7 +627,7 @@ Requirement and property numbers refer to `requirements.md` and to the Correctne
 
 - [x] 39. Motion check list
   - [x] 39.1 Implement `src/logic/motion-check-model.ts` (pure) and `src/view/motion-check.ts`
-    - Pure model: findings to rows (wording, one-line explanation, text severity label, frame); activating a row returns that frame; empty list and error states give their messages. The view lists the rows as buttons that work with Enter and Space, uses the warning colour (pink-red; first built as an amber accent) for warnings together with the text label. The restyle (36.4.6b) moves the list into a popover opened by the Motion_Check_Button in the Status_Block, and moves the Timeline to the frame.
+    - Pure model: findings to rows (wording, one-line explanation, text severity label, frame); activating a row returns that frame; empty list and error states give their messages. The view lists the rows as buttons that work with Enter and Space, uses the warning colour (pink-red; first built as an amber accent) for warnings together with the text label, and moves the Timeline to the frame. The restyle (36.4.6b) moves the list into a popover opened by the Motion_Check_Button in the Status_Block.
     - _Requirements: 9.1, 9.2, 9.3, 9.4, 9.5, 9.6, 9.7, 9.8_
   - [x] 39.2 Write the motion check model tests
     - Two findings at frames 10 and 200 give two rows with the right words and the label "Warning" or "Note"; activating row 2 returns 200; an empty list gives the no-problems row; an error gives a row with "what failed" and "what to do".
@@ -651,7 +651,7 @@ Requirement and property numbers refer to `requirements.md` and to the Correctne
 
 - [x] 41. First-time hints
   - [x] 41.1 Implement `src/view/hints.ts`
-    - One-line hint the first time Angle mode and Move mode open. Dismissing stores `hintSeenAngle` or `hintSeenMove` through `storage.ts`.
+    - One-line hint the first time Angle mode and Move mode open. Dismissing stores `hintSeenAngle` or `hintSeenMove` through `storage.ts`. After the restyle the hint is a one-line strip over the bottom of the main view (design R2, "Choices that go beyond the brief"), not a banner in the page flow.
     - _Requirements: 18.3, 18.4, 20.1_
   - [x] 41.2 Write the hint tests
     - With a mock storage: first open shows the hint; after dismiss, the flag is stored and the second open shows none; a storage that throws still shows the hint the first time and does not block use.

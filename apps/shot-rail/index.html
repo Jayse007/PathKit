@@ -5,20 +5,28 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Shot Rail</title>
     <style>
-      /* Layout values the spec does not name. Change them here only. Text colours are checked against the
-         4.5 minimum (CONTRAST_MIN_RATIO): text on page 16:1, muted text on panel 8.6:1, text on button 12:1. */
+      /* Layout values the spec does not name. Change them here only. The colours are the tokens of
+         src/view/palette.ts (same values; test/view/palette.test.ts compares them). Text colours are checked
+         against the 4.5 minimum (CONTRAST_MIN_RATIO) and the non-text pairs against 3, as palette.ts lists. */
       :root {
         color-scheme: dark;
-        --page-bg: #14171b;
-        --panel-bg: #1b1f25;
-        --view-bg: #20242a; /* the same dark as the 3D views */
-        --control-bg: #2a2f37;
-        --border: #4a515c;
-        --control-border: #707986; /* inputs, menus and buttons: 3.76:1 on the panel, 3.06:1 on the control background */
-        --text: #f2f2f2;
-        --text-muted: #b4bcc8;
-        --focus: #2ee6c4; /* the main-camera teal; amber is kept free for warnings */
-        --warning: #ffb000; /* the one amber accent: warnings in the motion check, always with a text label */
+        --page-bg: #0e0f11;
+        --panel-bg: #17181a;
+        --view-bg: #1d1f21; /* the 3D views */
+        --control-bg: #232527;
+        --border: #303235; /* "line" */
+        --control-border: #6b6e73; /* "strong": inputs, menus, buttons and the off check squares */
+        --text: #f2f2f1;
+        --text-muted: #b0b2b5;
+        --accent: #ff8a1f; /* lines, rings and markers */
+        --accent-gradient: linear-gradient(145deg, #ffa62e 0%, #ff7a0d 55%, #f26200 100%); /* every filled active control */
+        --accent-text: #ffa24d;
+        --on-accent: #240d00; /* text and icons on the orange */
+        --selected-tint: color-mix(in srgb, var(--accent) 18%, var(--panel-bg));
+        --caption-bg: color-mix(in srgb, var(--page-bg) 88%, transparent);
+        --glow: 0 6px 16px rgba(255,122,20,.30), inset 0 1px 0 rgba(255,255,255,.35);
+        --focus: #f2f2f1; /* the text colour: the ring sits on the panel, not on the orange */
+        --warning: #ff5c7a; /* pink-red: the motion check and findings, always with a text label */
         --column-width: 260px;
         --gap: 16px;
         --overview-size: 240px;
