@@ -52,3 +52,77 @@ export function hintTextFor(title: string | null | undefined): string {
   const trimmed = title.trim();
   return trimmed === '' ? HINT_PLACEHOLDER : trimmed;
 }
+
+// ---- sizing (task 36.4.2a, design R2): the main view, the Timeline and the filmstrip for a window size ----
+
+// View-only values (not in the design's Named constants table). CSS px.
+export const PAGE_MARGIN_PX = 12;
+export const GAP_PX = 12;
+export const LEFT_RAIL_WIDTH_PX = 244;
+export const RIGHT_RAIL_WIDTH_PX = 280;
+/** The width the side columns take: two page margins, the two rails and the two gaps between the three columns. */
+export const SIDE_RESERVED_PX = 2 * PAGE_MARGIN_PX + LEFT_RAIL_WIDTH_PX + RIGHT_RAIL_WIDTH_PX + 2 * GAP_PX;
+/** Windows smaller than this behave as this size (the page scrolls there). */
+export const MIN_VIEWPORT_WIDTH_PX = 1280;
+export const MIN_VIEWPORT_HEIGHT_PX = 640;
+export const FILMSTRIP_MIN_PX = 54;
+export const FILMSTRIP_MAX_PX = 70;
+/** The Timeline panel is the filmstrip plus this much (its border and padding, the ruler row). */
+export const TIMELINE_CHROME_PX = 42;
+export const STATUS_GAP_PX = 10;
+export const STATUS_BLOCK_HEIGHT_PX = 52;
+const FRAME_WIDTH_PARTS = 16; // the main view is 16:9
+const FRAME_HEIGHT_PARTS = 9;
+
+export interface LayoutSizes {
+  /** Width of the centre column: the main view, the Timeline and the Status_Block. */
+  readonly centreWidth: number;
+  readonly mainWidth: number;
+  /** floor(mainWidth x 9 / 16), except when capped to keep the Timeline and Status_Block on the page. */
+  readonly mainHeight: number;
+  /** 54 to 70. */
+  readonly filmstripHeight: number;
+  /** filmstripHeight + 42. */
+  readonly timelineHeight: number;
+}
+
+function checkViewportSize(name: string, value: number): number {
+  if (typeof value !== 'number' || !Number.isFinite(value)) {
+    throw new Error(`computeLayoutSizes: ${name} must be a finite number, got ${String(value)}`);
+  }
+  return Math.floor(value);
+}
+
+/**
+ * The sizes of the centre column for a window of `viewportWidth` x `viewportHeight` CSS px. Pure. Fractions are
+ * floored, and a window smaller than 1280 x 640 is treated as 1280 x 640. The main view is as wide as the centre
+ * column leaves it, at 16:9; when that would be too tall for the Timeline (at its smallest) and the Status_Block
+ * to fit under it, the height is capped and the width follows (rounded). The filmstrip takes the height that is
+ * left, from 54 to 70. Throws an Error naming the value when a size is not a finite number.
+ */
+export function computeLayoutSizes(viewportWidth: number, viewportHeight: number): LayoutSizes {
+  const width = Math.max(checkViewportSize('viewportWidth', viewportWidth), MIN_VIEWPORT_WIDTH_PX);
+  const height = Math.max(checkViewportSize('viewportHeight', viewportHeight), MIN_VIEWPORT_HEIGHT_PX);
+
+  const column = height - 2 * PAGE_MARGIN_PX;
+  // The Timeline at its smallest, the Status_Block and the three gaps stay under the main view.
+  const belowMain = GAP_PX + (FILMSTRIP_MIN_PX + TIMELINE_CHROME_PX) + STATUS_GAP_PX + STATUS_BLOCK_HEIGHT_PX;
+  const maxMainHeight = column - belowMain;
+
+  let mainWidth = width - SIDE_RESERVED_PX;
+  let mainHeight = Math.floor((mainWidth * FRAME_HEIGHT_PARTS) / FRAME_WIDTH_PARTS);
+  if (mainHeight > maxMainHeight) {
+    mainHeight = maxMainHeight;
+    mainWidth = Math.round((maxMainHeight * FRAME_WIDTH_PARTS) / FRAME_HEIGHT_PARTS);
+  }
+
+  const room = column - mainHeight - GAP_PX - TIMELINE_CHROME_PX - STATUS_GAP_PX - STATUS_BLOCK_HEIGHT_PX;
+  const filmstripHeight = Math.min(Math.max(room, FILMSTRIP_MIN_PX), FILMSTRIP_MAX_PX);
+  return {
+    centreWidth: mainWidth,
+    mainWidth,
+    mainHeight,
+    filmstripHeight,
+    timelineHeight: filmstripHeight + TIMELINE_CHROME_PX,
+  };
+}

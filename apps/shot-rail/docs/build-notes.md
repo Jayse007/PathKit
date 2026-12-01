@@ -1,5 +1,18 @@
 # Build notes
 
+## Task 36.4.2a: layout sizing rule (newest entry, kept at top)
+
+- Done, pure rule and its test only. `computeLayoutSizes(viewportWidth, viewportHeight)` and its named constants are added to `src/view/layout-rules.ts` (the existing exports are unchanged). The new `test/view/layout-rules.test.ts` holds the hand-computed rows (1366 x 640, 1280 x 640, 1340, 1336, 1920 x 1080, 2560 x 640, 1367, the two below-minimum sizes, a fractional size), a sweep of every width from 1280 to 2600, and the bad-input throws. The rule is not wired into the page yet (that is 36.4.2b). Not run by Kiro: waiting for the User's `npm.cmd test` and `npm.cmd run build`.
+- Found while working the table: at 640 high the main view is 794 wide at 1366 but 793 wide at 1367, because 795 wide would be 447 high, one over the cap of 446, so the cap applies and the width follows (round(446 x 16 / 9) = 793). The width therefore steps back by 1 px at that point. It is within the 1 px 16:9 tolerance the sweep checks, and it keeps the Timeline and Status_Block on the page.
+- PathKit not used.
+
+## Task 36.4.1: tokens and palette (restyle group 1)
+
+- Done and checked by the User. `npm.cmd test` (from `apps\shot-rail`): 44 test files passed, 654 tests passed, 0 failed, 0 skipped. `npm.cmd run build`: built, 72 modules (the usual chunk-size warning, 619.67 kB). Changed: `src/view/palette.ts` (new tokens, `mixHex`, `hexNumber`, number-form stage colours, the 15 text pairs and 5 non-text pairs, `LEGACY_*` exports), `test/view/palette.test.ts` (rewritten with hand-written values from the brief), and the `:root` block of `index.html`.
+- What the User saw: the near-white focus ring works, also on the mode buttons. Selected camera views still show teal and nothing is orange yet: expected, because the view files still write their own old colours as literals (`LEGACY_*`), and the new accent is first used when the components are restyled (36.4.3 onward) and the stage colours move to the palette in 36.4.8.
+- Broke or got wrong: nothing failed. Risk named before the run (five old palette colours no longer exist) did not materialise: the stray-colour test passed.
+- PathKit not used.
+
 ## Task 52.1: sources and build notes complete (newest entry, kept at top)
 
 - Done, docs only (`docs/sources.md`, `docs/build-notes.md`). Sources: the app shows three "commonly said" notes, all in `ANGLE_NOTES` in `src/logic/term-text.ts` (low angle, eye level, high angle; overhead has none). Each note's source ids (`effects-low-angle`, `effects-reid-sanders`, `effects-bowen-thompson`) have a row in `docs/sources.md` with claim, source and date checked (2026-11-27). Every other source id used in `term-text.ts` also has a row. No "source needed" row was required. Added a short "Notes shown in the app" section to `sources.md` that maps each note to its rows. No src text changed.
