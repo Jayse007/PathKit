@@ -161,14 +161,18 @@ describe('the widest pill text fits the pill', () => {
   // never pass: 19 characters would be 133 px.
   it('the longest text of a 600-frame shot is at most (PILL_WIDTH_PX - 12) / 6 characters', () => {
     const { pill, readout } = buildTimeTexts(SHOT_LENGTH_MAX);
-    let longest = '';
-    for (const text of pill) if (text.length > longest.length) longest = text;
-    expect(longest).toBe('Frame 599 · 19.97 s');
-    expect(longest.length).toBeLessThanOrEqual((PILL_WIDTH_PX - 12) / 6);
-    // The readout pill under the transport is a different box (132 px wide): its longest text is shorter.
-    let longestReadout = '';
-    for (const text of readout) if (text.length > longestReadout.length) longestReadout = text;
-    expect(longestReadout.length).toBeLessThanOrEqual(longest.length);
+    // Only the LENGTH is asserted: every frame from 300 to 599 has a text of the same 19 characters, so which text a
+    // loop finds first is not meaningful (an earlier version of this test asserted the text and failed on frame 300).
+    let longestLength = 0;
+    for (const text of pill) if (text.length > longestLength) longestLength = text.length;
+    expect(longestLength).toBe(19);
+    expect('Frame 599 · 19.97 s'.length).toBe(longestLength);
+    expect(pill[SHOT_LENGTH_MAX - 1]?.length).toBe(longestLength);
+    expect(longestLength).toBeLessThanOrEqual((PILL_WIDTH_PX - 12) / 6);
+    // The readout pill under the transport is a different box (132 px wide): its longest text is no longer.
+    let longestReadoutLength = 0;
+    for (const text of readout) if (text.length > longestReadoutLength) longestReadoutLength = text.length;
+    expect(longestReadoutLength).toBeLessThanOrEqual(longestLength);
   });
 
   it('the measured 112 px of the longest text fits the 116 px text area', () => {

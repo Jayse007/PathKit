@@ -3,7 +3,14 @@
 // ../logic/term-text.ts. The only wording written here is the plain row labels, the two small prefixes
 // ("Cut-off", "Source") and the units, listed below.
 
-import { MEASURE_TERMS } from '../logic/term-text.js';
+import type { AngleLabel, FramingLabel } from '../logic/labels.js';
+import {
+  ANGLE_TERMS,
+  FRAMING_TERMS,
+  MEASURE_TERMS,
+  angleCutoffText,
+  framingCutoffText,
+} from '../logic/term-text.js';
 import type { TermLine } from '../logic/term-text.js';
 
 // Decimal places shown at the UI (values are kept at full precision inside).
@@ -57,6 +64,44 @@ export function percentText(key: number, decimals: number): string {
 
 export function metresText(key: number, decimals: number): string {
   return `${keyText(key, decimals)}${METRE_UNIT}`;
+}
+
+// ---- task 36.4.6a (design R7): the four Readout rows ---------------------------------------------------------
+
+const ROW_SEPARATOR = ' \u00b7 '; // a middle dot between the label and the number
+
+function capitalised(text: string): string {
+  return text === '' ? text : text.charAt(0).toUpperCase() + text.slice(1);
+}
+
+/**
+ * The Angle row: the Angle_Label with a capital letter, a middle dot, and the elevation in degrees with one decimal,
+ * for example "High angle · 20.6°". `elevationKey` is the elevation as a whole number of tenths of a degree
+ * (valueKey(elevationDeg, ELEVATION_DECIMALS)), so the text only changes when the shown number does.
+ */
+export function angleRowText(label: AngleLabel, elevationKey: number): string {
+  return `${capitalised(label)}${ROW_SEPARATOR}${degreesText(elevationKey, ELEVATION_DECIMALS)}`;
+}
+
+/**
+ * The Framing row: the Framing_Label with a capital letter, a middle dot, and the fill in whole percent, for example
+ * "Medium · 56%". `fillKey` is the fill as a whole number of percent (valueKey(fillPercent, FILL_DECIMALS)).
+ */
+export function framingRowText(label: FramingLabel, fillKey: number): string {
+  return `${capitalised(label)}${ROW_SEPARATOR}${percentText(fillKey, FILL_DECIMALS)}`;
+}
+
+/**
+ * The tooltip of the Angle row (Requirement 5.6): the explanation of the label, then its cut-off in degrees, for
+ * example "The camera is above the subject and looks down at it. Cut-off: above 10° up to 60°." The Hint line copies it.
+ */
+export function angleRowTooltip(label: AngleLabel): string {
+  return `${ANGLE_TERMS[label].text} ${cutoffLine(angleCutoffText(label))}.`;
+}
+
+/** The tooltip of the Framing row (Requirement 6.5): the explanation of the label, then its cut-off in percent. */
+export function framingRowTooltip(label: FramingLabel): string {
+  return `${FRAMING_TERMS[label].text} ${cutoffLine(framingCutoffText(label))}.`;
 }
 
 /** "Cut-off: <text>", where text is angleCutoffText or framingCutoffText. */
