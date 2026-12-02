@@ -1,6 +1,12 @@
 # Build notes
 
-## Task 36.4.2a: layout sizing rule (newest entry, kept at top)
+## Task 36.4.2b: layout shell (newest entry, kept at top)
+
+- Done and checked by the User: `npm.cmd test` (from `apps\shot-rail`): 45 test files passed, 658 tests passed, 0 failed, 0 skipped; `npm.cmd run build`: built, 72 modules, `dist/index.html` 15.04 kB (the usual chunk-size warning). The User looked at the page and said everything works as expected. Changed: `src/view/layout.ts` (`applySizes`, run at start and once per animation frame after a resize), `index.html` (three-column grid `244px var(--centre-w) 280px`, `#stage-frame` wrapper with the caption pill and the first-time hint strip, `#status-block`, `#right-rail` with Camera views, Stage overview and Readout, the Timeline panel at `--timeline-h`, the old narrow-window media query removed), `src/view/hints.ts` (a `title` on the dismiss button, and a comment-only fix of the header that still said the hint sits in the page flow). `main.ts` was not changed.
+- Decisions: the old Shot strip section is kept but `hidden` until 36.4.5c; the caption pill says "Main camera view" with no camera id yet. At 1350 x 752 the centre column ends about 100 px above the bottom while both rails reach it (the sizing rule's result); the User said everything works as expected and did not comment on the gap.
+- PathKit not used.
+
+## Task 36.4.2a: layout sizing rule
 
 - Done and checked by the User: `npm.cmd test` (from `apps\shot-rail`): 45 test files passed, 658 tests passed, 0 failed, 0 skipped; `npm.cmd run build`: built, 72 modules (the usual chunk-size warning). Nothing visible changed, as expected. Pure rule and its test only. `computeLayoutSizes(viewportWidth, viewportHeight)` and its named constants are added to `src/view/layout-rules.ts` (the existing exports are unchanged). The new `test/view/layout-rules.test.ts` holds the hand-computed rows (1366 x 640, 1280 x 640, 1340, 1336, 1920 x 1080, 2560 x 640, 1367, the two below-minimum sizes, a fractional size), a sweep of every width from 1280 to 2600, and the bad-input throws. The rule is not wired into the page yet (that is 36.4.2b).
 - Found while working the table: at 640 high the main view is 794 wide at 1366 but 793 wide at 1367, because 795 wide would be 447 high, one over the cap of 446, so the cap applies and the width follows (round(446 x 16 / 9) = 793). The width therefore steps back by 1 px at that point. It is within the 1 px 16:9 tolerance the sweep checks, and it keeps the Timeline and Status_Block on the page.

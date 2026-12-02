@@ -194,9 +194,9 @@ Items 1 to 16, 19 and 20 are decided. Items 17 and 18 remain as written.
 3. WHEN the Elevation is above 10 degrees and up to and including 60 degrees, THE Label_Module SHALL return "high angle".
 4. WHEN the Elevation is above 60 degrees, THE Label_Module SHALL return "overhead".
 5. THE Label_Module SHALL define the thresholds -10, 10 and 60 as named constants in one file.
-6. THE Shot_Rail_App SHALL show the threshold for each Readout label in the Readout's "More" section and in the label's tooltip (see Requirement 17.18), and SHALL describe the thresholds as this app's own cut-offs, in the wording of the Term_Text module.
+6. THE Shot_Rail_App SHALL show the threshold for each Readout label (its cut-off in degrees) in the label's tooltip, and THE About_Panel SHALL say, in the wording of the Term_Text module, that the cut-offs are this app's own.
 7. THE Shot_Rail_App SHALL NOT state as fact what an angle does to the viewer.
-8. WHERE a note about the effect of an angle is shown, THE Shot_Rail_App SHALL mark it "commonly said", SHALL show the note and its source in the Readout's "More" section (see Requirement 17.18), and the Sources_File SHALL record its source.
+8. WHERE a note about the effect of an angle is shown, THE Shot_Rail_App SHALL mark it "Commonly said", SHALL show it in the About_Panel (one note for each angle label that has one: low angle, eye level and high angle) with its sources named in readable words and not by their internal source ids, SHALL NOT show it in the Readout, and the Sources_File SHALL record each source.
 9. THE Label_Module SHALL calculate Elevation from the Camera position to the true Subject centre, not to the shifted Orbit_Centre.
 
 ### Requirement 6: Framing label (P1)
@@ -209,7 +209,7 @@ Items 1 to 16, 19 and 20 are decided. Items 17 and 18 remain as written.
 2. WHEN the Fill_Fraction is from 35 percent up to and including 70 percent, THE Label_Module SHALL return "medium".
 3. WHEN the Fill_Fraction is below 35 percent, THE Label_Module SHALL return "wide".
 4. THE Label_Module SHALL define the thresholds 35 and 70 as named constants in the same file as the angle thresholds.
-5. THE Shot_Rail_App SHALL show the threshold for each Readout label in the Readout's "More" section and in the label's tooltip (see Requirement 17.18), and SHALL describe the thresholds as this app's own cut-offs, in the wording of the Term_Text module.
+5. THE Shot_Rail_App SHALL show the threshold for each Readout label (its cut-off in percent) in the label's tooltip, and THE About_Panel SHALL say, in the wording of the Term_Text module, that the cut-offs are this app's own.
 6. THE Fill_Fraction function SHALL return the larger of (projected 3D bounding box height / frame height) and (projected 3D bounding box width / frame width), as a percentage.
 7. THE Fill_Fraction function SHALL be pure and SHALL work over projected points passed in as input.
 8. IF the Fill_Fraction is below 0 or above 100 percent, or is not a finite number, THEN THE Label_Module SHALL fail with an error message that names the invalid value.
@@ -392,7 +392,7 @@ Dropped on 28 November 2026 by the User: the car is the only Subject. Not to be 
 15. THE Shot_Rail_App SHALL draw the active state of the mode control, the lens presets, the Shot_Type buttons, the check squares and the Main badge in the same filled orange style. THE selected camera chip and the selected Camera view tile SHALL use the selected tint (the accent at 18 percent over the panel) with an accent border and heavier weight instead of a filled orange. THE Shot_Rail_App SHALL also mark every active state by weight or by a mark, so that no active state is shown by colour alone.
 16. THE Shot_Rail_App SHALL show every reading of the current or hovered frame's time (the playhead pill, the hover guide and the time readout) with the frame number first and then the seconds with two decimals. The ruler's scale labels ("0 s", "2 s") and the Shot_Length line ("240 frames last 8 s") are not such readings and keep their own format. The playhead pill and the hover guide SHALL read, for example, "Frame 96 · 3.20 s" and "Frame 150 · 5.00 s", and the time readout SHALL read, for example, "96 / 239 · 3.20 s".
 17. THE Readout's Distance row SHALL show the Straight_Line_Distance, and THE Readout SHALL keep its existing labels: Angle, Framing, Field of view and Distance.
-18. THE Readout SHALL always show the four rows Angle, Framing, Field of view and Distance. THE Readout SHALL put the "commonly said" note, the sources and the threshold wording of Requirements 5.6 and 6.5 behind a "More" disclosure button. THE "More" section SHALL be collapsed by default when the window is under 700 px high, and open by default when the window is 700 px high or more. The User SHALL always be able to open and close it with the button; once the button has been pressed, THE Shot_Rail_App SHALL keep the User's choice until the page is reloaded, and SHALL store nothing for it. THE button's `aria-expanded` SHALL always match the real state. THE Readout SHALL scroll inside the panel when the section is open.
+18. THE Readout SHALL show exactly four rows: Angle, Framing, Field of view and Distance. THE Readout SHALL have no "More" section, and SHALL NOT show a "commonly said" note, its sources or the cut-off sentence; those are in the About_Panel (Requirements 5.8 and 21.9).
 19. WHEN the window is under 1280 px wide or under 600 px high, THE Shot_Rail_App SHALL show a notice that says the app works best in a desktop window of 1280 x 640 or larger, states the current window size, and says what to do: make the window larger, or zoom the page out (Ctrl and minus). THE notice SHALL NOT block the app and SHALL NOT move the layout. THE notice SHALL have a Dismiss button; once it is pressed, THE notice SHALL stay hidden until the page is reloaded, and THE Shot_Rail_App SHALL store nothing for it. THE notice SHALL be a status message (`role="status"`), so that it is announced once, and the Dismiss button SHALL have an accessible name and a tooltip (Requirement 18.1).
 
 ### Requirement 18: Intuitive use (P1)
@@ -448,6 +448,7 @@ Dropped on 28 November 2026 by the User: the car is the only Subject. Not to be 
 6. THE README SHALL repeat the same limits as the About_Panel.
 7. THE Shot_Rail_App SHALL give the User access to the About_Panel from the main screen.
 8. THE About_Panel SHALL state that rail cameras (push-in and crane) move along a fixed rail, do not follow the car, and only aim at it.
+9. THE About_Panel SHALL list the "commonly said" notes of Requirement 5.8, one for each angle label that has one (low angle, eye level and high angle), each marked "Commonly said" and each with its sources named in readable words, and SHALL say in one line that the overhead label has no note because no usable source was found.
 
 ### Requirement 22: Spike (P1, phase 0)
 

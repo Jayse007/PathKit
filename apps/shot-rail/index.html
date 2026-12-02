@@ -59,6 +59,29 @@
         padding: var(--gap);
         height: max(100vh, 640px);
       }
+      /* Small-window notice (task 36.4.2c, Requirement 17.19): a strip fixed at the top of the window, over the page,
+         so it never moves the layout. layout.ts shows it under 1280 px wide or 600 px high and writes its text. */
+      #window-notice {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        z-index: 10;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 4px 12px;
+        padding: 6px 12px;
+        background: var(--panel-bg);
+        border: 1px solid var(--accent);
+        font-size: 13px;
+      }
+      #window-notice[hidden] {
+        display: none;
+      }
+      #window-notice-text {
+        flex: 1 1 auto;
+      }
       h2 {
         margin: 0 0 8px;
         font-size: 14px;
@@ -340,6 +363,10 @@
     </style>
   </head>
   <body>
+    <div id="window-notice" role="status" hidden>
+      <span id="window-notice-text"></span>
+      <button id="window-notice-dismiss" type="button" title="Dismiss this notice. It stays hidden until the page is reloaded.">Dismiss</button>
+    </div>
     <div id="app">
       <aside id="controls-column" class="panel" aria-label="Controls">
         <h2>Controls</h2>

@@ -9,7 +9,14 @@
 //   - drop the clamp to 70 (1280 x 640 then gives a filmstrip of 102, not 70);
 //   - drop the clamp to the 1280 x 640 minimum (1000 x 500 then differs from the 1280 x 640 row).
 import { describe, expect, it } from 'vitest';
-import { SIDE_RESERVED_PX, computeLayoutSizes } from '../../src/view/layout-rules.js';
+import {
+  MIN_VIEWPORT_HEIGHT_PX,
+  MIN_VIEWPORT_WIDTH_PX,
+  NOTICE_MIN_HEIGHT_PX,
+  SIDE_RESERVED_PX,
+  computeLayoutSizes,
+  windowSizeNotice,
+} from '../../src/view/layout-rules.js';
 
 interface Row {
   readonly viewportWidth: number;
@@ -84,6 +91,81 @@ describe('computeLayoutSizes: every width from 1280 to 2600 at 640 high', () => 
       if (used > 628) problems.push(`width ${width}: the centre column needs ${used} px, over 628`);
     }
     expect(problems, problems.slice(0, 5).join('; ')).toEqual([]);
+  });
+});
+
+// ---- the small-window notice (task 36.4.2c, design R2, Requirement 17.19) ----
+//
+// Source lines the notice tests should catch:
+//   - use MIN_VIEWPORT_HEIGHT_PX (640) instead of NOTICE_MIN_HEIGHT_PX in windowSizeNotice (1280 x 600 then gives text);
+//   - write the window size as "H x W";
+//   - forget to floor the size (1366.9 x 640.4 would print "1366.9 x 640.4").
+
+/** The sentence of the design, worked by hand, with the real window size in the middle. */
+const noticeFor = (size: string): string =>
+  `This app works best in a desktop window of 1280 x 640 or larger. Your window is ${size}. Make the window larger, or zoom the page out (Ctrl and minus).`;
+
+describe('the notice limits', () => {
+  it('the layout minimum height stays 640, the notice starts under 600 and the minimum width is 1280', () => {
+    expect(MIN_VIEWPORT_HEIGHT_PX).toBe(640);
+    expect(NOTICE_MIN_HEIGHT_PX).toBe(600);
+    expect(MIN_VIEWPORT_WIDTH_PX).toBe(1280);
+  });
+});
+
+describe('windowSizeNotice: no notice', () => {
+  it('is null at 1280 x 600, 1366 x 645, 1366 x 640 and 1366.9 x 640.4', () => {
+    expect(windowSizeNotice(1280, 600)).toBeNull();
+    expect(windowSizeNotice(1366, 645)).toBeNull();
+    expect(windowSizeNotice(1366, 640)).toBeNull();
+    expect(windowSizeNotice(1366.9, 640.4)).toBeNull();
+  });
+
+  it('is null between 600 and 639 px high when the window is wide enough (the page scrolls slightly, no notice)', () => {
+    expect(windowSizeNotice(1500, 620)).toBeNull();
+    expect(windowSizeNotice(1280, 639)).toBeNull();
+  });
+
+  it('is null for a big window', () => {
+    expect(windowSizeNotice(2560, 1440)).toBeNull();
+  });
+});
+
+describe('windowSizeNotice: a notice with the real window size', () => {
+  it('1279 x 700 gives the sentence with "1279 x 700"', () => {
+    expect(windowSizeNotice(1279, 700)).toBe(noticeFor('1279 x 700'));
+  });
+
+  it('1350 x 599 gives the sentence with "1350 x 599"', () => {
+    expect(windowSizeNotice(1350, 599)).toBe(noticeFor('1350 x 599'));
+  });
+
+  it('1093 x 590 gives the sentence with "1093 x 590"', () => {
+    expect(windowSizeNotice(1093, 590)).toBe(noticeFor('1093 x 590'));
+  });
+
+  it('floors fractions in the size it prints', () => {
+    expect(windowSizeNotice(1279.9, 700.7)).toBe(noticeFor('1279 x 700'));
+  });
+
+  it('a window small in both ways gives one sentence', () => {
+    expect(windowSizeNotice(800, 500)).toBe(noticeFor('800 x 500'));
+  });
+
+  it('the sentence names the 1280 x 640 size, says what to do, and mentions zooming out with Ctrl and minus', () => {
+    const text = windowSizeNotice(1000, 600) ?? '';
+    expect(text).toContain('1280 x 640');
+    expect(text).toContain('Make the window larger');
+    expect(text).toContain('Ctrl and minus');
+  });
+});
+
+describe('windowSizeNotice: bad input', () => {
+  it('throws an Error that names the value', () => {
+    expect(() => windowSizeNotice(Number.NaN, 700)).toThrow('NaN');
+    expect(() => windowSizeNotice(1366, Number.POSITIVE_INFINITY)).toThrow('Infinity');
+    expect(() => windowSizeNotice(Number.NEGATIVE_INFINITY, 700)).toThrow('-Infinity');
+    expect(() => windowSizeNotice('x' as unknown as number, 700)).toThrow('x');
   });
 });
 

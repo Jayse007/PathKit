@@ -4,8 +4,8 @@
 // the choice of hint are in hints-rules.ts.
 //
 // It has its own element (#mode-hint in index.html). It never touches #term-hint, the focus line of layout.ts.
-// The element is plain text with a button. It does not take focus when it appears, it sits in the page flow
-// (it covers nothing), it has no animation, and it is updated only when the mode changes (main.ts calls show
+// The element is plain text with a button. It does not take focus when it appears, it is a one-line strip over
+// the bottom of the main view (design R2; it was a banner in the page flow before the restyle), it has no animation, and it is updated only when the mode changes (main.ts calls show
 // once at startup and from applyMode), never per frame.
 //
 // Role: role="note". The hint is supporting information, not an alert. A live region would read it aloud over

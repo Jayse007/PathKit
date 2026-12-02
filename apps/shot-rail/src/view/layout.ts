@@ -9,7 +9,14 @@
 // control, including the ones later tasks add, because it reads the title at the moment of focus.
 // A title is also the accessible description of a labelled control, so screen readers get the same text.
 
-import { EMPTY_REGIONS, HINT_PLACEHOLDER, TERM_BINDINGS, computeLayoutSizes, hintTextFor } from './layout-rules.js';
+import {
+  EMPTY_REGIONS,
+  HINT_PLACEHOLDER,
+  TERM_BINDINGS,
+  computeLayoutSizes,
+  hintTextFor,
+  windowSizeNotice,
+} from './layout-rules.js';
 
 const HINT_ID = 'term-hint';
 
@@ -32,10 +39,56 @@ export function applySizes(): void {
   style.setProperty('--timeline-h', `${sizes.timelineHeight}px`);
 }
 
-// Everything that follows a resize runs in this one callback (36.4.2c adds the small-window notice here).
+// ---- the small-window notice (task 36.4.2c, design R2, Requirement 17.19) ----------------------------------
+// #window-notice is a fixed strip at the top of the window, so it never moves the layout. windowSizeNotice
+// (layout-rules.ts, pure) decides the text. The text is written only when it changes. Once the Dismiss button
+// is pressed the strip stays hidden until the page is reloaded; nothing is stored.
+const NOTICE_ID = 'window-notice';
+const NOTICE_TEXT_ID = 'window-notice-text';
+const NOTICE_DISMISS_ID = 'window-notice-dismiss';
+const FOCUS_RETURN_ID = 'stage';
+let noticeDismissed = false;
+let shownNotice: string | null = null;
+
+function updateNotice(width: number, height: number): void {
+  const box = document.getElementById(NOTICE_ID);
+  const textBox = document.getElementById(NOTICE_TEXT_ID);
+  if (box === null || textBox === null) return;
+  const text = noticeDismissed ? null : windowSizeNotice(width, height);
+  if (text === null) {
+    if (shownNotice !== null) {
+      textBox.textContent = ''; // a later notice is announced again, because the text changes from empty
+      shownNotice = null;
+    }
+    box.hidden = true;
+    return;
+  }
+  box.hidden = false;
+  if (text !== shownNotice) {
+    textBox.textContent = text; // role="status": announced once per change, not per resize event
+    shownNotice = text;
+  }
+}
+
+// ---- viewport listeners (design R7: the Readout's "More" default follows the window height) ----------------
+type ViewportListener = (width: number, height: number) => void;
+const viewportListeners: ViewportListener[] = [];
+
+/**
+ * Registers `listener`. It is called at once with the current window size, then after every resize (in the same
+ * one-animation-frame-per-burst callback that sizes the layout). Not a per-frame path.
+ */
+export function onViewportChange(listener: ViewportListener): void {
+  viewportListeners.push(listener);
+  listener(window.innerWidth, window.innerHeight);
+}
+
+// Everything that follows a resize runs in this one callback: the sizes, the notice and the listeners.
 const onResizeFrame = (): void => {
   resizeFrame = 0;
   applySizes();
+  updateNotice(window.innerWidth, window.innerHeight);
+  for (const listener of viewportListeners) listener(window.innerWidth, window.innerHeight);
 };
 
 const scheduleResize = (): void => {
@@ -46,7 +99,19 @@ const scheduleResize = (): void => {
 /** Writes the empty-region messages, the term titles and the hint-line listeners. Call once, first. */
 export function applyLayout(): void {
   applySizes();
+  updateNotice(window.innerWidth, window.innerHeight);
   window.addEventListener('resize', scheduleResize);
+
+  const dismiss = document.getElementById(NOTICE_DISMISS_ID);
+  if (dismiss !== null) {
+    dismiss.addEventListener('click', () => {
+      noticeDismissed = true;
+      const hadFocus = document.activeElement === dismiss;
+      updateNotice(window.innerWidth, window.innerHeight);
+      // A hidden button cannot keep focus: return it to the main view so keyboard use continues from there.
+      if (hadFocus) document.getElementById(FOCUS_RETURN_ID)?.focus();
+    });
+  }
 
   for (const region of EMPTY_REGIONS) {
     const box = document.getElementById(region.messageId);

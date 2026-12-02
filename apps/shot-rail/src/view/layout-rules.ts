@@ -65,6 +65,11 @@ export const SIDE_RESERVED_PX = 2 * PAGE_MARGIN_PX + LEFT_RAIL_WIDTH_PX + RIGHT_
 /** Windows smaller than this behave as this size (the page scrolls there). */
 export const MIN_VIEWPORT_WIDTH_PX = 1280;
 export const MIN_VIEWPORT_HEIGHT_PX = 640;
+/**
+ * The small-window notice (Requirement 17.19) appears under this height. It is lower than the layout minimum on
+ * purpose: between 600 and 639 px high the layout works but the page scrolls slightly, and no notice is shown.
+ */
+export const NOTICE_MIN_HEIGHT_PX = 600;
 export const FILMSTRIP_MIN_PX = 54;
 export const FILMSTRIP_MAX_PX = 70;
 /** The Timeline panel is the filmstrip plus this much (its border and padding, the ruler row). */
@@ -86,11 +91,27 @@ export interface LayoutSizes {
   readonly timelineHeight: number;
 }
 
-function checkViewportSize(name: string, value: number): number {
+function checkViewportSize(name: string, value: number, caller: string = 'computeLayoutSizes'): number {
   if (typeof value !== 'number' || !Number.isFinite(value)) {
-    throw new Error(`computeLayoutSizes: ${name} must be a finite number, got ${String(value)}`);
+    throw new Error(`${caller}: ${name} must be a finite number, got ${String(value)}`);
   }
   return Math.floor(value);
+}
+
+/**
+ * The small-window notice (Requirement 17.19): null when the window is 1280 px wide and 600 px high or more,
+ * otherwise one sentence with the real window size (both sizes floored). Pure. The sentence names the size the
+ * app is made for (the two layout minimums, 1280 x 640). Throws an Error naming the value when a size is not a
+ * finite number.
+ */
+export function windowSizeNotice(width: number, height: number): string | null {
+  const w = checkViewportSize('width', width, 'windowSizeNotice');
+  const h = checkViewportSize('height', height, 'windowSizeNotice');
+  if (w >= MIN_VIEWPORT_WIDTH_PX && h >= NOTICE_MIN_HEIGHT_PX) return null;
+  return (
+    `This app works best in a desktop window of ${MIN_VIEWPORT_WIDTH_PX} x ${MIN_VIEWPORT_HEIGHT_PX} or larger. ` +
+    `Your window is ${w} x ${h}. Make the window larger, or zoom the page out (Ctrl and minus).`
+  );
 }
 
 /**
