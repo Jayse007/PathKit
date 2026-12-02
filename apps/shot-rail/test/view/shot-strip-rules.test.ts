@@ -5,7 +5,7 @@
 // - Dropping the whole-number check (for example only checking frame < 0): 1.5 and NaN no longer throw.
 
 import { describe, expect, it } from 'vitest';
-import { stripAriaLabel, stripLabel } from '../../src/view/shot-strip-rules.js';
+import { stripAriaLabel, stripChipText, stripLabel } from '../../src/view/shot-strip-rules.js';
 
 describe('shot strip text', () => {
   it.each([
@@ -15,6 +15,20 @@ describe('shot strip text', () => {
   ])('frame $frame gives "$label" and "$aria"', ({ frame, label, aria }) => {
     expect(stripLabel(frame)).toBe(label);
     expect(stripAriaLabel(frame)).toBe(aria);
+  });
+
+  // Task 36.4.5a: the frame-number chip on each filmstrip picture shows the number only (design R5, Requirement 12.3).
+  it.each([
+    { frame: 0, chip: '0' },
+    { frame: 48, chip: '48' },
+    { frame: 143, chip: '143' },
+    { frame: 239, chip: '239' },
+  ])('frame $frame gives the chip text "$chip"', ({ frame, chip }) => {
+    expect(stripChipText(frame)).toBe(chip);
+  });
+
+  it.each([-1, 1.5, NaN])('stripChipText throws an Error naming itself for frame %s', (bad) => {
+    expect(() => stripChipText(bad)).toThrow(/stripChipText/);
   });
 
   it.each([-1, 1.5, NaN])('both functions throw an Error naming themselves for frame %s', (bad) => {

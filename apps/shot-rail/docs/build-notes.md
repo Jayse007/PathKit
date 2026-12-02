@@ -1,6 +1,13 @@
 # Build notes
 
-## Task 36.4.3c: the Move-mode panel and the check squares (newest entry, kept at top)
+## Task 36.4.4: the dock (newest entry, kept at top)
+
+- Done and checked by the User: `npm.cmd test` (from `apps\shot-rail`): 46 test files passed, 688 tests passed, 0 failed, 0 skipped; `npm.cmd run build`: built, 73 modules, `dist/index.html` 26.39 kB (the usual chunk-size warning; the first attempt, `npm.cmd build`, is not an npm command and did nothing). The User looked at the dock in Zen and Chrome: the round buttons show, Capture saves a PNG, About opens and returns focus, and the rail does not scroll.
+- Changed: `index.html` (the `#dock` markup with two inline SVG icons, the CSS, the old `.field` wrappers removed), `src/view/capture.ts` and `src/view/about-panel.ts` (one line each, approved by the User: set the text only when the button has no children; the title and listener are unchanged), `test/view/focus-ring.test.ts` (3 new stylesheet checks). `icons.ts` was not touched: the one-line edits need the markup to be in the page, so the two icons are inline SVG in `index.html`.
+- Estimate (not measured): the dock is about 64 px high against about 66 px for the two plain buttons it replaced. The Reviewer's browser measurement with the old buttons fitted exactly at 1366 x 645 and 1366 x 640.
+- PathKit not used.
+
+## Task 36.4.3c: the Move-mode panel and the check squares
 
 - Done and checked by the User: `npm.cmd test` (from `apps\shot-rail`): 46 test files passed, 685 tests passed, 0 failed, 0 skipped; `npm.cmd run build`: built, 73 modules, `dist/index.html` 23.32 kB (the usual chunk-size warning). The User looked at the rail in Zen and Chrome: the Guides squares and Move mode show, and the rail no longer scrolls in Chrome. (The Reviewer measured it with a browser engine: with the old Capture and About buttons it fits exactly at 1366 x 645 and 1366 x 640.) Group 3 (the left rail, 36.4.3a to 36.4.3c) is complete.
 - Changed: `src/view/controls.ts` (Move mode: the "Main camera: cam-1" line, the 2 x 2 Shot type squares, the Frames field with its help line that follows typing), `src/view/controls-rules.ts` (`shotLengthHelpForTyped`), `src/view/guides-view.ts` (`createGuideToggle`: a native checkbox drawn as a 32 px square with a check over it, optional key chip), `src/main.ts` (the two `createGuideToggle` calls only: plain labels, the key in the tooltip), `index.html` (Move panel and Guides CSS; the "Guides" label removed), `test/view/controls-rules.test.ts` (14 tests). The key chips T and G are not used because the row would be about 238 px against 218 px (estimate); the keys are in the tooltips and the Hint line.
