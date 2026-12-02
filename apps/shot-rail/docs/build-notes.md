@@ -1,6 +1,19 @@
 # Build notes
 
-## Task 36.4.5c: the filmstrip, pointer scrubbing and the hover guide (newest entry, kept at top)
+## Task 36.4.6b: the Status_Block, hover Hint, Motion_Check_Button and popover (newest entry, kept at top)
+
+- Written, not run. Nothing here has been run by the User yet.
+- Changed: `src/view/motion-check.ts` (rewritten: the 28 px button from `motionCheckButtonState` with `aria-expanded` and `aria-controls`, the popover with a row per finding, Esc in the capture phase with `preventDefault` and `stopPropagation`, an outside `pointerdown` closes it, Tab out closes it, a visually hidden `role="status"` text rewritten only when the rows change; the old list, its heading and `aria-live` are gone; `label.textContent = row.severityLabel` kept), `src/view/layout.ts` (`pointerover` and `pointerout` listeners for the hover Hint; touch ignored), `src/view/icons.ts` (chevron), `index.html` (the Status_Block as a flex row with `#motion-check-box`, the `.mc-*` CSS; `#status-line` no longer has `overflow-y: auto`), `src/main.ts` (the container is `#motion-check-box`), `test/view/focus-ring.test.ts` (9 new stylesheet and source checks, written first).
+- Expected counts: 51 test files, about 785 tests.
+- PathKit not used.
+
+## Task 36.4.6a: the pure rules for the Motion_Check_Button and the Readout rows
+
+- Done and checked by the User: `npm.cmd test` (from `apps\shot-rail`): 51 test files, 776 tests passed, 0 failed, 0 skipped; `npm.cmd run build`: built, 75 modules, `dist/index.html` 34.37 kB (the usual chunk-size warning). The corrected pill-length test from 5c passes. Nothing visible changed, as expected.
+- Changed: new `src/view/motion-check-button-rules.ts` (`motionCheckButtonState`), `src/view/readout-rules.ts` (`angleRowText`, `framingRowText`, `angleRowTooltip`, `framingRowTooltip`), new `test/view/motion-check-button-rules.test.ts` and `test/view/readout-rules.test.ts`.
+- PathKit not used.
+
+## Task 36.4.5c: the filmstrip, pointer scrubbing and the hover guide
 
 - Run by the User: `npm.cmd test` (from `apps\shot-rail`): 49 test files, 758 tests passed and 1 failed, 0 skipped (48 files passed, 1 failed); `npm.cmd run build`: built, 75 modules, `dist/index.html` 34.37 kB (the usual chunk-size warning). The one failure was a mistake in my test, not in the app: "the longest text of a 600-frame shot is at most (PILL_WIDTH_PX - 12) / 6 characters" in `timeline-rules.test.ts` asserted which text was the longest, and every frame from 300 to 599 has a text of the same 19 characters, so the loop found "Frame 300 · 10.00 s". The test now asserts only the length (19, at most 19.3). The task was closed at the User's instruction before a passing run; the corrected test has not been run yet, so the next `npm.cmd test` must show it passing. Changed: `src/view/shot-strip.ts` (rewritten: the six pictures are `tl-picture` buttons with a canvas and a frame-number chip, sized with `coverRenderSize` and drawn again when the box changes size, built once per shot length), `src/view/timeline.ts` (the filmstrip grid with id `strip`, the scrub slider over it with no pointer events, pointer handling: a press that moves more than 4 px is a drag and captures the pointer, a press and release is a click on a picture; the hover guide for a mouse or a pen), `src/view/timeline-rules.ts` (`frameAtPosition`, `dragExceedsThreshold`, `DRAG_THRESHOLD_PX`), `index.html` (the filmstrip CSS; the old Shot strip section and its CSS removed), tests in `timeline-rules.test.ts` and `focus-ring.test.ts`.
 - PathKit not used.

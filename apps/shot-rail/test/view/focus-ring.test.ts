@@ -258,6 +258,83 @@ describe('the filmstrip (task 36.4.5c)', () => {
   });
 });
 
+describe('the Status_Block and the Motion_Check_Button (task 36.4.6b)', () => {
+  const css = (): string => stripComments(indexHtml);
+  const source = (file: string): string =>
+    stripComments(Object.entries(viewFiles).find(([path]) => baseName(path) === file)?.[1] ?? '');
+  const ruleBody = (selector: string): string => {
+    for (const m of css().matchAll(/([^{}]+)\{([^}]*)\}/g)) {
+      if ((m[1] ?? '').trim() === selector) return m[2] ?? '';
+    }
+    throw new Error(`no ${selector} rule in index.html`);
+  };
+
+  it('nothing around the button or its popover sets overflow, so the popover (above the button) is never clipped', () => {
+    // The status block, its two lines and the box that holds the button have no overflow rule at all.
+    for (const selector of ['#status-block', '#status-line', '#motion-check-box']) {
+      expect(ruleBody(selector), `${selector} sets overflow`).not.toMatch(/overflow/);
+    }
+  });
+
+  it('the Hint line is one line with an ellipsis, using overflow-x: clip (never hidden)', () => {
+    const body = ruleBody('#hint-line');
+    expect(body).toMatch(/white-space\s*:\s*nowrap/);
+    expect(body).toMatch(/text-overflow\s*:\s*ellipsis/);
+    expect(body).toMatch(/overflow-x\s*:\s*clip/);
+  });
+
+  it('the button is 28 px high with a radius of 8 and a warning border when it has findings', () => {
+    expect(ruleBody('.mc-button')).toMatch(/height\s*:\s*28px/);
+    expect(ruleBody('.mc-button')).toMatch(/border-radius\s*:\s*8px/);
+    expect(ruleBody('.mc-button.is-warning')).toMatch(/border-color\s*:\s*var\(--warning\)/);
+    expect(ruleBody('.mc-diamond')).toMatch(/var\(--warning\)/);
+  });
+
+  it('the popover is 360 wide and at most 220 high, scrolls inside itself, and opens above the button', () => {
+    const body = ruleBody('.mc-popover');
+    expect(body).toMatch(/position\s*:\s*absolute/);
+    expect(body).toMatch(/(?<![-\w])width\s*:\s*360px/);
+    expect(body).toMatch(/max-height\s*:\s*220px/);
+    expect(body).toMatch(/overflow-y\s*:\s*auto/);
+    expect(body).toMatch(/bottom\s*:\s*calc\(100% \+ 6px\)/);
+    expect(body).toMatch(/right\s*:\s*0/);
+    expect(ruleBody('.mc-popover[hidden]')).toMatch(/display\s*:\s*none/);
+  });
+
+  it('a warning finding is marked in the warning colour and its severity is text (Requirement 9.5)', () => {
+    expect(ruleBody('.mc-severity.is-warning')).toMatch(/var\(--warning\)/);
+    expect(source('motion-check.ts')).toContain('label.textContent = row.severityLabel');
+  });
+
+  it('motion-check.ts builds the button from the pure rules, with aria-expanded and aria-controls, and no live list', () => {
+    const motionCheck = source('motion-check.ts');
+    for (const name of ['motionCheckButtonState', 'buildMotionCheckRows', 'aria-expanded', 'aria-controls', "'Escape'", 'pointerdown', 'focusout']) {
+      expect(motionCheck, `motion-check.ts does not use ${name}`).toContain(name);
+    }
+    expect(motionCheck).not.toContain('aria-live');
+  });
+
+  it('Esc is caught in the capture phase and stopped, so the first-time hint does not also close on it', () => {
+    const motionCheck = source('motion-check.ts');
+    expect(motionCheck).toMatch(/addEventListener\(\s*'keydown'[\s\S]*?true\s*\)/);
+    expect(motionCheck).toContain('stopPropagation');
+    expect(motionCheck).toContain('preventDefault');
+  });
+
+  it('layout.ts copies the title into the Hint line on hover as well as on focus', () => {
+    const layout = source('layout.ts');
+    expect(layout).toContain('pointerover');
+    expect(layout).toContain('pointerout');
+    expect(layout).toContain('focusin');
+  });
+
+  it('the page has the Status_Block with a Status line, a Hint line and the box for the button', () => {
+    expect(css()).toContain('id="status-block"');
+    expect(css()).toContain('id="motion-check-box"');
+    expect(css()).toContain('id="term-hint"');
+  });
+});
+
 describe('severity is shown as text', () => {
   const finding = (severity: Finding['severity']): Finding => ({
     frame: 3,

@@ -126,6 +126,24 @@ export function applyLayout(): void {
   document.addEventListener('focusout', () => {
     hint.textContent = HINT_PLACEHOLDER;
   });
+
+  // Hover (task 36.4.6b): the same text as focus, so the keys of the icon-only controls are readable with a mouse.
+  // A finger has no hover, so touch is ignored. Leaving a control shows the focused control's title again, or the
+  // placeholder. pointerout comes before the pointerover of the next element, so moving between controls is smooth.
+  document.addEventListener('pointerover', (event: PointerEvent) => {
+    if (event.pointerType === 'touch') return;
+    const target = event.target;
+    if (!(target instanceof Element)) return;
+    const titled = target.closest('[title]');
+    if (titled === null) return;
+    hint.textContent = hintTextFor(titled.getAttribute('title'));
+  });
+  document.addEventListener('pointerout', (event: PointerEvent) => {
+    if (event.pointerType === 'touch') return;
+    const active = document.activeElement;
+    const titled = active instanceof Element ? active.closest('[title]') : null;
+    hint.textContent = titled === null ? HINT_PLACEHOLDER : hintTextFor(titled.getAttribute('title'));
+  });
 }
 
 /**

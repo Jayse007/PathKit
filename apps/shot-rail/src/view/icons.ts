@@ -15,6 +15,7 @@ const LINE_ICON_PATHS = {
   x: 'M6 6L18 18 M18 6L6 18',
   plus: 'M12 5v14 M5 12h14',
   check: 'M5 12.5L10 17.5L19 7',
+  chevron: 'M9 6L15 12L9 18',
 } as const;
 
 export type LineIconName = keyof typeof LINE_ICON_PATHS;
@@ -53,7 +54,7 @@ export function createSolidIcon(name: SolidIconName, size: number = DEFAULT_SIZE
   return svg;
 }
 
-/** A new `<svg>` for a line icon (x, plus or check). `currentColor` strokes, round caps and joins, aria-hidden. */
+/** A new `<svg>` for a line icon (x, plus, check or chevron). `currentColor` strokes, round caps and joins, aria-hidden. */
 export function createLineIcon(name: LineIconName, options: LineIconOptions = {}): SVGSVGElement {
   const size = options.size ?? DEFAULT_SIZE_PX;
   const strokeWidth = options.strokeWidth ?? DEFAULT_STROKE_WIDTH;

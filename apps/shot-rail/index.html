@@ -532,8 +532,11 @@
         font-size: 13px;
         pointer-events: none;
       }
-      /* The Status_Block: 10 px under the Timeline, two lines in 52 px. The status message may take two lines and
-         scrolls inside itself beyond that; the hint is one line with an ellipsis. */
+      /* The Status_Block (task 36.4.6b, design R6): 10 px under the Timeline, two lines in 52 px. Line 1 is the Status
+         message (up to two lines, clipped beyond that) with the Motion_Check_Button at the right. Line 2 is the Hint,
+         one line with an ellipsis. #status-block, #status-line and #motion-check-box have no overflow rule at all: the
+         popover opens above the button, outside these boxes' own area, and any overflow rule would cut it off.
+         Only the text boxes inside clip. */
       #status-block {
         margin-top: 10px;
         height: 52px;
@@ -544,8 +547,118 @@
         margin: 0;
       }
       #status-line {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 12px;
+        height: 34px;
+      }
+      .status-text {
+        flex: 1 1 auto;
+        min-width: 0;
+        margin: 0;
         max-height: 34px;
+        overflow-y: clip;
+      }
+      #motion-check-box {
+        position: relative;
+        flex: 0 0 auto;
+      }
+      /* The Motion_Check_Button: 28 px high, radius 8, the strong border, or the warning border with a warning diamond
+         when there are findings or the check could not run. The chevron points right and turns up while open. */
+      .mc-button {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        height: 28px;
+        padding: 0 8px 0 10px;
+        border: 1px solid var(--control-border);
+        border-radius: 8px;
+        background: var(--control-bg);
+        color: var(--text);
+        font-size: 13px;
+        line-height: 17px;
+        white-space: nowrap;
+      }
+      .mc-button.is-warning {
+        border-color: var(--warning);
+      }
+      .mc-diamond {
+        display: block;
+        width: 8px;
+        height: 8px;
+        color: var(--warning);
+      }
+      .mc-diamond[hidden] {
+        display: none;
+      }
+      .mc-diamond svg,
+      .mc-chevron svg {
+        display: block;
+      }
+      .mc-chevron {
+        display: block;
+        color: var(--text-muted);
+      }
+      .mc-button[aria-expanded="true"] .mc-chevron {
+        transform: rotate(-90deg);
+      }
+      /* The popover: 360 wide, at most 220 high, scrolls inside itself, opens above the button and lines up with its
+         right edge, 6 px clear of it. It is over the Timeline, so it has the panel fill, a border and a z-index. */
+      .mc-popover {
+        position: absolute;
+        bottom: calc(100% + 6px);
+        right: 0;
+        z-index: 5;
+        width: 360px;
+        max-height: 220px;
         overflow-y: auto;
+        padding: 6px;
+        background: var(--panel-bg);
+        border: 1px solid var(--control-border);
+        border-radius: 12px;
+        font-size: 13px;
+        line-height: 17px;
+        text-align: left;
+      }
+      .mc-popover[hidden] {
+        display: none;
+      }
+      .mc-row {
+        display: block;
+        width: 100%;
+        margin: 0;
+        padding: 6px 8px;
+        border: 0;
+        border-left: 3px solid var(--border);
+        border-radius: 6px;
+        background: transparent;
+        color: var(--text);
+        text-align: left;
+      }
+      .mc-row.is-warning {
+        border-left-color: var(--warning);
+      }
+      button.mc-row:hover {
+        background: var(--control-bg);
+      }
+      .mc-head,
+      .mc-wording,
+      .mc-explanation {
+        display: block;
+      }
+      .mc-severity {
+        font-weight: 600;
+      }
+      .mc-severity.is-warning {
+        color: var(--warning);
+      }
+      .mc-frame {
+        margin-left: 8px;
+        color: var(--text-muted);
+      }
+      .mc-explanation {
+        color: var(--text-muted);
       }
       #hint-line {
         color: var(--text-muted);
@@ -992,7 +1105,10 @@
           <div id="timeline" role="group" aria-label="Timeline: play, pause, scrub and frame counter"></div>
         </section>
         <div id="status-block">
-          <p id="status-line" class="status-line"><strong>Status</strong> <span id="status" role="status"></span></p>
+          <div id="status-line" class="status-line">
+            <p class="status-text"><strong>Status</strong> <span id="status" role="status"></span></p>
+            <div id="motion-check-box"></div>
+          </div>
           <p id="hint-line" class="status-line"><strong>Hint</strong> <span id="term-hint"></span></p>
         </div>
       </main>

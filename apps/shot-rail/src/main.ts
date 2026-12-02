@@ -148,9 +148,9 @@ function start(): void {
   readout = createReadout(document.getElementById('readout-column'));
   if (readout !== null) readout.show(rig, current.mainCameraId, mainLensMm, timeline.frame());
 
-  // The motion check list goes below the readout in the same column. Activating a finding calls the
+  // The Motion_Check_Button and its popover go in the Status_Block (task 36.4.6b). Activating a finding calls the
   // Timeline's seekTo, which pauses and never starts playback.
-  motionCheck = createMotionCheck(document.getElementById('readout-column'), {
+  motionCheck = createMotionCheck(document.getElementById('motion-check-box'), {
     onActivate: (frame: number) => timeline.seekTo(frame),
   });
   if (motionCheck !== null) motionCheck.update(rig.findingsForMain(), motionCheckFailureOf(outcome.message));
