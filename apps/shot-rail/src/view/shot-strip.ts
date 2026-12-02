@@ -1,7 +1,8 @@
-// Shot_Strip view (task 44.3): six small pictures of the Main_Camera view along the shot, each labelled with
-// its frame number. Activating a picture (click, or Enter or Space on the focused button) calls onActivate
-// with that frame, and the caller moves the Timeline there. Loads Three.js, so no test imports this file.
-// The pure label text is in shot-strip-rules.ts, the frame picker in ../logic/strip-frames.ts.
+// Shot_Strip view (task 44.3, re-housed in task 36.4.5c: design R5): the six pictures of the Main_Camera view along
+// the shot, now the Filmstrip inside the Timeline. Each picture has a frame-number chip. Activating a picture (click,
+// or Enter or Space on the focused button) calls onActivate with that frame, and the caller moves the Timeline there.
+// Loads Three.js, so no test imports this file. The chip text is in shot-strip-rules.ts, the frame picker in
+// ../logic/strip-frames.ts, the picture size in cover-size-rules.ts.
 //
 // It draws with the shared auxiliary renderer (aux-renderer.ts), the same way the Coverage_Grid does. Straight
 // after each picture's render the image is copied into that picture's own 2D canvas with drawImage, before the
@@ -9,24 +10,22 @@
 //
 // Each picture is a real <button>, so the browser turns Enter and Space into a click and Tab reaches it.
 // No separate key handler is added (it would fire twice). The page's :focus-visible outline applies to it.
+// The look (the grid, the 2 px gaps, the rounded outer corners, the chip) is in the page CSS (.tl-picture).
 //
-// The buttons are built at the first render and again only when the shot length changes. render is not a
-// per-frame path (the caller redraws the strip when the shot, the main camera or the lens changes), but it
-// still creates no objects per call: the OutBuffer, the camera and the size vector are made once, and caption
-// text is only assigned when it changes.
+// The buttons are built at the first render and again only when the shot length changes, never per frame. The
+// picture size is the 16:9 render that covers the picture box (coverRenderSize), found again when the box changes
+// size (a ResizeObserver), and the pictures are then drawn again with the last arguments of render. render is not a
+// per-frame path (the caller redraws the strip when the shot, the main camera or the lens changes), but it still
+// creates no objects per call: the OutBuffer, the camera and the size vector are made once.
 
 import { Color, GridHelper, PerspectiveCamera, Scene, Vector2 } from 'three';
 import type { Material, WebGLRenderer } from 'three';
 import type { OutBuffer, Vec3 } from '../logic/pathkit.js';
-import {
-  ASPECT_RATIO,
-  DEVICE_PIXEL_RATIO_CAP,
-  FILM_GAUGE,
-  THUMBNAIL_SIZE_PX,
-} from '../logic/constants.js';
+import { ASPECT_RATIO, FILM_GAUGE, THUMBNAIL_SIZE_PX } from '../logic/constants.js';
 import { stripFrames } from '../logic/strip-frames.js';
 import type { CameraRig } from './camera-rig.js';
-import { stripAriaLabel, stripLabel } from './shot-strip-rules.js';
+import { coverRenderSize } from './cover-size-rules.js';
+import { stripAriaLabel, stripChipText } from './shot-strip-rules.js';
 import { createSubjectView } from './subject-view.js';
 
 // View-only values (not in the design's Named constants table). The scene matches the Coverage_Grid's.
@@ -37,13 +36,6 @@ const GRID_SIZE_M = 200;
 const GRID_DIVISIONS = 100; // 2 m cells, the same ground grid as the main view
 const GRID_CENTRE_COLOUR = 0x8a93a0;
 const GRID_LINE_COLOUR = 0x4a515c;
-const PICTURE_BORDER_PX = 2;
-const PICTURE_BORDER_COLOUR = '#4a515c';
-const CAPTION_BACKGROUND = '#14171b';
-const CAPTION_TEXT_COLOUR = '#f2f2f2'; // on #14171b this is far above CONTRAST_MIN_RATIO
-const CAPTION_FONT = '12px system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif';
-const CAPTION_PADDING = '2px 6px';
-const NO_LABEL = ''; // before the first draw
 
 export interface ShotStrip {
   /**
@@ -59,9 +51,8 @@ export interface ShotStrip {
 interface Picture {
   readonly frame: number;
   readonly button: HTMLButtonElement;
+  readonly canvas: HTMLCanvasElement;
   readonly ctx: CanvasRenderingContext2D;
-  readonly caption: HTMLElement;
-  lastCaption: string;
 }
 
 /** Shows a plain message in `container`, replacing its content. Text only, never markup. */
@@ -83,9 +74,9 @@ function disposeMaterial(material: Material | Material[]): void {
 }
 
 /**
- * Builds the Shot_Strip inside `container`. `auxRenderer` is the shared auxiliary renderer.
- * `onActivate` is called with the frame number when a picture is clicked or activated with Enter (or Space).
- * The strip does not move the Timeline itself: the caller decides.
+ * Builds the Shot_Strip inside `container` (the Filmstrip grid of the Timeline). `auxRenderer` is the shared
+ * auxiliary renderer. `onActivate` is called with the frame number when a picture is clicked or activated with
+ * Enter (or Space). The strip does not move the Timeline itself: the caller decides.
  */
 export function createShotStrip(
   container: HTMLElement,
@@ -111,8 +102,9 @@ export function createShotStrip(
 
   let pictures: Picture[] = [];
   let builtLength = 0; // the shot length the buttons were built for; 0 means none built
-  let pictureWidthPx: number = THUMBNAIL_SIZE_PX.width;
+  let pictureWidthPx: number = THUMBNAIL_SIZE_PX.width; // the size before the first layout
   let pictureHeightPx: number = THUMBNAIL_SIZE_PX.height;
+  let lastArguments: { rig: CameraRig; mainCameraId: string; lensMm: number } | null = null;
   let disposed = false;
 
   // One listener on the container (created once). A picture is a <button>, so Enter and Space arrive as clicks.
@@ -134,43 +126,28 @@ export function createShotStrip(
     const canvas = document.createElement('canvas');
     canvas.width = pictureWidthPx;
     canvas.height = pictureHeightPx;
-    canvas.style.display = 'block';
-    canvas.style.width = `${THUMBNAIL_SIZE_PX.width}px`;
-    canvas.style.height = `${THUMBNAIL_SIZE_PX.height}px`;
     const ctx = canvas.getContext('2d');
     if (ctx === null) return null;
 
     const button = document.createElement('button');
     button.type = 'button';
+    button.className = 'tl-picture';
     button.setAttribute('data-frame', String(frame));
     const ariaLabel = stripAriaLabel(frame);
     button.setAttribute('aria-label', ariaLabel);
     button.title = ariaLabel;
-    button.style.padding = '0';
-    button.style.margin = '0';
-    button.style.cursor = 'pointer';
-    button.style.background = CAPTION_BACKGROUND;
-    button.style.border = `${PICTURE_BORDER_PX}px solid ${PICTURE_BORDER_COLOUR}`;
-    button.style.font = CAPTION_FONT;
-    button.style.color = CAPTION_TEXT_COLOUR;
-    button.style.textAlign = 'left';
 
-    const caption = document.createElement('div');
-    caption.style.padding = CAPTION_PADDING;
-    caption.style.background = CAPTION_BACKGROUND;
-    caption.style.color = CAPTION_TEXT_COLOUR;
-    caption.textContent = NO_LABEL;
-    button.append(canvas, caption);
+    // The frame-number chip, bottom left: the number only (Requirement 12.3).
+    const chip = document.createElement('span');
+    chip.className = 'tl-chip';
+    chip.textContent = stripChipText(frame);
+    button.append(canvas, chip);
 
-    return { frame, button, ctx, caption, lastCaption: NO_LABEL };
+    return { frame, button, canvas, ctx };
   };
 
   // Builds the buttons for `shotLengthFrames`. Returns false after showing a message when a canvas fails.
   const build = (shotLengthFrames: number): boolean => {
-    const dpr = Math.min(window.devicePixelRatio || 1, DEVICE_PIXEL_RATIO_CAP);
-    pictureWidthPx = Math.round(THUMBNAIL_SIZE_PX.width * dpr);
-    pictureHeightPx = Math.round(THUMBNAIL_SIZE_PX.height * dpr);
-
     const frames = stripFrames(shotLengthFrames); // throws for a length outside 60 to 600
     const next: Picture[] = [];
     const buttons: HTMLElement[] = [];
@@ -191,6 +168,25 @@ export function createShotStrip(
     return true;
   };
 
+  // Finds the render size for the picture box (the 16:9 size that covers it) and gives it to every canvas.
+  // Returns true when the size changed. Not per frame: the first call after build, and when the box changes size.
+  const applySize = (): boolean => {
+    const first = pictures[0];
+    if (first === undefined) return false;
+    const boxWidth = first.button.clientWidth;
+    const boxHeight = first.button.clientHeight;
+    if (boxWidth <= 0 || boxHeight <= 0) return false;
+    const size = coverRenderSize(boxWidth, boxHeight, window.devicePixelRatio || 1);
+    if (size.width === pictureWidthPx && size.height === pictureHeightPx && first.canvas.width === size.width) return false;
+    pictureWidthPx = size.width;
+    pictureHeightPx = size.height;
+    for (const picture of pictures) {
+      picture.canvas.width = size.width; // setting the size clears the canvas: the caller draws again
+      picture.canvas.height = size.height;
+    }
+    return true;
+  };
+
   const drawPicture = (rig: CameraRig, picture: Picture, mainCameraId: string, lensMm: number): void => {
     rig.evaluate(mainCameraId, picture.frame, camOut);
     camera.position.set(camOut.position.x, camOut.position.y, camOut.position.z);
@@ -207,13 +203,21 @@ export function createShotStrip(
     }
     auxRenderer.render(scene, camera);
     picture.ctx.drawImage(auxRenderer.domElement, 0, 0, pictureWidthPx, pictureHeightPx);
-
-    const text = stripLabel(picture.frame);
-    if (text !== picture.lastCaption) {
-      picture.caption.textContent = text;
-      picture.lastCaption = text;
-    }
   };
+
+  const drawAll = (): void => {
+    if (disposed || lastArguments === null) return;
+    const { rig, mainCameraId, lensMm } = lastArguments;
+    for (let i = 0; i < pictures.length; i++) drawPicture(rig, pictures[i], mainCameraId, lensMm);
+  };
+
+  // The picture box changes size with the window (the Timeline's track follows it). Draw the pictures again at the
+  // new size, without building the buttons again.
+  const observer = new ResizeObserver(() => {
+    if (disposed || pictures.length === 0) return;
+    if (applySize()) drawAll();
+  });
+  observer.observe(container);
 
   return {
     render(rig: CameraRig, mainCameraId: string, lensMm: number, shotLengthFrames: number): void {
@@ -222,10 +226,13 @@ export function createShotStrip(
       if (shotLengthFrames !== builtLength || pictures.length === 0) {
         if (!build(shotLengthFrames)) return;
       }
-      for (let i = 0; i < pictures.length; i++) drawPicture(rig, pictures[i], mainCameraId, lensMm);
+      lastArguments = { rig, mainCameraId, lensMm };
+      applySize();
+      drawAll();
     },
     dispose(): void {
       disposed = true;
+      observer.disconnect();
       container.removeEventListener('click', onClick);
       pictures = [];
       container.replaceChildren();

@@ -9,10 +9,14 @@
 //   - let a ruler label sit under the playhead pill (the rulerLabelVisible rows);
 //   - let the pill leave the track (the pillCentre rows).
 import { describe, expect, it } from 'vitest';
+import { SHOT_LENGTH_MAX } from '../../src/logic/constants.js';
 import {
+  DRAG_THRESHOLD_PX,
   PILL_WIDTH_PX,
   RULER_LABEL_MARGIN_PX,
   buildTimeTexts,
+  dragExceedsThreshold,
+  frameAtPosition,
   pillCentre,
   rulerLabelVisible,
   rulerLabelWidthPx,
@@ -110,14 +114,16 @@ describe('rulerTicks', () => {
 });
 
 describe('rulerLabelWidthPx and rulerLabelVisible', () => {
-  it('estimates 7 px per character (no measuring in the frame path)', () => {
-    expect(rulerLabelWidthPx('0 s')).toBe(21);
-    expect(rulerLabelWidthPx('18 s')).toBe(28);
+  // Measured in a real browser (Chromium, 12 px system font): a label like "0 s" is about 17 px wide, about 5.8 px
+  // a character. The rule uses 6 px a character (task 36.4.5b follow-up; it was 7).
+  it('estimates 6 px per character (no measuring in the frame path)', () => {
+    expect(rulerLabelWidthPx('0 s')).toBe(18);
+    expect(rulerLabelWidthPx('18 s')).toBe(24);
     expect(rulerLabelWidthPx('')).toBe(0);
   });
 
-  it('the pill is 116 px wide and a label is kept 4 px clear of it', () => {
-    expect(PILL_WIDTH_PX).toBe(116);
+  it('the pill is 128 px wide and a label is kept 4 px clear of it', () => {
+    expect(PILL_WIDTH_PX).toBe(128);
     expect(RULER_LABEL_MARGIN_PX).toBe(4);
   });
 
@@ -128,6 +134,7 @@ describe('rulerLabelWidthPx and rulerLabelVisible', () => {
     expect(rulerLabelVisible(100, 40, 90, 10, 4)).toBe(false); // a narrow pill that straddles the label start
   });
 
+  // These rows pass their own numbers for the pill (a 116 px box): the rule does not depend on PILL_WIDTH_PX.
   it('is hidden when the gap to the pill is the margin or less, visible when it is more', () => {
     expect(rulerLabelVisible(100, 40, 144, 116, 4)).toBe(false); // gap 4 from the label end (140) to the pill start (144)
     expect(rulerLabelVisible(100, 40, 145, 116, 4)).toBe(true); // gap 5
@@ -143,6 +150,110 @@ describe('rulerLabelWidthPx and rulerLabelVisible', () => {
   it('throws an Error naming the value for a number that is not finite', () => {
     expect(() => rulerLabelVisible(Number.NaN, 40, 120, 116, 4)).toThrow('NaN');
     expect(() => rulerLabelVisible(100, 40, Infinity, 116, 4)).toThrow('Infinity');
+  });
+});
+
+describe('the widest pill text fits the pill', () => {
+  // The longest shot is SHOT_LENGTH_MAX = 600 frames (last frame 599), and its last text is "Frame 599 · 19.97 s".
+  // Measured in a real browser (Chromium, 12 px bold system font): that text is 112 px wide, and the pill has 6 px of
+  // padding on each side, so the text area is PILL_WIDTH_PX - 12 = 116 px. The check below is a plain length check
+  // with 6 px a character (the corrected estimate; the real figure is about 5.9). With 7 px a character it could
+  // never pass: 19 characters would be 133 px.
+  it('the longest text of a 600-frame shot is at most (PILL_WIDTH_PX - 12) / 6 characters', () => {
+    const { pill, readout } = buildTimeTexts(SHOT_LENGTH_MAX);
+    let longest = '';
+    for (const text of pill) if (text.length > longest.length) longest = text;
+    expect(longest).toBe('Frame 599 · 19.97 s');
+    expect(longest.length).toBeLessThanOrEqual((PILL_WIDTH_PX - 12) / 6);
+    // The readout pill under the transport is a different box (132 px wide): its longest text is shorter.
+    let longestReadout = '';
+    for (const text of readout) if (text.length > longestReadout.length) longestReadout = text;
+    expect(longestReadout.length).toBeLessThanOrEqual(longest.length);
+  });
+
+  it('the measured 112 px of the longest text fits the 116 px text area', () => {
+    const MEASURED_LONGEST_TEXT_PX = 112; // measured, Chromium, 12 px bold system font
+    expect(MEASURED_LONGEST_TEXT_PX).toBeLessThanOrEqual(PILL_WIDTH_PX - 12);
+  });
+});
+
+describe('pillCentre with the real pill width', () => {
+  it('keeps the whole pill inside the track at the first and the last frame, for the two track widths', () => {
+    // Tracks: the centre column is 794 wide at 1366 and 708 at 1280; the track is 170 px narrower (transport 132 + gap 12 + 26 margin of the panel).
+    for (const trackWidth of [624, 538]) {
+      const last = 239;
+      const problems: string[] = [];
+      for (let frame = 0; frame <= last; frame++) {
+        const x = (frame / last) * trackWidth;
+        const centre = pillCentre(x, PILL_WIDTH_PX, trackWidth);
+        const left = centre - PILL_WIDTH_PX / 2;
+        if (left < 0 || left + PILL_WIDTH_PX > trackWidth) problems.push(`track ${trackWidth} frame ${frame}: pill from ${left}`);
+      }
+      expect(problems, problems.slice(0, 3).join('; ')).toEqual([]);
+    }
+  });
+
+  it('frame 0 puts the pill at the left end and the last frame at the right end', () => {
+    expect(pillCentre(0, PILL_WIDTH_PX, 624)).toBe(64);
+    expect(pillCentre(624, PILL_WIDTH_PX, 624)).toBe(560);
+  });
+});
+
+// ---- task 36.4.5c: pointer scrubbing on the filmstrip --------------------------------------------------------
+
+describe('frameAtPosition: the pointer position along the filmstrip to a whole frame', () => {
+  it('maps the two ends and the middle of a 624 px track in a 240-frame shot (last frame 239)', () => {
+    expect(frameAtPosition(0, 624, 239)).toBe(0);
+    expect(frameAtPosition(624, 624, 239)).toBe(239);
+    expect(frameAtPosition(312, 624, 239)).toBe(120); // 0.5 x 239 = 119.5, rounded
+    expect(frameAtPosition(156, 624, 239)).toBe(60); // a quarter: 59.75
+  });
+
+  it('is clamped: left of the track is frame 0, right of it is the last frame', () => {
+    expect(frameAtPosition(-10, 624, 239)).toBe(0);
+    expect(frameAtPosition(700, 624, 239)).toBe(239);
+  });
+
+  it('steps by one frame about every 2.6 px (624 / 239)', () => {
+    expect(frameAtPosition(1, 624, 239)).toBe(0); // 0.38
+    expect(frameAtPosition(2, 624, 239)).toBe(1); // 0.77
+  });
+
+  it('a one-frame shot (last frame 0) is always frame 0', () => {
+    expect(frameAtPosition(0, 624, 0)).toBe(0);
+    expect(frameAtPosition(300, 624, 0)).toBe(0);
+  });
+
+  it('never returns a fraction or -0', () => {
+    for (let x = -5; x <= 630; x++) {
+      const frame = frameAtPosition(x, 624, 239);
+      if (!Number.isInteger(frame) || Object.is(frame, -0) || frame < 0 || frame > 239) throw new Error(`x ${x}: frame ${frame}`);
+    }
+  });
+
+  it('throws an Error naming the value for a position or width that is not usable', () => {
+    expect(() => frameAtPosition(Number.NaN, 624, 239)).toThrow('NaN');
+    expect(() => frameAtPosition(10, 0, 239)).toThrow('0');
+    expect(() => frameAtPosition(10, 624, -1)).toThrow('-1');
+  });
+});
+
+describe('dragExceedsThreshold: a press that moves more than 4 px is a drag', () => {
+  it('the threshold is 4 px', () => {
+    expect(DRAG_THRESHOLD_PX).toBe(4);
+  });
+
+  it('is false for a movement of 4 px or less and true for more, in both directions', () => {
+    expect(dragExceedsThreshold(100, 100)).toBe(false);
+    expect(dragExceedsThreshold(100, 104)).toBe(false);
+    expect(dragExceedsThreshold(100, 105)).toBe(true);
+    expect(dragExceedsThreshold(100, 96)).toBe(false);
+    expect(dragExceedsThreshold(100, 95)).toBe(true);
+  });
+
+  it('throws an Error naming the value for a position that is not finite', () => {
+    expect(() => dragExceedsThreshold(Number.NaN, 100)).toThrow('NaN');
+    expect(() => dragExceedsThreshold(100, Infinity)).toThrow('Infinity');
   });
 });
 

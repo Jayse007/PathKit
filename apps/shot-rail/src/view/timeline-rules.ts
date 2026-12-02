@@ -35,16 +35,26 @@ export function findingMarkFrames(findings: readonly { readonly frame: number }[
 
 // ---- task 36.4.5a (design R5): time texts, the ruler and the playhead pill ----------------------------------
 
-/** Width of the playhead pill and the hover pill in CSS px (a min-width in the page CSS), so nothing is measured per frame. */
-export const PILL_WIDTH_PX = 116;
+/**
+ * Width of the playhead pill and the hover pill in CSS px (a fixed width in the page CSS), so nothing is measured per
+ * frame. 128: the longest text, "Frame 599 · 19.97 s" of a 600-frame shot, was measured at 112 px in a real browser
+ * (12 px bold system font), and the pill has 6 px of padding on each side (116 px of text area).
+ */
+export const PILL_WIDTH_PX = 128;
 /** A ruler label is kept this far from a pill box (the label box is widened by it on each side). */
 export const RULER_LABEL_MARGIN_PX = 4;
 /** A tick every half second: every 15 frames at 30 frames per second. */
 const RULER_TICK_FRAMES = FRAME_RATE / 2;
 /** A label every 2 s: every 60 frames. */
 const RULER_LABEL_FRAMES = FRAME_RATE * 2;
-/** An estimate of one character of a 12 px ruler label, so the label width needs no measuring. */
-const RULER_CHAR_WIDTH_PX = 7;
+/**
+ * An estimate of one character of a 12 px ruler label, so the label width needs no measuring. Measured in a real
+ * browser (Chromium): about 5.8 px a character ("0 s" is about 17 px wide); 6 is a little over, so a label hides a
+ * little early and never late.
+ */
+const RULER_CHAR_WIDTH_PX = 6;
+/** A press that moves more than this many px is a drag (it scrubs); less is a click on a picture. */
+export const DRAG_THRESHOLD_PX = 4;
 const MIDDLE_DOT = '\u00b7';
 const SECONDS_DECIMALS = 2;
 
@@ -143,6 +153,30 @@ export function pillCentre(x: number, pillWidth: number, trackWidth: number): nu
   const half = pillWidth / 2;
   if (trackWidth <= pillWidth) return trackWidth / 2;
   return Math.min(Math.max(x, half), trackWidth - half);
+}
+
+/**
+ * The whole frame under a pointer at `x` px along a filmstrip `trackWidth` px wide, in a shot whose last frame is
+ * `lastFrame`: x / trackWidth of the way, clamped to the ends, rounded. A one-frame shot is frame 0. Throws an
+ * Error naming the value when x is not finite, trackWidth is not above 0 or lastFrame is not a whole number >= 0.
+ */
+export function frameAtPosition(x: number, trackWidth: number, lastFrame: number): number {
+  checkFiniteNumber('x', x);
+  if (typeof trackWidth !== 'number' || !Number.isFinite(trackWidth) || trackWidth <= 0) {
+    throw new Error(`timeline: trackWidth must be a finite number above 0, got ${String(trackWidth)}`);
+  }
+  if (!Number.isInteger(lastFrame) || lastFrame < 0) {
+    throw new Error(`timeline: lastFrame must be a whole number >= 0, got ${String(lastFrame)}`);
+  }
+  if (lastFrame === 0) return 0;
+  return scrubToFrame((x / trackWidth) * lastFrame, lastFrame);
+}
+
+/** Whether a press that started at `startX` and is now at `x` has moved more than DRAG_THRESHOLD_PX (so it is a drag). */
+export function dragExceedsThreshold(startX: number, x: number): boolean {
+  checkFiniteNumber('startX', startX);
+  checkFiniteNumber('x', x);
+  return Math.abs(x - startX) > DRAG_THRESHOLD_PX;
 }
 
 /** Where a mark sits along the scrub track, from 0 (frame 0) to 1 (last frame). 0 when the shot has one frame. */

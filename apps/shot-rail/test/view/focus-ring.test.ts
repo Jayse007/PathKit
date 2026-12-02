@@ -157,7 +157,7 @@ describe('the Timeline (task 36.4.5b)', () => {
   });
 
   it('the pill is as wide as PILL_WIDTH_PX, so the pure rules and the page agree', () => {
-    expect(ruleBody('.tl-pill')).toMatch(new RegExp(`width\\s*:\\s*${PILL_WIDTH_PX}px`));
+    expect(ruleBody('.tl-pill')).toMatch(new RegExp(`(?<![-\\w])width\\s*:\\s*${PILL_WIDTH_PX}px`));
   });
 
   it('the buttons are round: step buttons 34 px, the play button 46 px', () => {
@@ -187,6 +187,74 @@ describe('the Timeline (task 36.4.5b)', () => {
       expect(source, `timeline.ts does not use ${name}`).toContain(name);
     }
     expect(source).not.toContain('buildFrameCounterTexts');
+  });
+});
+
+describe('the filmstrip (task 36.4.5c)', () => {
+  const css = (): string => stripComments(indexHtml);
+  const source = (file: string): string =>
+    stripComments(Object.entries(viewFiles).find(([path]) => baseName(path) === file)?.[1] ?? '');
+  const ruleBody = (selector: string): string => {
+    for (const m of css().matchAll(/([^{}]+)\{([^}]*)\}/g)) {
+      if ((m[1] ?? '').trim() === selector) return m[2] ?? '';
+    }
+    throw new Error(`no ${selector} rule in index.html`);
+  };
+
+  it('the pictures are six columns with a 2 px gap', () => {
+    expect(ruleBody('.tl-pictures')).toMatch(/grid-template-columns\s*:\s*repeat\(\s*6\s*,/);
+    expect(ruleBody('.tl-pictures')).toMatch(/gap\s*:\s*2px/);
+  });
+
+  it('only the first and last picture have rounded outer corners (radius 10)', () => {
+    expect(ruleBody('.tl-picture:first-child')).toMatch(/border-radius\s*:\s*10px 0 0 10px/);
+    expect(ruleBody('.tl-picture:last-child')).toMatch(/border-radius\s*:\s*0 10px 10px 0/);
+    expect(ruleBody('.tl-picture:first-child canvas')).toMatch(/border-radius\s*:\s*10px 0 0 10px/);
+    expect(ruleBody('.tl-picture:last-child canvas')).toMatch(/border-radius\s*:\s*0 10px 10px 0/);
+  });
+
+  it('each picture shows its canvas with object-fit: cover', () => {
+    expect(ruleBody('.tl-picture canvas')).toMatch(/object-fit\s*:\s*cover/);
+  });
+
+  it('the frame chip is the caption colour with a 4 px radius', () => {
+    expect(ruleBody('.tl-chip')).toMatch(/var\(--caption-bg\)/);
+    expect(ruleBody('.tl-chip')).toMatch(/border-radius\s*:\s*4px/);
+  });
+
+  it('the scrub slider takes no pointer events, so a click reaches the picture under it (the keyboard still reaches it)', () => {
+    expect(ruleBody('.tl-scrub')).toMatch(/pointer-events\s*:\s*none/);
+  });
+
+  it('the hover guide is a 1 px dashed line in the text colour and an outlined pill (page fill, strong border)', () => {
+    const line = ruleBody('.tl-hover-line');
+    expect(line).toMatch(/1px dashed var\(--text\)/);
+    const pill = ruleBody('.tl-hover-pill');
+    expect(pill).toMatch(/var\(--page-bg\)/);
+    expect(pill).toMatch(/1px solid var\(--control-border\)/);
+    expect(pill).toMatch(/border-radius\s*:\s*999px/);
+    expect(pill).toMatch(new RegExp(`(?<![-\\w])width\\s*:\\s*${PILL_WIDTH_PX}px`));
+  });
+
+  it('the old Shot strip section is gone from the page: the pictures live inside the Timeline', () => {
+    expect(css()).not.toContain('id="strip-section"');
+    expect(css()).not.toContain('Shot strip</h2>');
+    expect(source('timeline.ts')).toContain("'strip'"); // the container id main.ts looks up
+  });
+
+  it('shot-strip.ts sizes its pictures with coverRenderSize and writes the chip with stripChipText', () => {
+    const shotStrip = source('shot-strip.ts');
+    expect(shotStrip).toContain('coverRenderSize');
+    expect(shotStrip).toContain('stripChipText');
+    expect(shotStrip).toContain('ResizeObserver');
+  });
+
+  it('timeline.ts scrubs with the pure frameAtPosition and dragExceedsThreshold, and captures the pointer only in a drag', () => {
+    const timeline = source('timeline.ts');
+    expect(timeline).toContain('frameAtPosition');
+    expect(timeline).toContain('dragExceedsThreshold');
+    expect(timeline).toContain('setPointerCapture');
+    expect(timeline).toContain('pointerleave');
   });
 });
 

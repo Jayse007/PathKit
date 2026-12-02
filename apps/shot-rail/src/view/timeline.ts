@@ -16,8 +16,12 @@
 // track width (setShot, and a resize of the track), and the per-frame path only assigns strings and numbers
 // that already exist.
 //
-// The filmstrip pictures are not here yet (task 36.4.5c): the scrub slider is laid over an empty filmstrip
-// area, with the browser's own pointer handling.
+// The filmstrip (task 36.4.5c): a grid for the six pictures (the element with the id "strip", which main.ts gives
+// to shot-strip.ts; this file never draws a picture) with the native scrub slider laid over it. The slider takes
+// no pointer events, so the keyboard and screen readers use it and the pointer is handled here: a press that moves
+// more than 4 px is a drag and scrubs (the pointer is captured only then); a press and release without that
+// movement is a click on a picture, which shot-strip.ts turns into a seek. While the pointer hovers the filmstrip
+// (a mouse or a pen, not a finger) a dashed guide and an outlined pill show the frame under it.
 
 import { scrubToFrame } from '../logic/frame-mapper.js';
 import type { Finding } from '../logic/pathkit.js';
@@ -37,8 +41,10 @@ import {
   PILL_WIDTH_PX,
   RULER_LABEL_MARGIN_PX,
   buildTimeTexts,
+  dragExceedsThreshold,
   findingMarkFrames,
   findingMarksSummary,
+  frameAtPosition,
   lastFrameOf,
   pillCentre,
   rulerLabelVisible,
@@ -55,6 +61,10 @@ const SCRUB_TOOLTIP =
 const READOUT_TOOLTIP = 'The frame on screen, the last frame, and the time at 30 frames per second.';
 const PILL_TOOLTIP = 'The frame the playhead is on, and its time in seconds.';
 const MARKS_TOOLTIP = 'Marks show the frames where the motion check found something.';
+const PICTURES_ID = 'strip'; // the container shot-strip.ts is given (main.ts looks it up by this id)
+const HOVER_PILL_TOOLTIP = 'The frame under the pointer, and its time in seconds.';
+const POINTER_MOUSE = 'mouse';
+const POINTER_PEN = 'pen';
 const STEP_ICON_SIZE_PX = 16;
 const PLAY_ICON_SIZE_PX = 20;
 const DIAMOND_SIZE_PX = 10;
@@ -162,14 +172,24 @@ export function createTimeline(container: HTMLElement, options: TimelineOptions)
   slider.value = '0';
   slider.title = SCRUB_TOOLTIP;
   slider.setAttribute('aria-label', SCRUB_LABEL);
-  filmstrip.appendChild(slider);
+  // The slider comes first in the page order (so Tab reaches it before the six pictures) and is drawn over them.
+  const pictures = makeElement('div', 'tl-pictures');
+  pictures.id = PICTURES_ID;
+  const hoverLine = makeElement('div', 'tl-hover-line');
+  hoverLine.hidden = true;
+  hoverLine.setAttribute('aria-hidden', 'true');
+  filmstrip.append(slider, pictures, hoverLine);
 
   const ruler = makeElement('div', 'tl-ruler');
   const marksLayer = makeElement('div', 'tl-marks');
   marksLayer.title = MARKS_TOOLTIP;
   const pill = makeElement('div', 'tl-pill');
   pill.title = PILL_TOOLTIP;
-  ruler.append(marksLayer, pill);
+  const hoverPill = makeElement('div', 'tl-hover-pill');
+  hoverPill.title = HOVER_PILL_TOOLTIP;
+  hoverPill.hidden = true;
+  hoverPill.setAttribute('aria-hidden', 'true');
+  ruler.append(marksLayer, pill, hoverPill);
   const playhead = makeElement('div', 'tl-playhead');
   playhead.setAttribute('aria-hidden', 'true');
   // The text form of the marks, so colour and position are not the only cue (Requirement 19.4).
@@ -248,10 +268,18 @@ export function createTimeline(container: HTMLElement, options: TimelineOptions)
   let shownPlaying = false;
   const tick: TimelineTick = { frame: 0, playing: false, nowMs: 0, gridChanged: true };
 
-  // Hides any ruler label that would touch the pill. Numbers and booleans only: nothing is created.
+  // The frame under the hovering pointer, or NOT_SHOWN (no hover guide).
+  let hoverFrame = NOT_SHOWN;
+
+  // Hides any ruler label that would touch the playhead pill or the hover pill. Numbers and booleans only:
+  // nothing is created.
   const updateLabels = (pillLeft: number): void => {
+    const hoverLeft = hoverFrame === NOT_SHOWN ? 0 : pillLefts[hoverFrame];
     for (let i = 0; i < labelEls.length; i++) {
-      const visible = rulerLabelVisible(labelLefts[i], labelWidths[i], pillLeft, PILL_WIDTH_PX, RULER_LABEL_MARGIN_PX);
+      let visible = rulerLabelVisible(labelLefts[i], labelWidths[i], pillLeft, PILL_WIDTH_PX, RULER_LABEL_MARGIN_PX);
+      if (visible && hoverFrame !== NOT_SHOWN) {
+        visible = rulerLabelVisible(labelLefts[i], labelWidths[i], hoverLeft, PILL_WIDTH_PX, RULER_LABEL_MARGIN_PX);
+      }
       if (visible !== labelShown[i]) {
         labelEls[i].style.visibility = visible ? VISIBLE : HIDDEN;
         labelShown[i] = visible;
@@ -288,6 +316,10 @@ export function createTimeline(container: HTMLElement, options: TimelineOptions)
   const layoutAll = (): void => {
     const width = track.clientWidth;
     if (width > 0) trackWidth = width;
+    // The hover guide is for the old layout: hide it (the pointer shows it again on its next move).
+    hoverFrame = NOT_SHOWN;
+    hoverLine.hidden = true;
+    hoverPill.hidden = true;
     buildFrameGeometry();
     buildRuler();
     shownFrame = NOT_SHOWN;
@@ -388,6 +420,97 @@ export function createTimeline(container: HTMLElement, options: TimelineOptions)
     }
     seekNow(frame);
   });
+
+  // --- the pointer on the filmstrip (task 36.4.5c) -------------------------------------------
+  // The slider takes no pointer events, so the pointer is handled here. The rectangle of the filmstrip is read when
+  // the pointer enters or presses (not on every move), and the frame under the pointer is the pure frameAtPosition.
+  let rectLeft = 0;
+  let rectWidth = 0;
+  let pressed = false;
+  let dragging = false;
+  let pressX = 0;
+  let suppressClick = false;
+
+  const refreshRect = (): void => {
+    const rect = filmstrip.getBoundingClientRect();
+    rectLeft = rect.left;
+    rectWidth = rect.width;
+  };
+
+  const showHover = (frame: number): void => {
+    if (trackWidth <= 0 || frame === hoverFrame) return;
+    hoverFrame = frame;
+    hoverLine.style.transform = headTransforms[frame]; // the same prebuilt strings as the playhead and its pill
+    hoverPill.style.transform = pillTransforms[frame];
+    hoverPill.textContent = texts.pill[frame];
+    hoverLine.hidden = false;
+    hoverPill.hidden = false;
+    updateLabels(pillLefts[state.frame]);
+  };
+
+  const hideHover = (): void => {
+    if (hoverFrame === NOT_SHOWN) return;
+    hoverFrame = NOT_SHOWN;
+    hoverLine.hidden = true;
+    hoverPill.hidden = true;
+    updateLabels(pillLefts[state.frame]);
+  };
+
+  const frameAtPointer = (clientX: number): number => frameAtPosition(clientX - rectLeft, rectWidth, lastFrame);
+
+  filmstrip.addEventListener('pointerenter', refreshRect);
+  filmstrip.addEventListener('pointerdown', (event: PointerEvent) => {
+    if (event.button !== 0) return;
+    refreshRect();
+    pressed = true;
+    dragging = false;
+    suppressClick = false; // a new press clears the "the last drag already used its click" flag
+    pressX = event.clientX;
+  });
+  filmstrip.addEventListener('pointermove', (event: PointerEvent) => {
+    if (rectWidth <= 0 || !Number.isFinite(event.clientX)) return;
+    if (pressed) {
+      // A press that moves more than 4 px is a drag: capture the pointer now (not at the press, so that a plain
+      // click still reaches the picture button) and scrub.
+      if (!dragging && dragExceedsThreshold(pressX, event.clientX)) {
+        dragging = true;
+        filmstrip.setPointerCapture(event.pointerId);
+        hideHover();
+      }
+      if (dragging) {
+        const frame = frameAtPointer(event.clientX);
+        if (frame !== state.frame) seekNow(frame);
+      }
+      return;
+    }
+    if (event.pointerType === POINTER_MOUSE || event.pointerType === POINTER_PEN) showHover(frameAtPointer(event.clientX));
+  });
+  const endPress = (event: PointerEvent): void => {
+    if (dragging) {
+      suppressClick = true; // the click that follows the end of a drag must not seek to a picture
+      if (filmstrip.hasPointerCapture(event.pointerId)) filmstrip.releasePointerCapture(event.pointerId);
+    }
+    pressed = false;
+    dragging = false;
+  };
+  filmstrip.addEventListener('pointerup', endPress);
+  filmstrip.addEventListener('pointercancel', (event: PointerEvent) => {
+    endPress(event);
+    suppressClick = false; // a cancelled press is not followed by a click
+  });
+  filmstrip.addEventListener('pointerleave', () => {
+    if (!pressed) hideHover();
+  });
+  filmstrip.addEventListener(
+    'click',
+    (event: Event) => {
+      if (!suppressClick) return;
+      suppressClick = false;
+      event.stopPropagation();
+      event.preventDefault();
+    },
+    true,
+  );
 
   return {
     frame(): number {
