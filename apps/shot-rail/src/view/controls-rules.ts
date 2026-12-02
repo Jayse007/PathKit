@@ -14,6 +14,9 @@ import {
   CAMERA_IDS,
   CAMERA_RADIUS_MAX,
   CAMERA_RADIUS_MIN,
+  FRAME_RATE,
+  SHOT_LENGTH_MAX,
+  SHOT_LENGTH_MIN,
 } from '../logic/constants.js';
 import { PRIMARY_KEYS } from '../logic/key-map.js';
 import type { KeyAction } from '../logic/key-map.js';
@@ -26,6 +29,8 @@ import { addCamera } from './coverage-grid-rules.js';
 export const BEARING_STEP_DEG = 1;
 export const HEIGHT_STEP_M = 0.1;
 export const DISTANCE_STEP_M = 0.5;
+/** Decimal places of the seconds in the Shot_Length help line (trailing zeros are dropped). */
+const SHOT_LENGTH_SECONDS_DECIMALS = 2;
 /** Shown beside a number field. Number fields have no key in the key map; the arrow keys step them. */
 export const FIELD_KEY_HINT = '(Up/Down)';
 /** The Shot_Type that a camera other than the Main_Camera falls back to (Requirement 7.5). */
@@ -192,6 +197,31 @@ export function keyHint(...actions: KeyAction[]): string {
     if (row !== undefined) texts.push(keyText(row.key));
   }
   return texts.length === 0 ? '' : `(${texts.join(' / ')})`;
+}
+
+/**
+ * The one muted line under the Shot_Length field (design R3): "Whole number from 60 to 600. 240 frames last 8 s."
+ * The seconds are frames / 30 with up to two decimals and no trailing zeros ("8", "3.33", "2.5"). Pure. The
+ * caller passes a checked Shot_Length (checkShotLengthText first); a value that is not a whole number above 0
+ * throws an Error naming it.
+ */
+export function shotLengthHelpText(frames: number): string {
+  if (!Number.isInteger(frames) || frames <= 0) {
+    throw new Error(`shotLengthHelpText: frames must be a whole number above 0, got ${String(frames)}`);
+  }
+  const seconds = Number((frames / FRAME_RATE).toFixed(SHOT_LENGTH_SECONDS_DECIMALS));
+  return `Whole number from ${SHOT_LENGTH_MIN} to ${SHOT_LENGTH_MAX}. ${frames} frames last ${seconds} s.`;
+}
+
+/**
+ * A tooltip followed by the key text of a control that has no room for a key chip (Requirement 18.2), for
+ * example "(Up/Down)". The Hint line copies the tooltip, so it shows the key too. An empty hint gives the
+ * tooltip unchanged; an empty tooltip gives the hint alone.
+ */
+export function withKeyHint(tooltip: string, hint: string): string {
+  if (hint === '') return tooltip;
+  if (tooltip === '') return hint;
+  return `${tooltip.trimEnd()} ${hint}`;
 }
 
 /** The select-slot action for the camera in list position `index` (0 to 5). */

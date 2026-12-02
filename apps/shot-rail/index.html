@@ -49,12 +49,14 @@
       }
       /* Page shell (task 36.4.2b, design R2): three columns with 12 px margins and gaps. The left rail is 244 wide,
          the right rail 280, the centre column --centre-w. The page is at least 640 high and the rails fill it.
-         Below 1280 x 640 the page scrolls (out of scope, Requirement 17.11). */
+         Below 1280 x 640 the page scrolls (out of scope, Requirement 17.11). "safe center" keeps the columns centred
+         when there is room and starts them at the left edge when there is not; plain "center" would cut off the
+         left rail in a narrow window, where it cannot be scrolled to. */
       #app {
         display: grid;
         grid-template-columns: 244px var(--centre-w) 280px;
         grid-template-rows: minmax(0, 1fr);
-        justify-content: center;
+        justify-content: safe center;
         gap: var(--gap);
         padding: var(--gap);
         height: max(100vh, 640px);

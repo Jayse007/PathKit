@@ -70,25 +70,11 @@ function updateNotice(width: number, height: number): void {
   }
 }
 
-// ---- viewport listeners (design R7: the Readout's "More" default follows the window height) ----------------
-type ViewportListener = (width: number, height: number) => void;
-const viewportListeners: ViewportListener[] = [];
-
-/**
- * Registers `listener`. It is called at once with the current window size, then after every resize (in the same
- * one-animation-frame-per-burst callback that sizes the layout). Not a per-frame path.
- */
-export function onViewportChange(listener: ViewportListener): void {
-  viewportListeners.push(listener);
-  listener(window.innerWidth, window.innerHeight);
-}
-
-// Everything that follows a resize runs in this one callback: the sizes, the notice and the listeners.
+// Everything that follows a resize runs in this one callback: the sizes and the notice.
 const onResizeFrame = (): void => {
   resizeFrame = 0;
   applySizes();
   updateNotice(window.innerWidth, window.innerHeight);
-  for (const listener of viewportListeners) listener(window.innerWidth, window.innerHeight);
 };
 
 const scheduleResize = (): void => {

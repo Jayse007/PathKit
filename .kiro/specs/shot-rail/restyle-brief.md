@@ -72,7 +72,7 @@ Mode control with Move active; then the line "Main camera: cam-1" (14 px muted, 
 - Motion check popover (the User chose this): clicking the button opens a non-modal panel above the button, right-aligned, 360 wide, at most 220 high with scroll. It lists each Finding in plain words with its frame and its severity as text ("Warning" or "Note"), each activatable with pointer or keyboard (Requirement 9.3 and 9.4: the Timeline moves to that frame). With no findings it shows the Requirement 9.7 message. The button has `aria-expanded`; Esc and a click outside close the popover and return focus to the button.
 - Camera views tiles (right rail): 2 columns of 6 slots, each 72 high, radius 8, 1 px `line`; picture fills the tile; caption strip along the bottom with the ID only ("cam-1"); the Main tile has a 2 px accent border and a "Main" badge (gradient, `onacc`, 12 px, 700, radius 4). "Add camera" tile: dashed `strong`, plus icon and text. Empty slot: dashed `line`. The tile's angle and framing words ("High angle . Medium") go in its accessible name, its tooltip and the Hint line while the tile is hovered or focused (amendment A5).
 - Stage overview: the existing top-down 3D view, drawn with the stage colours of section 2. The main camera marker is accent orange with a page-colour ring.
-- Readout: four rows always shown (Angle, Framing, Field of view, Distance), label muted left and value right. The longer lines (the "Commonly said" note, the sources and the threshold wording of Requirements 5.6 and 6.5) go behind a "More" disclosure button (`aria-expanded`), collapsed by default, scrolling inside the panel when open. Each row's label also gives its threshold in its tooltip. (Proposed by the Reviewer; the User has not yet seen a picture of it.) In the pictures the Distance row shows 8.5 m (the Straight_Line_Distance for horizontal distance 8.0 and height 3.0).
+- Readout: four rows always shown (Angle, Framing, Field of view, Distance), label muted left and value right. There is no "More" section and no note, sources or cut-off sentence in the Readout (decision of 2 December): the "Commonly said" notes and their sources are shown in the About panel, and each row's tooltip gives its threshold. In the pictures the Distance row shows 8.5 m (the Straight_Line_Distance for horizontal distance 8.0 and height 3.0).
 
 ## 7. The Spark car
 
@@ -96,7 +96,7 @@ Pictures: `spark-reference.png`, `spark-nose.png`. Units are metres, y = 0 is th
 3. Left rail: mode control, chips, fields, lens squares, check squares, Move-mode panel.
 4. Dock: Capture and About round buttons and their icons.
 5. Timeline: transport, merged filmstrip with frame chips, ruler, playhead pill, hover guide, finding marks.
-6. Status block, Motion check button and popover, Readout and its "More" disclosure.
+6. Status block, Motion check button and popover, Readout (four rows; the notes live in the About panel).
 7. Right rail: tiles, Stage overview colours, Move-mode message.
 8. Stage colours in the five 3D views (use `palette.ts`).
 9. Spark car: `car-profile.ts` (pure, tested) and `subject-view.ts`.

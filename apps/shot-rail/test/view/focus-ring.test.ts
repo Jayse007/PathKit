@@ -76,6 +76,18 @@ describe('focus ring', () => {
   });
 });
 
+describe('the page shell', () => {
+  // Task 36.4.2c fix: plain "justify-content: center" on the #app grid cuts off the left rail in a window narrower
+  // than the three columns, and the cut-off part cannot be scrolled to. "safe center" starts at the left edge then.
+  it('#app does not use plain "justify-content: center"', () => {
+    const rule = /#app\s*\{([^}]*)\}/.exec(stripComments(indexHtml));
+    expect(rule, 'no #app rule in index.html').not.toBeNull();
+    const body = rule?.[1] ?? '';
+    expect(body).toMatch(/justify-content\s*:\s*safe\s+center/);
+    expect(body).not.toMatch(/justify-content\s*:\s*center/);
+  });
+});
+
 describe('severity is shown as text', () => {
   const finding = (severity: Finding['severity']): Finding => ({
     frame: 3,
