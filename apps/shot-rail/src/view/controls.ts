@@ -1,5 +1,5 @@
-// Controls (task 37.1, restyled in task 36.4.3b): the mode control, the camera chips, the placement fields, the
-// lens presets and slider, and (still in their old form, until 36.4.3c) Shot_Type and Shot_Length. Every control
+// Controls (task 37.1, restyled in tasks 36.4.3b and 36.4.3c): the mode control, the camera chips, the placement
+// fields, the lens presets and slider, and in Move mode the Shot_Type squares and the Shot_Length field. Every control
 // has a tooltip (a Term_Text line where one exists) and its key where there is room for it (Requirement 18.2):
 // key chips on the mode buttons and in the section headers, the key in the tooltip and the Hint line for the
 // number fields, which have no room. It only DISPLAYS the keys; the keyboard is wired in keyboard.ts.
@@ -36,6 +36,8 @@ import {
   keyChipText,
   keyHint,
   lensCustomText,
+  shotLengthHelpForTyped,
+  shotLengthHelpText,
   withAddedCamera,
   withKeyHint,
   withPlacementValue,
@@ -58,8 +60,6 @@ const SHOT_LENGTH_ID = 'shot-length';
 const FIELD_ID_PREFIX = 'camera-';
 const LENS_SLIDER_STEP_MM = 1;
 const SHOT_LENGTH_STEP_FRAMES = 1;
-const KEY_CLASS = 'key-hint';
-const FIELD_CLASS = 'field';
 const ATTR_SELECT = 'data-select';
 const ATTR_REMOVE = 'data-remove';
 const MODE_ANGLE_TEXT = 'Angle';
@@ -80,6 +80,9 @@ const LENS_SLIDER_LABEL = 'Lens zoom';
 const SHOT_TYPE_LABEL = 'Shot type';
 const SHOT_LENGTH_LABEL = 'Shot length';
 const SHOT_LENGTH_UNIT = 'frames';
+const SHOT_LENGTH_FIELD_LABEL = 'Frames';
+const SHOT_TYPE_KEY_NOTE = '(S cycles through the shot types.)';
+const LENGTH_TOOLTIP = 'The length of the shot in whole frames, from 60 to 600, at 30 frames per second.';
 const MAIN_LINE_PREFIX = 'Main camera:';
 const MAIN_LINE_CLASS = 'main-line';
 const CHIP_ICON_SIZE_PX = 12;
@@ -138,27 +141,12 @@ export interface Controls {
   setMode(mode: GridMode): void;
 }
 
-function makeKeySpan(text: string): HTMLElement {
-  const span = document.createElement('span');
-  span.className = KEY_CLASS;
-  span.textContent = text;
-  return span;
-}
-
 /** A small key chip: the key as it is written on the keyboard ("A", "L", "1 to 6"). */
 function makeKeyChip(text: string): HTMLElement {
   const chip = document.createElement('span');
   chip.className = 'key-chip';
   chip.textContent = text;
   return chip;
-}
-
-function makeLabel(forId: string, text: string, key: string, title: string | null): HTMLLabelElement {
-  const label = document.createElement('label');
-  label.htmlFor = forId;
-  label.append(`${text} `, makeKeySpan(key));
-  if (title !== null) label.title = title;
-  return label;
 }
 
 function makeNumberInput(id: string, min: number | null, max: number | null, step: number, title: string | null): HTMLInputElement {
@@ -380,29 +368,67 @@ export function createControls(options: ControlsOptions): Controls {
     if (lensCustom.textContent !== custom) lensCustom.textContent = custom;
   };
 
-  // --- Shot_Type and Shot_Length (old form until task 36.4.3c) ---------------------------------
-  const shotTypeWrap = document.createElement('div');
-  shotTypeWrap.className = FIELD_CLASS;
-  const shotTypeSelect = document.createElement('select');
-  shotTypeSelect.id = SHOT_TYPE_ID;
-  for (const entry of SHOT_TYPES) {
-    const option = document.createElement('option');
-    option.value = entry.type;
-    option.textContent = entry.text;
-    option.title = SHOT_TYPE_TERMS[entry.type].text;
-    shotTypeSelect.appendChild(option);
-  }
-  shotTypeWrap.append(makeLabel(SHOT_TYPE_ID, SHOT_TYPE_LABEL, keyHint('cycle-shot-type'), null), shotTypeSelect);
-  shotTypeSelect.addEventListener('change', () => {
-    const settings = getSettings();
-    const changed = withShotType(settings, settings.mainCameraId, shotTypeSelect.value as ShotType);
-    if (!onChange(changed.settings, changed.message)) show(getSettings());
-  });
+  // --- Shot_Type and Shot_Length (Move mode, task 36.4.3c) --------------------------------------
+  // The 'Main camera: <id>' line at the top of the Move panel (14 px muted, the id in the text colour, 600).
+  // show() updates the id in place. Its text is still "Main camera: cam-1" (Requirement 8.16).
+  const mainLine = document.createElement('p');
+  mainLine.className = MAIN_LINE_CLASS;
+  mainLine.append(`${MAIN_LINE_PREFIX} `);
+  const mainLineId = document.createElement('strong');
+  mainLineId.className = 'main-line-id';
+  mainLine.appendChild(mainLineId);
 
-  const lengthWrap = document.createElement('div');
-  lengthWrap.className = FIELD_CLASS;
-  const lengthInput = makeNumberInput(SHOT_LENGTH_ID, SHOT_LENGTH_MIN, SHOT_LENGTH_MAX, SHOT_LENGTH_STEP_FRAMES, null);
-  lengthWrap.append(makeLabel(SHOT_LENGTH_ID, `${SHOT_LENGTH_LABEL} (${SHOT_LENGTH_UNIT})`, FIELD_KEY_HINT, null), lengthInput);
+  // Shot type: a 2 x 2 grid of the same squares as the lens presets. The S key still cycles the type through
+  // the same handler as before (main.ts); the squares go through withShotType, as the select did.
+  const shotTypeBox = document.createElement('div');
+  shotTypeBox.className = 'rail-group';
+  const shotTypeHeader = makeHeader(SHOT_TYPE_LABEL, [keyChipText('cycle-shot-type')]);
+  const shotTypeGrid = document.createElement('div');
+  shotTypeGrid.id = SHOT_TYPE_ID;
+  shotTypeGrid.className = 'segmented shot-type-grid';
+  shotTypeGrid.setAttribute('role', 'group');
+  shotTypeGrid.setAttribute('aria-label', SHOT_TYPE_LABEL);
+  const shotTypeButtons = new Map<ShotType, HTMLButtonElement>();
+  for (const entry of SHOT_TYPES) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'segment';
+    button.textContent = entry.text;
+    button.title = withKeyHint(SHOT_TYPE_TERMS[entry.type].text, SHOT_TYPE_KEY_NOTE);
+    button.setAttribute('aria-pressed', 'false');
+    button.addEventListener('click', () => {
+      const settings = getSettings();
+      const changed = withShotType(settings, settings.mainCameraId, entry.type);
+      if (!onChange(changed.settings, changed.message)) show(getSettings());
+    });
+    shotTypeButtons.set(entry.type, button);
+    shotTypeGrid.appendChild(button);
+  }
+  shotTypeBox.append(shotTypeHeader.element, shotTypeGrid);
+
+  // Shot length: the "Frames" field and one muted line under it with the range and the seconds.
+  const lengthBox = document.createElement('div');
+  lengthBox.className = 'rail-group';
+  const lengthHeader = makeHeader(SHOT_LENGTH_LABEL, []);
+  const lengthRow = document.createElement('div');
+  lengthRow.className = 'placement-row';
+  const lengthTooltip = withKeyHint(LENGTH_TOOLTIP, FIELD_KEY_HINT);
+  const lengthLabel = document.createElement('label');
+  lengthLabel.htmlFor = SHOT_LENGTH_ID;
+  lengthLabel.textContent = SHOT_LENGTH_FIELD_LABEL;
+  lengthLabel.title = lengthTooltip;
+  const lengthInput = makeNumberInput(SHOT_LENGTH_ID, SHOT_LENGTH_MIN, SHOT_LENGTH_MAX, SHOT_LENGTH_STEP_FRAMES, lengthTooltip);
+  lengthInput.setAttribute('aria-label', `${SHOT_LENGTH_LABEL} (${SHOT_LENGTH_UNIT})`);
+  lengthRow.append(lengthLabel, lengthInput);
+  const lengthHelp = document.createElement('p');
+  lengthHelp.className = 'shot-length-help';
+  lengthBox.append(lengthHeader.element, lengthRow, lengthHelp);
+
+  // The help line follows the field as it is typed; an empty or invalid field keeps the last valid line.
+  const showLengthHelp = (text: string | null): void => {
+    if (text !== null && lengthHelp.textContent !== text) lengthHelp.textContent = text;
+  };
+  lengthInput.addEventListener('input', () => showLengthHelp(shotLengthHelpForTyped(lengthInput.value)));
   lengthInput.addEventListener('change', () => {
     const checked = checkShotLengthText(lengthInput.value);
     if (!checked.ok) {
@@ -414,10 +440,7 @@ export function createControls(options: ControlsOptions): Controls {
     if (!onChange(withShotLength(getSettings(), checked.value), '')) show(getSettings());
   });
 
-  // The 'Main camera: <id>' line at the top of the Move panel. show() updates its text in place.
-  const mainLine = document.createElement('p');
-  mainLine.className = MAIN_LINE_CLASS;
-  afterLensBox.replaceChildren(mainLine, shotTypeWrap, lengthWrap);
+  afterLensBox.replaceChildren(mainLine, shotTypeBox, lengthBox);
 
   // --- panels by mode (Requirements 7.13, 7.14, 8.16) ------------------------------------------
   // Hidden with the `hidden` property; the DOM is kept and nothing is rebuilt. The Straight_Line_Distance
@@ -481,8 +504,7 @@ export function createControls(options: ControlsOptions): Controls {
 
     placementHeader.title.textContent = `${PLACEMENT_LABEL_PREFIX} ${settings.mainCameraId}`;
     placementBox.setAttribute('aria-label', `${PLACEMENT_LABEL_PREFIX} ${settings.mainCameraId}`);
-    const mainLineText = `${MAIN_LINE_PREFIX} ${settings.mainCameraId}`;
-    if (mainLine.textContent !== mainLineText) mainLine.textContent = mainLineText;
+    if (mainLineId.textContent !== settings.mainCameraId) mainLineId.textContent = settings.mainCameraId;
 
     // Same ids in the same order: update the existing chips in place, so a click that follows a field's
     // change event still lands on a live button. Otherwise (camera added, removed or reordered) rebuild.
@@ -526,11 +548,13 @@ export function createControls(options: ControlsOptions): Controls {
       placementValue('bearingDeg', main.bearingDeg);
       placementValue('heightM', main.heightM);
       placementValue('horizontalDistanceM', main.horizontalDistanceM);
-      shotTypeSelect.value = main.shotType;
-      shotTypeSelect.title = SHOT_TYPE_TERMS[main.shotType].text;
+      for (const [type, button] of shotTypeButtons) {
+        button.setAttribute('aria-pressed', type === main.shotType ? 'true' : 'false');
+      }
       setLens(main.lensMm);
     }
     lengthInput.value = String(settings.shotLengthFrames);
+    lengthHelp.textContent = shotLengthHelpText(settings.shotLengthFrames);
     for (const input of placementInputs.values()) input.removeAttribute('aria-invalid');
     lengthInput.removeAttribute('aria-invalid');
   }

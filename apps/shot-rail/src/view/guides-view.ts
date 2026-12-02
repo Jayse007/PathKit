@@ -7,7 +7,9 @@
 import { ASPECT_RATIO, DEVICE_PIXEL_RATIO_CAP, SAFE_AREA_FRACTION } from '../logic/constants.js';
 import { loadGuideState, safeAreaRect, thirdsLines, toggleGuide } from '../logic/guides.js';
 import type { GuideKey } from '../logic/guides.js';
+import { createLineIcon } from './icons.js';
 
+const CHECK_ICON_SIZE_PX = 18;
 const SHADOW_STYLE = 'rgba(0, 0, 0, 0.6)';
 const LINE_STYLE = 'rgba(255, 255, 255, 0.9)';
 const SHADOW_WIDTH_PX = 3;
@@ -29,22 +31,41 @@ export interface GuidesOverlay {
   dispose(): void;
 }
 
-/** Builds a labelled checkbox with a tooltip. Setup code, runs once. */
+/**
+ * Builds a labelled check square with a tooltip (task 36.4.3c, design R3). Setup code, runs once. It is still a
+ * native `<input type="checkbox">`, so its checked state is announced natively and the `change` handlers below are
+ * unchanged. The input is drawn as a 32 x 32 square by the page CSS (`.check-toggle`); a check mark is drawn over
+ * it in both states (the CSS makes it thicker and dark when checked). `keyText`, when given, adds a small key chip
+ * after the label; leave it out when the row has no room for it (the key is then in the tooltip, Requirement 18.2).
+ */
 export function createGuideToggle(
   parent: HTMLElement,
   id: string,
   labelText: string,
   tooltip: string,
+  keyText?: string,
 ): HTMLInputElement {
+  const wrapper = document.createElement('span');
+  wrapper.className = 'check-toggle';
+  const box = document.createElement('span');
+  box.className = 'check-box';
   const input = document.createElement('input');
   input.type = 'checkbox';
   input.id = id;
   input.title = tooltip;
+  box.append(input, createLineIcon('check', { size: CHECK_ICON_SIZE_PX }));
   const label = document.createElement('label');
   label.htmlFor = id;
   label.title = tooltip;
   label.textContent = labelText;
-  parent.append(input, label);
+  wrapper.append(box, label);
+  if (keyText !== undefined && keyText !== '') {
+    const chip = document.createElement('span');
+    chip.className = 'key-chip';
+    chip.textContent = keyText;
+    wrapper.appendChild(chip);
+  }
+  parent.appendChild(wrapper);
   return input;
 }
 

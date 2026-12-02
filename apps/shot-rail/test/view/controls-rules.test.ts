@@ -12,6 +12,7 @@ import {
   cameraChipTitle,
   keyChipText,
   lensCustomText,
+  shotLengthHelpForTyped,
   shotLengthHelpText,
   withKeyHint,
 } from '../../src/view/controls-rules.js';
@@ -93,6 +94,25 @@ describe('cameraChipLabel and cameraChipTitle', () => {
     expect(cameraChipTitle('cam-2', false, 1)).toBe('Make cam-2 the main camera (2)');
     expect(cameraChipTitle('cam-1', true, 0)).toBe('cam-1 is the main camera (1)');
     expect(cameraChipTitle('cam-6', false, 5)).toBe('Make cam-6 the main camera (6)');
+  });
+});
+
+// ---- task 36.4.3c: the Move-mode panel (design R3) ---------------------------------------------------------------
+
+describe('shotLengthHelpForTyped', () => {
+  it('gives the help line for typed text that is a valid Shot_Length', () => {
+    expect(shotLengthHelpForTyped('240')).toBe('Whole number from 60 to 600. 240 frames last 8 s.');
+    expect(shotLengthHelpForTyped(' 100 ')).toBe('Whole number from 60 to 600. 100 frames last 3.33 s.');
+    expect(shotLengthHelpForTyped('60')).toBe('Whole number from 60 to 600. 60 frames last 2 s.');
+    expect(shotLengthHelpForTyped('600')).toBe('Whole number from 60 to 600. 600 frames last 20 s.');
+  });
+
+  it('gives null for empty, out-of-range, fractional and non-numeric text, so the last valid line stays', () => {
+    expect(shotLengthHelpForTyped('')).toBeNull();
+    expect(shotLengthHelpForTyped('59')).toBeNull();
+    expect(shotLengthHelpForTyped('601')).toBeNull();
+    expect(shotLengthHelpForTyped('240.5')).toBeNull();
+    expect(shotLengthHelpForTyped('abc')).toBeNull();
   });
 });
 

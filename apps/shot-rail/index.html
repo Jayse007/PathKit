@@ -254,6 +254,8 @@
         flex: 1 1 auto;
         min-width: 0;
         height: 100%;
+        white-space: nowrap; /* "cam-2" must not wrap onto two lines (no overflow: hidden: the focus ring) */
+        font-size: 13px;
         padding: 0 0 0 6px;
         border: 0;
         border-radius: 7px;
@@ -266,8 +268,8 @@
         font-weight: 600;
       }
       .cam-remove {
-        flex: 0 0 24px;
-        width: 24px;
+        flex: 0 0 20px;
+        width: 20px;
         height: 100%;
         padding: 0;
         border: 0;
@@ -343,11 +345,53 @@
         gap: 4px;
         margin-bottom: 12px;
       }
+      /* Thirds and Safe area (task 36.4.3c): two check squares in a row, 16 px apart. Each is a native checkbox drawn as
+         a 32 x 32 square with a check mark over it in both states: gradient and a thick dark check when on, the
+         control fill, the strong border and a thin muted check when off. aria-hidden icon, native checked state. */
       #guides {
-        display: grid;
-        grid-template-columns: auto 1fr;
+        display: flex;
+        flex-wrap: wrap;
         align-items: center;
-        gap: 4px 8px;
+        gap: 6px 16px;
+      }
+      .check-toggle {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+      }
+      .check-box {
+        position: relative;
+        display: block;
+        flex: 0 0 32px;
+        width: 32px;
+        height: 32px;
+      }
+      .check-box input {
+        appearance: none;
+        display: block;
+        width: 32px;
+        height: 32px;
+        margin: 0;
+        padding: 0;
+        border: 1px solid var(--control-border);
+        border-radius: 10px;
+        background: var(--control-bg);
+      }
+      .check-box input:checked {
+        border-color: transparent;
+        background: var(--accent-gradient);
+        box-shadow: var(--glow);
+      }
+      .check-box svg {
+        position: absolute;
+        top: 7px;
+        left: 7px;
+        color: var(--text-muted);
+        pointer-events: none;
+      }
+      .check-box input:checked + svg {
+        color: var(--on-accent);
+        stroke-width: 2.4;
       }
       .row {
         display: flex;
@@ -363,8 +407,25 @@
       #controls-column [hidden] {
         display: none !important;
       }
+      /* Move mode (task 36.4.3c): the "Main camera: cam-1" line (14 px muted, the id in the text colour, 600), the
+         2 x 2 Shot type squares and the Shot length field with its help line (13 px muted). */
       .main-line {
-        margin: 0 0 12px;
+        margin: 0;
+        font-size: 14px;
+        color: var(--text-muted);
+      }
+      .main-line-id {
+        color: var(--text);
+        font-weight: 600;
+      }
+      .shot-type-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .shot-length-help {
+        margin: 0;
+        font-size: 13px;
+        color: var(--text-muted);
       }
       select,
       input[type="number"],
@@ -565,10 +626,7 @@
         <div id="controls-top"></div>
         <div id="lens-field" class="rail-group"></div>
         <div id="controls-after-lens"></div>
-        <div class="field">
-          <span id="guides-label">Guides</span>
-          <span id="guides" role="group" aria-labelledby="guides-label"></span>
-        </div>
+        <div id="guides" role="group" aria-label="Guides"></div>
         <p id="controls-empty" class="empty-message"></p>
         <div class="field">
           <button id="capture-button" type="button">Capture (C)</button>

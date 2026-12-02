@@ -21,7 +21,7 @@ import { planMainChange } from './view/coverage-grid-rules.js';
 import type { GridMode } from './view/coverage-grid-rules.js';
 import { createControls } from './view/controls.js';
 import type { Controls } from './view/controls.js';
-import { withShotType } from './view/controls-rules.js';
+import { keyHint, withKeyHint, withShotType } from './view/controls-rules.js';
 import { createGuideToggle, createGuidesOverlay } from './view/guides-view.js';
 import { createHints } from './view/hints.js';
 import { createKeyboard } from './view/keyboard.js';
@@ -71,17 +71,19 @@ function start(): void {
 
   const guidesBox = document.getElementById('guides');
   if (guidesBox !== null) {
+    // The labels are plain; the row has no room for key chips (about 238 px of text against 218 px of rail), so the
+    // key is in the tooltip, which the Hint line copies (Requirement 18.2; design R3 fallback).
     const thirdsInput = createGuideToggle(
       guidesBox,
       'guide-thirds',
-      'Thirds (T)',
-      MEASURE_TERMS.thirdsGuide.text,
+      'Thirds',
+      withKeyHint(MEASURE_TERMS.thirdsGuide.text, keyHint('toggle-thirds')),
     );
     const safeAreaInput = createGuideToggle(
       guidesBox,
       'guide-safe',
-      'Safe area (G)',
-      MEASURE_TERMS.safeAreaGuide.text,
+      'Safe area',
+      withKeyHint(MEASURE_TERMS.safeAreaGuide.text, keyHint('toggle-safe-area')),
     );
     createGuidesOverlay(stage, { thirdsInput, safeAreaInput });
   }

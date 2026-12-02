@@ -244,6 +244,16 @@ export function shotLengthHelpText(frames: number): string {
 }
 
 /**
+ * The help line for text typed in the Shot_Length field: the line for that value when the text is a valid
+ * Shot_Length (the same check as the field uses, 60 to 600 whole frames), otherwise null, so the caller keeps the
+ * last valid line ("an invalid or empty field keeps the last valid value"). Pure.
+ */
+export function shotLengthHelpForTyped(raw: string): string | null {
+  const checked = checkShotLengthText(raw);
+  return checked.ok ? shotLengthHelpText(checked.value) : null;
+}
+
+/**
  * A tooltip followed by the key text of a control that has no room for a key chip (Requirement 18.2), for
  * example "(Up/Down)". The Hint line copies the tooltip, so it shows the key too. An empty hint gives the
  * tooltip unchanged; an empty tooltip gives the hint alone.

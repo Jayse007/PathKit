@@ -79,6 +79,14 @@ describe('focus ring', () => {
 describe('the page shell', () => {
   // Task 36.4.2c fix: plain "justify-content: center" on the #app grid cuts off the left rail in a window narrower
   // than the three columns, and the cut-off part cannot be scrolled to. "safe center" starts at the left edge then.
+  // Task 36.4.3b fix: the camera chip name "cam-2" wrapped onto two lines in its 37 px button. nowrap keeps it on
+  // one line (not overflow: hidden, which would clip the focus ring).
+  it('.cam-select does not wrap the camera name', () => {
+    const rule = /\.cam-select\s*\{([^}]*)\}/.exec(stripComments(indexHtml));
+    expect(rule, 'no .cam-select rule in index.html').not.toBeNull();
+    expect(rule?.[1] ?? '').toMatch(/white-space\s*:\s*nowrap/);
+  });
+
   it('#app does not use plain "justify-content: center"', () => {
     const rule = /#app\s*\{([^}]*)\}/.exec(stripComments(indexHtml));
     expect(rule, 'no #app rule in index.html').not.toBeNull();

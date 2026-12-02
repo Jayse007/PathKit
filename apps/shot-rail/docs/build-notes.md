@@ -1,6 +1,14 @@
 # Build notes
 
-## Task 36.4.3a: pure texts and the first icons (newest entry, kept at top)
+## Task 36.4.3b: the Angle-mode rail (newest entry, kept at top)
+
+- Done and checked by the User: `npm.cmd test` (from `apps\shot-rail`): 46 test files passed, 682 tests passed, 0 failed, 0 skipped; `npm.cmd run build`: built, 73 modules (the new `icons.ts`), `dist/index.html` 21.43 kB (the usual chunk-size warning). The User looked at the rail: it works. In Chrome the rail scrolls a very little to reach About; in Zen it fits (the rail still holds the old Guides and the old Capture and About buttons until 36.4.3c and 36.4.4).
+- Changed: `src/view/controls.ts` (rewritten: mode control, camera chips, placement rows, lens header, four preset squares, 24 px slider; the Move panel kept), `src/view/controls-rules.ts` (four new pure texts: `keyChipText`, `lensCustomText`, `cameraChipLabel`, `cameraChipTitle`), `src/view/samples-menu.ts` (tooltip with the key text), `src/view/layout-rules.ts` (`TERM_BINDINGS` id `lens-presets`), `src/main.ts` (the lens select and `customOption` removed), `index.html` (the rail CSS), `test/view/controls-rules.test.ts` (12 tests).
+- Bug found by the User and fixed after the checkpoint (not yet run by the User): the unselected camera chips wrapped their name ("cam-2" shown as "cam-" over "2"), because the name button had about 37 px. `.cam-select` now has `white-space: nowrap` and `font-size: 13px`, and `.cam-remove` is 20 px wide instead of 24 px (no `overflow: hidden`, which would clip the focus ring); a new check in `test/view/focus-ring.test.ts` asserts the `nowrap`. The Reviewer checked it in a browser with six cameras: every name from cam-1 to cam-6 fits.
+- What Kiro got wrong: the chip width was not worked out in the task (a 244 px rail, three columns, a 24 px remove button leave about 37 px for the name at 14 px).
+- PathKit not used.
+
+## Task 36.4.3a: pure texts and the first icons
 
 - Done and checked by the User: `npm.cmd test` (from `apps\shot-rail`): 46 test files passed, 676 tests passed, 0 failed, 0 skipped; `npm.cmd run build`: built, 72 modules, `dist/index.html` 16.23 kB (the usual chunk-size warning). The User looked at the page: it looks the same as before, and the left rail in a narrow window starts at the left edge (the `safe center` fix of 36.4.2c works). Changed: `src/view/controls-rules.ts` (`shotLengthHelpText`, `withKeyHint`), new `src/view/icons.ts` (`createLineIcon`: x, plus, check), new `test/view/controls-rules.test.ts` (6 tests; `controls-rules.ts` had no test file before, so design R12's "adds to" became "new file").
 - PathKit not used.
