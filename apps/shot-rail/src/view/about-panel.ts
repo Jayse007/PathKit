@@ -97,7 +97,8 @@ export function createAboutPanel(): AboutPanel | null {
 
   title.textContent = ABOUT_TITLE;
   closeButton.textContent = ABOUT_CLOSE_LABEL;
-  openButton.textContent = ABOUT_BUTTON_LABEL;
+  // The dock button (task 36.4.4) already holds its disc, icon and label: leave that markup alone.
+  if (openButton.children.length === 0) openButton.textContent = ABOUT_BUTTON_LABEL;
   openButton.title = ABOUT_BUTTON_TOOLTIP; // layout.ts copies this into the hint line on keyboard focus
   for (const section of ABOUT_SECTIONS) body.appendChild(buildSection(section));
 

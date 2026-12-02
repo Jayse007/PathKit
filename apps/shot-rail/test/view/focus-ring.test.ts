@@ -96,6 +96,40 @@ describe('the page shell', () => {
   });
 });
 
+describe('the dock (task 36.4.4)', () => {
+  const html = (): string => stripComments(indexHtml);
+
+  it('Capture and About are real <button> elements with the ids the code uses', () => {
+    expect(html()).toMatch(/<button[^>]*\bid="capture-button"[^>]*>/);
+    expect(html()).toMatch(/<button[^>]*\bid="about-button"[^>]*>/);
+    // About still opens a dialog (capture.ts and about-panel.ts keep their listeners).
+    expect(html()).toMatch(/<button[^>]*\bid="about-button"[^>]*\baria-haspopup="dialog"/);
+  });
+
+  it('each dock button has an accessible name of its own and a decorative icon', () => {
+    expect(html()).toMatch(/<button[^>]*\bid="capture-button"[^>]*\baria-label="Capture"/);
+    expect(html()).toMatch(/<button[^>]*\bid="about-button"[^>]*\baria-label="About"/);
+    // Each button holds one svg, hidden from assistive technology.
+    // The dock holds only spans and buttons, so its first closing </div> ends it.
+    const dock = /<div id="dock"[\s\S]*?<\/div>/.exec(html());
+    expect(dock, 'no #dock in index.html').not.toBeNull();
+    const svgs = (dock?.[0] ?? '').match(/<svg\b[^>]*>/g) ?? [];
+    expect(svgs.length).toBe(2);
+    for (const svg of svgs) expect(svg).toContain('aria-hidden="true"');
+  });
+
+  it('the dock discs are 44 px circles and the two buttons are 22 px apart', () => {
+    const disc = /\.dock-disc\s*\{([^}]*)\}/.exec(html());
+    expect(disc, 'no .dock-disc rule').not.toBeNull();
+    expect(disc?.[1] ?? '').toMatch(/width\s*:\s*44px/);
+    expect(disc?.[1] ?? '').toMatch(/height\s*:\s*44px/);
+    expect(disc?.[1] ?? '').toMatch(/border-radius\s*:\s*50%/);
+    const dock = /#dock\s*\{([^}]*)\}/.exec(html());
+    expect(dock, 'no #dock rule').not.toBeNull();
+    expect(dock?.[1] ?? '').toMatch(/gap\s*:\s*22px/);
+  });
+});
+
 describe('severity is shown as text', () => {
   const finding = (severity: Finding['severity']): Finding => ({
     frame: 3,

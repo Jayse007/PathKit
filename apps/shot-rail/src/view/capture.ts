@@ -99,7 +99,8 @@ export function createCapture(options: CaptureOptions): Capture {
   };
 
   if (button !== null) {
-    button.textContent = `${BUTTON_TEXT} (${KEY_LETTER})`;
+    // The dock button (task 36.4.4) already holds its disc, icon and label: leave that markup alone.
+    if (button.children.length === 0) button.textContent = `${BUTTON_TEXT} (${KEY_LETTER})`;
     button.title = BUTTON_TOOLTIP;
     button.addEventListener('click', onClick);
   }

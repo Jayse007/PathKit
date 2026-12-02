@@ -1,6 +1,12 @@
 # Build notes
 
-## Task 36.4.3b: the Angle-mode rail (newest entry, kept at top)
+## Task 36.4.3c: the Move-mode panel and the check squares (newest entry, kept at top)
+
+- Done and checked by the User: `npm.cmd test` (from `apps\shot-rail`): 46 test files passed, 685 tests passed, 0 failed, 0 skipped; `npm.cmd run build`: built, 73 modules, `dist/index.html` 23.32 kB (the usual chunk-size warning). The User looked at the rail in Zen and Chrome: the Guides squares and Move mode show, and the rail no longer scrolls in Chrome. (The Reviewer measured it with a browser engine: with the old Capture and About buttons it fits exactly at 1366 x 645 and 1366 x 640.) Group 3 (the left rail, 36.4.3a to 36.4.3c) is complete.
+- Changed: `src/view/controls.ts` (Move mode: the "Main camera: cam-1" line, the 2 x 2 Shot type squares, the Frames field with its help line that follows typing), `src/view/controls-rules.ts` (`shotLengthHelpForTyped`), `src/view/guides-view.ts` (`createGuideToggle`: a native checkbox drawn as a 32 px square with a check over it, optional key chip), `src/main.ts` (the two `createGuideToggle` calls only: plain labels, the key in the tooltip), `index.html` (Move panel and Guides CSS; the "Guides" label removed), `test/view/controls-rules.test.ts` (14 tests). The key chips T and G are not used because the row would be about 238 px against 218 px (estimate); the keys are in the tooltips and the Hint line.
+- PathKit not used.
+
+## Task 36.4.3b: the Angle-mode rail
 
 - Done and checked by the User: `npm.cmd test` (from `apps\shot-rail`): 46 test files passed, 682 tests passed, 0 failed, 0 skipped; `npm.cmd run build`: built, 73 modules (the new `icons.ts`), `dist/index.html` 21.43 kB (the usual chunk-size warning). The User looked at the rail: it works. In Chrome the rail scrolls a very little to reach About; in Zen it fits (the rail still holds the old Guides and the old Capture and About buttons until 36.4.3c and 36.4.4).
 - Changed: `src/view/controls.ts` (rewritten: mode control, camera chips, placement rows, lens header, four preset squares, 24 px slider; the Move panel kept), `src/view/controls-rules.ts` (four new pure texts: `keyChipText`, `lensCustomText`, `cameraChipLabel`, `cameraChipTitle`), `src/view/samples-menu.ts` (tooltip with the key text), `src/view/layout-rules.ts` (`TERM_BINDINGS` id `lens-presets`), `src/main.ts` (the lens select and `customOption` removed), `index.html` (the rail CSS), `test/view/controls-rules.test.ts` (12 tests).
