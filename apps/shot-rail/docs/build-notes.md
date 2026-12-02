@@ -1,10 +1,17 @@
 # Build notes
 
-## Task 36.4.6c: the four-row Readout and the About notes (newest entry, kept at top)
+## Task 36.4.7a: the Camera views tiles (newest entry, kept at top)
 
-- Written, not run. Nothing here has been run by the User yet. Expected: 51 test files, 809 tests (785 + 14 About notes + 4 Readout + 6 stylesheet and source checks).
+- Written, not run. Nothing here has been run by the User yet. Expected: 52 test files, 837 tests (809 + 16 in the new `camera-tile-rules.test.ts` + 12 stylesheet and source checks in `focus-ring.test.ts`).
+- Changed: `src/view/coverage-grid.ts` (rewritten: six places, tiles with the id only, the Add tile, dashed empty slots, name and tooltip from the pure rules, picture size from `coverRenderSize` with a `ResizeObserver`, no colour of its own for the tiles), `src/view/coverage-grid-rules.ts` (`TILE_SLOT_COUNT`, `tileSlots`, `tileAriaLabel`, `tileTitle`), `src/main.ts` (`onAddCamera` and the fifth argument), `index.html` (the `#camera-views-panel` and `#grid` rules and the `.cg-*` CSS; `overflow-x: auto` removed), tests in the new `test/view/camera-tile-rules.test.ts` and in `test/view/focus-ring.test.ts`.
+- Not measured: the panel height in a browser (283 px is arithmetic: 26 + 28 + 229) and the width of a tile (124 px: 254 px inside the panel, one 6 px gap).
+- PathKit not used.
+
+## Task 36.4.6c: the four-row Readout and the About notes
+
+- Done and checked by the User: `npm.cmd test` (from `apps\shot-rail`): 51 test files, 809 tests passed, 0 failed, 0 skipped (785 + 14 About notes + 4 Readout + 6 stylesheet and source checks); `npm.cmd run build`: built, 76 modules, `dist/index.html` 38.55 kB (the usual chunk-size warning). An independent run found 51 files, 809 tests, tsc clean and the build OK; the Readout has four rows, the right rail fits at 1366 x 640 and 1280 x 640 with no scrolling, and the About panel scrolls cleanly.
+- The User approved the new About wording on 3 December 2026, exactly as printed at the checkpoint: the cut-off sentence (unchanged), the four note lines (Low angle, Eye level, High angle, Overhead) and the three readable source names.
 - Changed: `src/view/readout.ts` (rewritten: four rows, no More, no note, no sources, no cut-off sentence), `src/view/readout-rules.ts` (`READOUT_LABELS` has four entries; `fieldOfViewRowTooltip` added; `sourceLine` and `SOURCE_PREFIX` removed), `src/view/about-panel-rules.ts` (`SOURCE_NAMES`, `noteSourcesText`, `ABOUT_NOTE_LINES`; the Labels section lists the cut-off sentence and then the four note lines), `docs/sources.md` ("Notes shown in the app" now says the About panel shows them), `index.html` (`#readout-column` 150 px with no overflow, `.ro-*` rules), tests in `test/view/about-panel-rules.test.ts`, `readout-rules.test.ts` and `focus-ring.test.ts`.
-- The new About wording waits for the User's approval (see the checkpoint message).
 - PathKit not used.
 
 ## Task 36.4.6b: the Status_Block, hover Hint, Motion_Check_Button and popover

@@ -2,6 +2,7 @@
 // and which camera a click selects. No Three.js, no DOM, no I/O, no clock.
 
 import { MAX_CAMERAS, PLAYBACK_RATE_GRID } from '../logic/constants.js';
+import type { AngleLabel, FramingLabel } from '../logic/labels.js';
 import type { ShotType } from '../logic/shot-builders.js';
 
 /** The two app modes. The grid is drawn only in Angle mode. */
@@ -45,6 +46,43 @@ export function addCamera(count: number): AddCameraResult {
     return { ok: false, count, message: CAMERA_LIMIT_MESSAGE };
   }
   return { ok: true, count: count + 1 };
+}
+
+// ---- task 36.4.7a (design R7): the six places of the Camera views and the texts of a tile ------------------------
+
+/** The Camera views have six places: the cameras, then the Add tile, then empty slots. It is the camera limit. */
+export const TILE_SLOT_COUNT = MAX_CAMERAS;
+
+export interface TileSlots {
+  /** Whether the Add tile is shown: only while another camera can still be added. */
+  readonly add: boolean;
+  /** How many dashed empty slots fill the places that are left. */
+  readonly empty: number;
+}
+
+/**
+ * What follows the camera tiles. `cameraCount` is the number of cameras (0 to 6). The Add tile takes the next place
+ * while the count is under the limit; empty slots take the rest. With six cameras all six places are cameras, so
+ * there is no Add tile. Throws an Error naming the value for a count that is not a whole number from 0 to 6.
+ */
+export function tileSlots(cameraCount: number): TileSlots {
+  if (!Number.isInteger(cameraCount) || cameraCount < 0 || cameraCount > TILE_SLOT_COUNT) {
+    throw new Error(`tileSlots: cameraCount must be a whole number from 0 to ${TILE_SLOT_COUNT}, got ${String(cameraCount)}`);
+  }
+  const add = cameraCount < TILE_SLOT_COUNT;
+  return { add, empty: TILE_SLOT_COUNT - cameraCount - (add ? 1 : 0) };
+}
+
+/** The accessible name of a tile: "cam-1, high angle, medium", then ", main camera" for the Main_Camera. */
+export function tileAriaLabel(id: string, angle: AngleLabel, framing: FramingLabel, isMain: boolean): string {
+  return `${id}, ${angle}, ${framing}${isMain ? ', main camera' : ''}`;
+}
+
+const capitalised = (text: string): string => text.charAt(0).toUpperCase() + text.slice(1);
+
+/** The tooltip of a tile, copied into the Hint line: "cam-1: High angle · Medium". */
+export function tileTitle(id: string, angle: AngleLabel, framing: FramingLabel): string {
+  return `${id}: ${capitalised(angle)} \u00b7 ${capitalised(framing)}`;
 }
 
 /** A click (or Enter) on a tile makes that camera the Main_Camera. */

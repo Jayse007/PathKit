@@ -372,9 +372,110 @@
         min-width: 0;
         min-height: 0;
       }
+      /* Camera views (task 36.4.7a, design R7): 283 px high in Angle mode, from its own parts: 26 px of padding and
+         borders, the 28 px header (20 px line and 8 px below) and the 229 px grid. No overflow rule here or in the
+         grid, so nothing clips the focus ring of a tile. In Move mode the grid is hidden and the panel shrinks to its
+         header and message, so the Stage_Overview takes the height. */
       #camera-views-panel {
         flex: 0 0 auto;
-        overflow-x: auto;
+      }
+      #camera-views-panel h2 {
+        line-height: 20px;
+      }
+      /* Six places in two columns: 124 px tiles (254 px inside the panel, one 6 px gap), 72 px rows, 6 px gaps.
+         Three rows and two gaps are 228 px, in a 229 px box. */
+      #grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-auto-rows: 72px;
+        gap: 6px;
+        align-content: start;
+        height: 229px;
+      }
+      /* A camera tile: the picture fills it (object-fit: cover), the id sits in a strip along the bottom. There is no
+         overflow rule, so the canvas carries its own radius (the tile's radius minus its border). The main tile has a
+         2 px accent border, a caption on the selected tint at weight 700 and a Main badge. */
+      .cg-tile {
+        position: relative;
+        display: block;
+        min-width: 0;
+        height: 72px;
+        padding: 0;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        background: var(--view-bg);
+        cursor: pointer;
+      }
+      .cg-tile.is-main {
+        border: 2px solid var(--accent);
+      }
+      .cg-tile:focus-visible {
+        z-index: 1;
+      }
+      .cg-canvas {
+        position: absolute;
+        top: 0;
+        left: 0;
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        border-radius: 6px;
+      }
+      .cg-caption {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        padding: 0 6px;
+        border-radius: 0 0 6px 6px;
+        background: var(--caption-bg);
+        color: var(--text);
+        font-size: 12px;
+        line-height: 18px;
+        text-align: left;
+        white-space: nowrap;
+        pointer-events: none;
+      }
+      .cg-tile.is-main .cg-caption {
+        background: var(--selected-tint);
+        color: var(--accent-text);
+        font-weight: 700;
+      }
+      .cg-badge {
+        position: absolute;
+        top: 4px;
+        right: 4px;
+        padding: 0 6px;
+        border-radius: 4px;
+        background: var(--accent-gradient);
+        color: var(--on-accent);
+        font-size: 12px;
+        font-weight: 700;
+        line-height: 16px;
+        pointer-events: none;
+      }
+      .cg-badge[hidden] {
+        display: none;
+      }
+      .cg-add {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        min-width: 0;
+        height: 72px;
+        padding: 0;
+        border: 1px dashed var(--control-border);
+        border-radius: 8px;
+        background: transparent;
+        color: var(--text);
+        font-size: 13px;
+      }
+      .cg-empty {
+        height: 72px;
+        border: 1px dashed var(--border);
+        border-radius: 8px;
       }
       #overview-panel {
         flex: 1 1 0;

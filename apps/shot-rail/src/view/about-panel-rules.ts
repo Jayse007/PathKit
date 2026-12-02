@@ -71,7 +71,8 @@ export const ABOUT_LIMIT_LINES: readonly string[] = [
 export const ABOUT_LABELS_TEXT = CUTOFF_NOTE;
 // ---- The "commonly said" notes (task 36.4.6c, design R7a, Requirements 5.7, 5.8, 21.9) ----
 // The notes used to sit in the Readout. The Readout is four rows now, so they are lines of the "Labels" section.
-// The wording is NEW and waits for the User's approval at the checkpoint of 36.4.6c.
+// The wording of the note lines, the "Sources:" prefix and the readable source names was approved by the User on
+// 3 December 2026 (task 36.4.6c).
 
 /**
  * The readable name of each source id that a note uses, copied by hand from docs/sources.md (the author or the

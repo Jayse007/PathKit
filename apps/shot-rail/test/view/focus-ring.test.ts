@@ -390,6 +390,104 @@ describe('the Readout and the About notes (task 36.4.6c)', () => {
   });
 });
 
+describe('the Camera views tiles (task 36.4.7a)', () => {
+  const css = (): string => stripComments(indexHtml);
+  const source = (file: string): string =>
+    stripComments(Object.entries(viewFiles).find(([path]) => baseName(path) === file)?.[1] ?? '');
+  const ruleBody = (selector: string): string => {
+    for (const m of css().matchAll(/([^{}]+)\{([^}]*)\}/g)) {
+      if ((m[1] ?? '').trim() === selector) return m[2] ?? '';
+    }
+    throw new Error(`no ${selector} rule in index.html`);
+  };
+
+  it('the panel and the grid set no overflow, so nothing clips the focus ring of a tile', () => {
+    expect(ruleBody('#camera-views-panel')).not.toMatch(/overflow/);
+    expect(ruleBody('#grid')).not.toMatch(/overflow/);
+  });
+
+  it('the grid is two columns of 72 px rows with a 6 px gap', () => {
+    const body = ruleBody('#grid');
+    expect(body).toMatch(/display\s*:\s*grid/);
+    expect(body).toMatch(/grid-template-columns\s*:\s*repeat\(\s*2\s*,\s*minmax\(0,\s*1fr\)\s*\)/);
+    expect(body).toMatch(/grid-auto-rows\s*:\s*72px/);
+    expect(body).toMatch(/gap\s*:\s*6px/);
+  });
+
+  it('the panel is 283 px high: 26 (padding and borders) + 28 (the header) + 229 (the grid)', () => {
+    expect(ruleBody('#camera-views-panel')).toMatch(/flex\s*:\s*0 0 auto/);
+    expect(ruleBody('#camera-views-panel h2')).toMatch(/line-height\s*:\s*20px/);
+    expect(ruleBody('#grid')).toMatch(/(?<![-\w])height\s*:\s*229px/);
+    expect(26 + 28 + 229).toBe(283);
+    // Three rows of 72 px and two gaps of 6 px fit the 229 px grid box.
+    expect(3 * 72 + 2 * 6).toBeLessThanOrEqual(229);
+  });
+
+  it('a tile is 72 px high with radius 8 and a 1 px line border; the main tile has a 2 px accent border', () => {
+    const tile = ruleBody('.cg-tile');
+    expect(tile).toMatch(/height\s*:\s*72px/);
+    expect(tile).toMatch(/border-radius\s*:\s*8px/);
+    expect(tile).toMatch(/border\s*:\s*1px solid var\(--border\)/);
+    expect(ruleBody('.cg-tile.is-main')).toMatch(/border\s*:\s*2px solid var\(--accent\)/);
+  });
+
+  it('no tile rule sets overflow', () => {
+    for (const selector of ['.cg-tile', '.cg-tile.is-main', '.cg-canvas', '.cg-caption', '.cg-badge', '.cg-add', '.cg-empty']) {
+      expect(ruleBody(selector), `${selector} sets overflow`).not.toMatch(/overflow/);
+    }
+  });
+
+  it('the picture fills the tile with object-fit: cover', () => {
+    expect(ruleBody('.cg-canvas')).toMatch(/object-fit\s*:\s*cover/);
+  });
+
+  it('the caption is the caption colour; on the main tile it is the selected tint at weight 700', () => {
+    expect(ruleBody('.cg-caption')).toMatch(/var\(--caption-bg\)/);
+    const main = ruleBody('.cg-tile.is-main .cg-caption');
+    expect(main).toMatch(/var\(--selected-tint\)/);
+    expect(main).toMatch(/font-weight\s*:\s*700/);
+  });
+
+  it('the Main badge is the gradient with the on-accent text, 12 px, 700, radius 4', () => {
+    const badge = ruleBody('.cg-badge');
+    expect(badge).toMatch(/var\(--accent-gradient\)/);
+    expect(badge).toMatch(/var\(--on-accent\)/);
+    expect(badge).toMatch(/font-size\s*:\s*12px/);
+    expect(badge).toMatch(/font-weight\s*:\s*700/);
+    expect(badge).toMatch(/border-radius\s*:\s*4px/);
+    expect(ruleBody('.cg-badge[hidden]')).toMatch(/display\s*:\s*none/);
+  });
+
+  it('the Add tile has a dashed strong border and the empty slots a dashed line border', () => {
+    expect(ruleBody('.cg-add')).toMatch(/1px dashed var\(--control-border\)/);
+    expect(ruleBody('.cg-empty')).toMatch(/1px dashed var\(--border\)/);
+  });
+
+  it('coverage-grid.ts uses the pure tile rules and the cover size, and writes no colour of its own for the tiles', () => {
+    const grid = source('coverage-grid.ts');
+    for (const name of ['tileSlots', 'tileAriaLabel', 'tileTitle', 'coverRenderSize', 'ResizeObserver']) {
+      expect(grid, `coverage-grid.ts does not use ${name}`).toContain(name);
+    }
+    for (const name of ['TILE_BORDER', 'CAPTION_BACKGROUND', 'CAPTION_TEXT_COLOUR', 'style.border']) {
+      expect(grid, `coverage-grid.ts still has ${name}`).not.toContain(name);
+    }
+    expect(grid).not.toMatch(/'#[0-9a-fA-F]{6}'/);
+  });
+
+  it('every tile and the Add tile are real buttons that Tab reaches; the empty slots are hidden from assistive technology', () => {
+    const grid = source('coverage-grid.ts');
+    expect(grid).toContain("document.createElement('button')");
+    expect(grid).toContain("'aria-hidden'");
+    expect(grid).not.toContain('tabIndex');
+    expect(grid).not.toContain('tabindex');
+  });
+
+  it('the page still has the grid and its Move-mode message', () => {
+    expect(css()).toContain('id="grid"');
+    expect(css()).toContain('id="grid-move-message"');
+  });
+});
+
 describe('severity is shown as text', () => {
   const finding = (severity: Finding['severity']): Finding => ({
     frame: 3,

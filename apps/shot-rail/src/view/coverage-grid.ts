@@ -1,59 +1,62 @@
-// Coverage_Grid view (task 32.3): one tile per camera, each showing what that camera sees, with its
-// Angle_Label and Framing_Label as text. Click or Enter on a tile makes that camera the Main_Camera
-// (through the onSelect callback). Loads Three.js, so no test imports this file. The pure rules (when to
-// redraw, the camera limit, which camera a click selects) are in coverage-grid-rules.ts.
+// Coverage_Grid view (task 32.3, restyled in task 36.4.7a: design R7): the Camera views. Six places in two columns:
+// one tile per camera, each showing what that camera sees, then the "Add camera" tile, then dashed empty slots
+// (tileSlots, coverage-grid-rules.ts). Click or Enter on a tile makes that camera the Main_Camera (through the
+// onSelect callback); the Add tile calls onAdd. Loads Three.js, so no test imports this file. The pure rules (when to
+// redraw, the camera limit, which camera a click selects, the places and the tile texts) are in coverage-grid-rules.ts,
+// the picture size in cover-size-rules.ts.
+//
+// A tile shows its camera id only (a caption strip along the bottom). The angle and framing words are in the tile's
+// accessible name and its tooltip, which the Hint line copies, and are rewritten only when a label changes.
+//
+// The look (the grid, the 72 px tiles, radius, borders, the Main badge, the caption strip, the dashed tiles) is in the
+// page CSS (.cg-*), in the palette tokens; no colour is written here for the tiles. The 3D colours below stay until
+// task 36.4.8.
 //
 // It draws with the shared auxiliary renderer (aux-renderer.ts). Straight after each tile's render the
-// image is copied into that tile's own 2D canvas with drawImage, before the next tile renders.
+// image is copied into that tile's own 2D canvas with drawImage, before the next tile renders. The canvas size is the
+// 16:9 render that covers the tile (coverRenderSize), found again when the grid changes size (ResizeObserver).
 //
-// Each tile is a real <button>, so the browser turns Enter and Space into a click and Tab reaches it.
+// Each tile is a real <button>, so the browser turns Enter and Space into a click and Tab reaches it. The Add tile is a
+// button too. The empty slots are not focusable and are hidden from assistive technology.
 // No separate key handler is added (it would fire twice).
 //
 // setLayout (after a re-bake) builds the tiles and may allocate. render (the per-frame path) creates no
 // objects, arrays, strings or closures: the OutBuffers, scratch arrays, size vector and camera are made
-// once, label text is only assigned when it changes (and is always a string that already exists).
+// once, label text is only assigned when it changes.
 
 import { Color, GridHelper, PerspectiveCamera, Scene, Vector2 } from 'three';
 import type { Material, WebGLRenderer } from 'three';
 import type { OutBuffer, Vec3 } from '../logic/pathkit.js';
-import {
-  ASPECT_RATIO,
-  DEVICE_PIXEL_RATIO_CAP,
-  FILM_GAUGE,
-  TILE_SIZE_PX,
-} from '../logic/constants.js';
+import { ASPECT_RATIO, FILM_GAUGE, TILE_SIZE_PX } from '../logic/constants.js';
 import { fieldOfViewForFocalLengthMm } from '../logic/lens.js';
+import type { AngleLabel, FramingLabel } from '../logic/labels.js';
 import type { CameraRig, RigSettings } from './camera-rig.js';
-import { selectMain, shouldRenderGrid } from './coverage-grid-rules.js';
+import { coverRenderSize } from './cover-size-rules.js';
+import { selectMain, shouldRenderGrid, tileAriaLabel, tileSlots, tileTitle } from './coverage-grid-rules.js';
 import type { GridMode } from './coverage-grid-rules.js';
+import { createLineIcon } from './icons.js';
 import { createShotMeasures, measureShot } from './shot-measures.js';
 import { createSubjectView } from './subject-view.js';
 
 // View-only values (not in the design's Named constants table).
 const NEAR_PLANE_M = 0.1;
 const FAR_PLANE_M = 1000;
-const BACKGROUND_COLOUR = 0x20242a;
+const BACKGROUND_COLOUR = 0x20242a; // the 3D colours move to the palette in task 36.4.8
 const GRID_SIZE_M = 200;
 const GRID_DIVISIONS = 100; // 2 m cells, the same ground grid as the main view
 const GRID_CENTRE_COLOUR = 0x8a93a0;
 const GRID_LINE_COLOUR = 0x4a515c;
-const TILE_GAP_PX = 8;
-const TILE_COLUMNS = 3; // 6 tiles make 2 rows of 3
-const TILE_BORDER_PX = 3;
-const TILE_BORDER_COLOUR = '#4a515c';
-const TILE_BORDER_MAIN_COLOUR = '#2ee6c4'; // the same teal as the main marker in the Stage_Overview
-const CAPTION_BACKGROUND = '#14171b';
-const CAPTION_TEXT_COLOUR = '#f2f2f2'; // on #14171b this is far above CONTRAST_MIN_RATIO
-const CAPTION_FONT = '12px system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif';
-const CAPTION_PADDING = '3px 6px';
 const MAIN_TAG_TEXT = 'Main';
+const ADD_TEXT = 'Add camera';
+const ADD_TOOLTIP = "Add a camera. It copies the main camera's placement and lens.";
+const ADD_ICON_SIZE_PX = 14;
 const RAD_TO_DEG = 180 / Math.PI;
 const NO_LABEL = ''; // before the first draw
 
 export interface CoverageGrid {
   /** Rebuild the tiles from `settings`. Call after every re-bake that succeeded. Does not draw: call render next. */
   setLayout(settings: RigSettings): void;
-  /** Mark one tile as the Main_Camera (border, "Main" tag, aria-pressed). No render. */
+  /** Mark one tile as the Main_Camera (border, "Main" badge, aria-pressed, name). No render. */
   setMain(cameraId: string): void;
   /**
    * Change one tile's lens and vertical field of view. No DOM is rebuilt and nothing is drawn: call render next.
@@ -84,14 +87,14 @@ export interface CoverageGrid {
 interface Tile {
   readonly id: string;
   readonly button: HTMLButtonElement;
+  readonly canvas: HTMLCanvasElement;
   readonly ctx: CanvasRenderingContext2D;
-  readonly angleText: HTMLElement;
-  readonly framingText: HTMLElement;
-  readonly mainTag: HTMLElement;
+  readonly badge: HTMLElement;
   lensMm: number; // changed in place by setLensMm
   verticalFovRad: number; // changed in place by setLensMm
-  lastAngle: string;
-  lastFraming: string;
+  isMain: boolean;
+  lastAngle: AngleLabel | typeof NO_LABEL;
+  lastFraming: FramingLabel | typeof NO_LABEL;
 }
 
 /** Shows a plain message in `container`, replacing its content. Text only, never markup. */
@@ -115,6 +118,7 @@ function disposeMaterial(material: Material | Material[]): void {
 /**
  * Builds the Coverage_Grid inside `container`. `auxRenderer` is the shared auxiliary renderer.
  * `onSelect` is called with the camera id when a tile is clicked or activated with Enter (or Space).
+ * `onAdd` is called when the Add tile is pressed; the caller adds the camera or says why it cannot.
  * The grid does not change the Main_Camera itself: the caller decides, then calls setMain.
  */
 export function createCoverageGrid(
@@ -122,12 +126,8 @@ export function createCoverageGrid(
   auxRenderer: WebGLRenderer,
   roadPoints: readonly Vec3[],
   onSelect: (cameraId: string) => void,
+  onAdd: () => void,
 ): CoverageGrid {
-  container.style.display = 'grid';
-  container.style.gridTemplateColumns = `repeat(${TILE_COLUMNS}, max-content)`;
-  container.style.gap = `${TILE_GAP_PX}px`;
-  container.style.alignContent = 'start';
-
   const scene = new Scene();
   const ground = new GridHelper(GRID_SIZE_M, GRID_DIVISIONS, GRID_CENTRE_COLOUR, GRID_LINE_COLOUR);
   scene.add(ground);
@@ -147,20 +147,55 @@ export function createCoverageGrid(
   const sizeScratch = new Vector2();
 
   let tiles: Tile[] = [];
-  let tileWidthPx: number = TILE_SIZE_PX.width;
+  let tileWidthPx: number = TILE_SIZE_PX.width; // the size before the first layout
   let tileHeightPx: number = TILE_SIZE_PX.height;
+  let sizeStale = true; // true until the tile box has been measured (it cannot be while the grid is hidden)
+  let lastRig: CameraRig | null = null; // the last draw, so a change of size can draw again (no object per draw)
+  let lastFrame = 0;
   let disposed = false;
 
   // One listener on the container (created once). A tile is a <button>, so Enter and Space arrive as clicks.
   container.addEventListener('click', (event: Event) => {
     const target = event.target;
     if (!(target instanceof Element)) return;
+    const add = target.closest('button[data-add]');
+    if (add !== null && container.contains(add)) {
+      onAdd();
+      return;
+    }
     const button = target.closest('button[data-camera-id]');
     if (button === null || !container.contains(button)) return;
     const id = button.getAttribute('data-camera-id');
     if (id === null) return;
     onSelect(selectMain(id));
   });
+
+  // Writes the accessible name and the tooltip of a tile. Called only when a label or the main camera changes.
+  const refreshText = (tile: Tile): void => {
+    if (tile.lastAngle === NO_LABEL || tile.lastFraming === NO_LABEL) return; // before the first draw: the id only
+    tile.button.setAttribute('aria-label', tileAriaLabel(tile.id, tile.lastAngle, tile.lastFraming, tile.isMain));
+    tile.button.title = tileTitle(tile.id, tile.lastAngle, tile.lastFraming);
+  };
+
+  // Finds the render size for the tile box (the 16:9 size that covers it) and gives it to every canvas. Returns true
+  // when the size changed. Not per frame: after the tiles are built, when the grid is shown, and on a resize.
+  const applySize = (): boolean => {
+    const first = tiles[0];
+    if (first === undefined) return false;
+    const boxWidth = first.button.clientWidth;
+    const boxHeight = first.button.clientHeight;
+    if (boxWidth <= 0 || boxHeight <= 0) return false; // hidden: measure again when shown
+    sizeStale = false;
+    const size = coverRenderSize(boxWidth, boxHeight, window.devicePixelRatio || 1);
+    if (size.width === tileWidthPx && size.height === tileHeightPx && first.canvas.width === size.width) return false;
+    tileWidthPx = size.width;
+    tileHeightPx = size.height;
+    for (const tile of tiles) {
+      tile.canvas.width = size.width; // setting the size clears the canvas: the caller draws again
+      tile.canvas.height = size.height;
+    }
+    return true;
+  };
 
   const drawTile = (rig: CameraRig, tile: Tile, displayedFrame: number): void => {
     rig.evaluate(tile.id, displayedFrame, camOut);
@@ -182,95 +217,106 @@ export function createCoverageGrid(
     // car's box covers): one shared calculation, the same one the Readout uses.
     measureShot(camOut, subjectOut, tile.verticalFovRad, measures);
     const angle = measures.angle;
-    if (angle !== tile.lastAngle) {
-      tile.angleText.textContent = angle;
-      tile.lastAngle = angle;
-    }
     const framing = measures.framing;
-    if (framing !== tile.lastFraming) {
-      tile.framingText.textContent = framing;
+    if (angle !== tile.lastAngle || framing !== tile.lastFraming) {
+      tile.lastAngle = angle;
       tile.lastFraming = framing;
+      refreshText(tile); // the name and the tooltip change only when a label does
     }
+  };
+
+  const drawAll = (rig: CameraRig, displayedFrame: number): void => {
+    subjectView.showFrame(rig, displayedFrame);
+    rig.evaluateSubject(displayedFrame, subjectOut);
+    for (let i = 0; i < tiles.length; i++) drawTile(rig, tiles[i], displayedFrame);
   };
 
   // Returns null when the browser cannot make a 2D canvas.
   const makeTile = (id: string, lensMm: number): Tile | null => {
     const canvas = document.createElement('canvas');
+    canvas.className = 'cg-canvas';
     canvas.width = tileWidthPx;
     canvas.height = tileHeightPx;
-    canvas.style.display = 'block';
-    canvas.style.width = `${TILE_SIZE_PX.width}px`;
-    canvas.style.height = `${TILE_SIZE_PX.height}px`;
     const ctx = canvas.getContext('2d');
     if (ctx === null) return null;
 
     const button = document.createElement('button');
     button.type = 'button';
+    button.className = 'cg-tile';
     button.setAttribute('data-camera-id', id);
     button.setAttribute('aria-pressed', 'false');
-    button.title = `Make ${id} the main camera`;
-    button.style.padding = '0';
-    button.style.margin = '0';
-    button.style.cursor = 'pointer';
-    button.style.background = CAPTION_BACKGROUND;
-    button.style.border = `${TILE_BORDER_PX}px solid ${TILE_BORDER_COLOUR}`;
-    button.style.font = CAPTION_FONT;
-    button.style.color = CAPTION_TEXT_COLOUR;
-    button.style.textAlign = 'left';
+    button.setAttribute('aria-label', id); // the words come with the first draw (refreshText)
+    button.title = id;
 
-    const caption = document.createElement('div');
-    caption.style.display = 'flex';
-    caption.style.flexWrap = 'wrap';
-    caption.style.gap = '4px 8px';
-    caption.style.padding = CAPTION_PADDING;
-    caption.style.background = CAPTION_BACKGROUND;
-    caption.style.color = CAPTION_TEXT_COLOUR;
-
-    const name = document.createElement('strong');
-    name.textContent = id;
-    const angleText = document.createElement('span');
-    angleText.textContent = NO_LABEL;
-    const framingText = document.createElement('span');
-    framingText.textContent = NO_LABEL;
-    const mainTag = document.createElement('span');
-    mainTag.textContent = MAIN_TAG_TEXT;
-    mainTag.style.display = 'none';
-    mainTag.style.fontWeight = 'bold';
-    caption.append(name, angleText, framingText, mainTag);
-    button.append(canvas, caption);
+    // The caption strip: the camera id only (Requirement 7.4). The words are in the name and the tooltip.
+    const caption = document.createElement('span');
+    caption.className = 'cg-caption';
+    caption.textContent = id;
+    const badge = document.createElement('span');
+    badge.className = 'cg-badge';
+    badge.textContent = MAIN_TAG_TEXT;
+    badge.hidden = true;
+    button.append(canvas, caption, badge);
 
     return {
       id,
       button,
+      canvas,
       ctx,
-      angleText,
-      framingText,
-      mainTag,
+      badge,
       lensMm,
       verticalFovRad: fieldOfViewForFocalLengthMm(lensMm).verticalDeg / RAD_TO_DEG,
+      isMain: false,
       lastAngle: NO_LABEL,
       lastFraming: NO_LABEL,
     };
   };
 
+  // The "Add camera" tile: a button like the Add chip in the left rail.
+  const makeAddTile = (): HTMLButtonElement => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'cg-add';
+    button.setAttribute('data-add', 'true');
+    button.setAttribute('aria-label', ADD_TEXT);
+    button.title = ADD_TOOLTIP;
+    const text = document.createElement('span');
+    text.textContent = ADD_TEXT;
+    button.append(createLineIcon('plus', { size: ADD_ICON_SIZE_PX }), text);
+    return button;
+  };
+
+  const makeEmptySlot = (): HTMLElement => {
+    const slot = document.createElement('div');
+    slot.className = 'cg-empty';
+    slot.setAttribute('aria-hidden', 'true');
+    return slot;
+  };
+
   const markMain = (cameraId: string): void => {
     for (const t of tiles) {
       const isMain = t.id === cameraId;
+      t.isMain = isMain;
       t.button.setAttribute('aria-pressed', isMain ? 'true' : 'false');
-      t.button.style.borderColor = isMain ? TILE_BORDER_MAIN_COLOUR : TILE_BORDER_COLOUR;
-      t.mainTag.style.display = isMain ? 'inline' : 'none';
+      t.button.classList.toggle('is-main', isMain);
+      t.badge.hidden = !isMain;
+      refreshText(t);
     }
   };
+
+  // The tile box changes size with the window or when the grid is shown. Draw the tiles again at the new size.
+  const observer = new ResizeObserver(() => {
+    if (disposed || tiles.length === 0) return;
+    if (applySize() && lastRig !== null) drawAll(lastRig, lastFrame);
+  });
+  observer.observe(container);
 
   return {
     setLayout(settings: RigSettings): void {
       subjectView.setRoad(settings.road.points); // throws before anything below changes
-      const dpr = Math.min(window.devicePixelRatio || 1, DEVICE_PIXEL_RATIO_CAP);
-      tileWidthPx = Math.round(TILE_SIZE_PX.width * dpr);
-      tileHeightPx = Math.round(TILE_SIZE_PX.height * dpr);
 
       const next: Tile[] = [];
-      const buttons: HTMLElement[] = [];
+      const items: HTMLElement[] = [];
       for (const c of settings.cameras) {
         const tile = makeTile(c.id, c.lensMm);
         if (tile === null) {
@@ -279,10 +325,15 @@ export function createCoverageGrid(
           return;
         }
         next.push(tile);
-        buttons.push(tile.button);
+        items.push(tile.button);
       }
-      container.replaceChildren(...buttons);
+      const slots = tileSlots(next.length);
+      if (slots.add) items.push(makeAddTile());
+      for (let i = 0; i < slots.empty; i++) items.push(makeEmptySlot());
+      container.replaceChildren(...items);
       tiles = next;
+      sizeStale = true;
+      applySize();
       markMain(settings.mainCameraId);
     },
     setMain(cameraId: string): void {
@@ -308,18 +359,22 @@ export function createCoverageGrid(
     ): boolean {
       if (disposed || tiles.length === 0) return false;
       if (!shouldRenderGrid(mode, changed, playing, msSinceLast)) return false;
-      subjectView.showFrame(rig, displayedFrame);
-      rig.evaluateSubject(displayedFrame, subjectOut);
-      for (let i = 0; i < tiles.length; i++) drawTile(rig, tiles[i], displayedFrame);
+      if (sizeStale) applySize(); // only until the tile box could be measured
+      lastRig = rig;
+      lastFrame = displayedFrame;
+      drawAll(rig, displayedFrame);
       return true;
     },
     setVisible(visible: boolean): void {
-      // The container's display is set inline (grid), so the hidden attribute would lose; set display itself.
-      container.style.display = visible ? 'grid' : 'none';
+      // The CSS (#grid) makes it a grid; an empty inline display gives that back, "none" hides it.
+      container.style.display = visible ? '' : 'none';
+      if (visible) sizeStale = true;
     },
     dispose(): void {
       disposed = true;
+      observer.disconnect();
       tiles = [];
+      lastRig = null;
       container.replaceChildren();
       subjectView.dispose();
       ground.geometry.dispose();

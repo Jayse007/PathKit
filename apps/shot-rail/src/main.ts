@@ -21,7 +21,7 @@ import { planMainChange } from './view/coverage-grid-rules.js';
 import type { GridMode } from './view/coverage-grid-rules.js';
 import { createControls } from './view/controls.js';
 import type { Controls } from './view/controls.js';
-import { keyHint, withKeyHint, withShotType } from './view/controls-rules.js';
+import { keyHint, withAddedCamera, withKeyHint, withShotType } from './view/controls-rules.js';
 import { createGuideToggle, createGuidesOverlay } from './view/guides-view.js';
 import { createHints } from './view/hints.js';
 import { createKeyboard } from './view/keyboard.js';
@@ -253,6 +253,17 @@ function start(): void {
     return true;
   };
 
+  // The "Add camera" tile of the Camera views (task 36.4.7a): the same rule and the same path as the Add chip in the
+  // left rail. At the limit nothing is added and the status line says why.
+  const onAddCamera = (): void => {
+    const result = withAddedCamera(current);
+    if (!result.ok) {
+      status.textContent = result.message;
+      return;
+    }
+    applySettings(result.settings, result.message);
+  };
+
   const stripBox = document.getElementById('strip');
   if (overviewBox !== null || gridBox !== null || stripBox !== null) {
     const aux = createAuxRenderer();
@@ -270,7 +281,7 @@ function start(): void {
         }
       }
       if (gridBox !== null) {
-        grid = createCoverageGrid(gridBox, aux.renderer, settings.road.points, onSelect);
+        grid = createCoverageGrid(gridBox, aux.renderer, settings.road.points, onSelect, onAddCamera);
         grid.setLayout(settings);
         grid.render(rig, timeline.frame(), mode, true, false, 0);
       }
