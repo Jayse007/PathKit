@@ -1,6 +1,18 @@
 # Build notes
 
-## Task 36.4.4: the dock (newest entry, kept at top)
+## Task 36.4.5b: Timeline transport, time pill, ruler, playhead and finding diamonds (newest entry, kept at top)
+
+- Written, not yet run by the User (waiting for the `npm.cmd test` and `npm.cmd run build` outputs). Changed: `src/view/timeline.ts` (rewritten: three round icon buttons named by `iconButtonText`, the time readout, the track with the empty filmstrip area and the scrub slider laid over it, the ruler from `rulerTicks`, the playhead with its pill from `buildTimeTexts` and `pillCentre`, labels hidden by `rulerLabelVisible`, the finding diamonds, the old bars and `MARK_COLOUR` removed), `src/view/icons.ts` (`createSolidIcon`: play, pause, step back, step forward, diamond), `src/view/timeline-rules.ts` (`buildFrameCounterTexts` removed: nothing uses it any more), `src/view/palette.ts` (`FINDING_MARK` removed), `index.html` (the Timeline CSS; no overflow rule in it), `test/view/focus-ring.test.ts` (6 new stylesheet and source checks).
+- Not measured: the real width of a ruler label and of the pill in a browser. The pure rules assume 7 px per character and a 116 px pill; see the checkpoint message for the by-hand estimate and what to read in DevTools.
+- PathKit not used.
+
+## Task 36.4.5a: the Timeline's pure rules
+
+- Done and checked by the User: `npm.cmd test` (from `apps\shot-rail`): 49 test files passed, 731 tests passed, 0 failed, 0 skipped; `npm.cmd run build`: built, 73 modules, `dist/index.html` 26.39 kB (the usual chunk-size warning). Nothing visible changed, as expected. (An earlier message of mine said 48 files expected: that was my miscount, 46 plus three new files is 49.)
+- Changed: `src/view/timeline-rules.ts` (`buildTimeTexts`, `rulerTicks`, `rulerLabelWidthPx`, `rulerLabelVisible`, `pillCentre`, `PILL_WIDTH_PX`, `RULER_LABEL_MARGIN_PX`), `src/view/shot-strip-rules.ts` (`stripChipText`), new `src/view/cover-size-rules.ts` (`coverRenderSize`), new `src/view/icon-button-rules.ts` (`iconButtonText`, `removeCameraText`), and the tests: new `timeline-rules.test.ts` (20), new `cover-size-rules.test.ts` (10), new `icon-button-rules.test.ts` (6), `shot-strip-rules.test.ts` (13). There was no old "Frame 12 of 239 (0.40 s)" test to replace (design R12 was wrong about that).
+- PathKit not used.
+
+## Task 36.4.4: the dock
 
 - Done and checked by the User: `npm.cmd test` (from `apps\shot-rail`): 46 test files passed, 688 tests passed, 0 failed, 0 skipped; `npm.cmd run build`: built, 73 modules, `dist/index.html` 26.39 kB (the usual chunk-size warning; the first attempt, `npm.cmd build`, is not an npm command and did nothing). The User looked at the dock in Zen and Chrome: the round buttons show, Capture saves a PNG, About opens and returns focus, and the rail does not scroll.
 - Changed: `index.html` (the `#dock` markup with two inline SVG icons, the CSS, the old `.field` wrappers removed), `src/view/capture.ts` and `src/view/about-panel.ts` (one line each, approved by the User: set the text only when the button has no children; the title and listener are unchanged), `test/view/focus-ring.test.ts` (3 new stylesheet checks). `icons.ts` was not touched: the one-line edits need the markup to be in the page, so the two icons are inline SVG in `index.html`.

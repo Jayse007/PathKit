@@ -1,5 +1,6 @@
-// Pure rules for the Timeline (task 34.1): the last frame of a shot, the frame counter texts, and the
-// finding marks. No Three.js, no DOM, no I/O, no clock. Frames are whole numbers.
+// Pure rules for the Timeline (task 34.1, extended in tasks 36.4.5a and 36.4.5b): the last frame of a shot, the
+// time texts, the ruler, the playhead pill and the finding marks. No Three.js, no DOM, no I/O, no clock.
+// Frames are whole numbers. (The old "Frame 12 of 239 (0.40 s)" counter text is gone: buildTimeTexts replaced it.)
 
 import { FRAME_RATE } from '../logic/constants.js';
 import { frameToSeconds, scrubToFrame } from '../logic/frame-mapper.js';
@@ -17,19 +18,6 @@ export function lastFrameOf(shotLengthFrames: number): number {
     throw new Error(`timeline: shotLengthFrames must be a whole number >= 1, got ${String(shotLengthFrames)}`);
   }
   return shotLengthFrames - 1;
-}
-
-/**
- * One counter text per frame, index = frame: "Frame 12 of 239 (0.40 s)". Built once per shot length so the
- * per-frame path only reads a string that already exists.
- */
-export function buildFrameCounterTexts(shotLengthFrames: number): string[] {
-  const last = lastFrameOf(shotLengthFrames);
-  const texts: string[] = [];
-  for (let frame = 0; frame <= last; frame++) {
-    texts.push(`Frame ${frame} of ${last} (${frameToSeconds(frame, FRAME_RATE).toFixed(2)} s)`);
-  }
-  return texts;
 }
 
 /**

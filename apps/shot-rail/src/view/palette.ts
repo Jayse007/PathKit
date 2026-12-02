@@ -109,8 +109,6 @@ export const RAIL_HEX = hexNumber(RAIL);
 
 // ---- still used by view files until their own tasks (deleted there) -----------------------------------
 
-// Findings mark on the timeline (timeline.ts MARK_COLOUR). Removed in task 36.4.5b: the diamonds use WARNING.
-export const FINDING_MARK = '#c0392b';
 // The old car (subject-view.ts). Removed in task 36.4.9c with the Spark car.
 export const CAR_BODY = '#c0392b';
 export const CAR_CABIN = '#34495e';

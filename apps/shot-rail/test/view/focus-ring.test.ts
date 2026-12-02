@@ -9,6 +9,7 @@
 import { describe, expect, it } from 'vitest';
 import { describeFinding } from '../../src/logic/findings.js';
 import type { Finding } from '../../src/logic/pathkit.js';
+import { PILL_WIDTH_PX } from '../../src/view/timeline-rules.js';
 import indexHtml from '../../index.html?raw';
 
 const viewFiles = import.meta.glob('../../src/view/*.ts', { query: '?raw', import: 'default', eager: true }) as Record<
@@ -127,6 +128,65 @@ describe('the dock (task 36.4.4)', () => {
     const dock = /#dock\s*\{([^}]*)\}/.exec(html());
     expect(dock, 'no #dock rule').not.toBeNull();
     expect(dock?.[1] ?? '').toMatch(/gap\s*:\s*22px/);
+  });
+});
+
+describe('the Timeline (task 36.4.5b)', () => {
+  const css = (): string => stripComments(indexHtml);
+  const timelineSource = (): string =>
+    stripComments(Object.entries(viewFiles).find(([path]) => baseName(path) === 'timeline.ts')?.[1] ?? '');
+
+  /** Every CSS rule whose selector names the Timeline: [selector, body]. */
+  const timelineRules = (): Array<readonly [string, string]> => {
+    const rules: Array<readonly [string, string]> = [];
+    for (const m of css().matchAll(/([^{}]+)\{([^}]*)\}/g)) {
+      const selector = (m[1] ?? '').trim();
+      if (/\.tl-|#timeline/.test(selector)) rules.push([selector, m[2] ?? '']);
+    }
+    return rules;
+  };
+  const ruleBody = (selector: string): string => {
+    const found = timelineRules().find(([s]) => s === selector);
+    if (found === undefined) throw new Error(`no ${selector} rule in index.html`);
+    return found[1];
+  };
+
+  it('no Timeline rule sets overflow, so nothing clips a focus ring or the playhead dot', () => {
+    const found = timelineRules().filter(([, body]) => /overflow/.test(body)).map(([s]) => s);
+    expect(found, `overflow in: ${found.join(', ')}`).toEqual([]);
+  });
+
+  it('the pill is as wide as PILL_WIDTH_PX, so the pure rules and the page agree', () => {
+    expect(ruleBody('.tl-pill')).toMatch(new RegExp(`width\\s*:\\s*${PILL_WIDTH_PX}px`));
+  });
+
+  it('the buttons are round: step buttons 34 px, the play button 46 px', () => {
+    expect(ruleBody('.tl-step')).toMatch(/width\s*:\s*34px/);
+    expect(ruleBody('.tl-step')).toMatch(/height\s*:\s*34px/);
+    expect(ruleBody('.tl-step')).toMatch(/border-radius\s*:\s*50%/);
+    expect(ruleBody('.tl-play')).toMatch(/width\s*:\s*46px/);
+    expect(ruleBody('.tl-play')).toMatch(/height\s*:\s*46px/);
+    expect(ruleBody('.tl-play')).toMatch(/border-radius\s*:\s*50%/);
+  });
+
+  it('the scrub input is drawn plain, never invisible with opacity or display, so its focus ring shows', () => {
+    const body = ruleBody('.tl-scrub');
+    expect(body).toMatch(/appearance\s*:\s*none/);
+    expect(body).not.toMatch(/opacity\s*:\s*0(?![.\d])/);
+    expect(body).not.toMatch(/display\s*:\s*none/);
+    expect(body).not.toMatch(/visibility\s*:\s*hidden/);
+  });
+
+  it('the finding diamonds use the warning token', () => {
+    expect(ruleBody('.tl-diamond')).toMatch(/var\(--warning\)/);
+  });
+
+  it('timeline.ts uses the pure rules and the icon names, and no longer the old counter text', () => {
+    const source = timelineSource();
+    for (const name of ['iconButtonText', 'buildTimeTexts', 'rulerTicks', 'rulerLabelVisible', 'rulerLabelWidthPx', 'pillCentre']) {
+      expect(source, `timeline.ts does not use ${name}`).toContain(name);
+    }
+    expect(source).not.toContain('buildFrameCounterTexts');
   });
 });
 
