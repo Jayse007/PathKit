@@ -8,7 +8,46 @@
 //   - lose the capital letter of the label;
 //   - give the Framing row the angle cut-offs, or drop the cut-off from a tooltip.
 import { describe, expect, it } from 'vitest';
-import { angleRowText, angleRowTooltip, framingRowText, framingRowTooltip } from '../../src/view/readout-rules.js';
+import {
+  READOUT_LABELS,
+  angleRowText,
+  angleRowTooltip,
+  fieldOfViewRowTooltip,
+  framingRowText,
+  framingRowTooltip,
+  metresText,
+} from '../../src/view/readout-rules.js';
+
+// ---- task 36.4.6c (design R7): exactly four rows, no More, no notes --------------------------------------------
+describe('the four Readout rows', () => {
+  it('the labels are Angle, Framing, Field of view and Distance, and nothing else', () => {
+    expect(READOUT_LABELS).toEqual({
+      angle: 'Angle',
+      framing: 'Framing',
+      fieldOfView: 'Field of view',
+      distance: 'Distance',
+    });
+  });
+
+  it('the Distance value is the straight-line distance in metres with one decimal', () => {
+    // 8.5 m for height 3.0 and distance 8.0: sqrt(8^2 + 3^2) = 8.544, shown as 8.5 m (85 tenths).
+    expect(metresText(85, 1)).toBe('8.5 m');
+    expect(metresText(0, 1)).toBe('0.0 m');
+  });
+
+  it('the Field of view tooltip is the explanation, the formula, then the vertical value', () => {
+    // 35 mm: horizontal 54.4, vertical 32.3 (Requirement 4.3). The argument is the vertical value in tenths.
+    expect(fieldOfViewRowTooltip(323)).toBe(
+      'How much of the scene the lens sees, as an angle. Horizontal is side to side. Vertical is top to bottom. ' +
+        "Field of view = 2 x atan(sensor size / (2 x focal length)), using this app's 36 x 20.25 mm frame. Vertical 32.3°.",
+    );
+  });
+
+  it('the Field of view tooltip follows the vertical value', () => {
+    expect(fieldOfViewRowTooltip(457)).toContain('Vertical 45.7°.');
+    expect(fieldOfViewRowTooltip(136)).toContain('Vertical 13.6°.');
+  });
+});
 
 describe('angleRowText: the label and the elevation', () => {
   // The second argument is the elevation as a whole number of tenths of a degree (valueKey(value, 1)).

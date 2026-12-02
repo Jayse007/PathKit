@@ -364,7 +364,7 @@
         min-width: 0;
       }
       /* The right rail: Camera views (natural height), Stage overview (the rest, 96 px at least) and Readout.
-         The Readout gives up height first and scrolls inside itself until it is restyled (36.4.6, 36.4.7). */
+         The Readout is 150 px (36.4.6c). Camera views keep their natural height until 36.4.7a sets it to 283. */
       #right-rail {
         display: flex;
         flex-direction: column;
@@ -381,10 +381,35 @@
         min-height: 96px;
         overflow-y: auto;
       }
+      /* The Readout (task 36.4.6c, design R7): 150 px high, four rows, no overflow rule at all, so nothing can clip
+         the focus ring of a value. 150 - 26 (padding and borders) - 28 (the header and its margin) leaves 96 px for
+         four rows of 20 px and three gaps of 4 px (92 px). */
       #readout-column {
-        flex: 0 1 auto;
+        flex: 0 0 150px;
         min-height: 0;
-        overflow-y: auto;
+      }
+      .ro-list {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        margin: 0;
+      }
+      .ro-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        height: 20px;
+        line-height: 20px;
+      }
+      .ro-label {
+        color: var(--text-muted);
+      }
+      .ro-value {
+        margin: 0;
+        text-align: right;
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
       }
       /* The Timeline panel is --timeline-h high (the filmstrip height plus 42): 1 px border, 12 px padding above, the
          filmstrip, the 22 px ruler, 6 px below. No overflow rule anywhere in the Timeline, so nothing clips a focus

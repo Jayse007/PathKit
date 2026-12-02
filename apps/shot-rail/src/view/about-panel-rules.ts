@@ -10,7 +10,9 @@
 // - All text in this file was approved by the User on 28 November 2026 (task 42.3).
 
 import { SENSOR_WIDTH_MM } from '../logic/constants.js';
-import { CUTOFF_NOTE } from '../logic/term-text.js';
+import type { AngleLabel } from '../logic/labels.js';
+import { ANGLE_NOTES, CUTOFF_NOTE } from '../logic/term-text.js';
+import type { TermLine } from '../logic/term-text.js';
 
 /** One block of the About text. `list` shows the lines as a bulleted list, `paragraphs` as paragraphs. */
 export interface AboutSection {
@@ -67,6 +69,59 @@ export const ABOUT_LIMIT_LINES: readonly string[] = [
 // ---- Labels, sources, third-party software, keys ----
 /** The label cut-offs note, reused from term-text.ts so the two places cannot disagree. */
 export const ABOUT_LABELS_TEXT = CUTOFF_NOTE;
+// ---- The "commonly said" notes (task 36.4.6c, design R7a, Requirements 5.7, 5.8, 21.9) ----
+// The notes used to sit in the Readout. The Readout is four rows now, so they are lines of the "Labels" section.
+// The wording is NEW and waits for the User's approval at the checkpoint of 36.4.6c.
+
+/**
+ * The readable name of each source id that a note uses, copied by hand from docs/sources.md (the author or the
+ * publisher as written there). A test checks that every name appears in that file, so a name cannot drift.
+ * A source with two parts has two names, shown in this order.
+ */
+export const SOURCE_NAMES = {
+  'effects-low-angle': ['Wikipedia, "Low-angle shot"', 'Tamara Perkins'],
+  'effects-reid-sanders': ['Darren R. Reid and Brett Sanders'],
+  'effects-bowen-thompson': ['Christopher J. Bowen and Roy Thompson'],
+} as const satisfies Readonly<Record<string, readonly string[]>>;
+
+const SOURCES_PREFIX = 'Sources: ';
+const SOURCE_NAME_SEPARATOR = '; ';
+const NOTE_SEPARATOR = ' \u00b7 '; // a middle dot between the angle label and the note, as in the Readout rows
+
+/**
+ * "Sources: name; name." for a note, in the order of its source ids. Throws an Error that names an id which has no
+ * readable name (so an id is never shown to the User), and one for a note with no source at all.
+ */
+export function noteSourcesText(note: TermLine): string {
+  if (note.sourceIds.length === 0) throw new Error('noteSourcesText: the note has no source ids');
+  const names: string[] = [];
+  for (const id of note.sourceIds) {
+    const found = (SOURCE_NAMES as Readonly<Record<string, readonly string[] | undefined>>)[id];
+    if (found === undefined) throw new Error(`noteSourcesText: no readable name for source id "${id}"`);
+    names.push(...found);
+  }
+  return `${SOURCES_PREFIX}${names.join(SOURCE_NAME_SEPARATOR)}.`;
+}
+
+/** The angle labels in the order the notes are shown. */
+const NOTE_ANGLE_ORDER: readonly AngleLabel[] = ['low angle', 'eye level', 'high angle', 'overhead'];
+
+const capitalised = (text: string): string => text.charAt(0).toUpperCase() + text.slice(1);
+
+/** The sentence for an angle label that has no note. Built from the label, so it appears only for such a label. */
+const noNoteLine = (label: AngleLabel): string => `${capitalised(label)}: no note, because no usable source was found.`;
+
+/**
+ * One line for each angle label: "Low angle · Commonly said: ... Sources: ...", or the no-note sentence for a label
+ * with no entry in ANGLE_NOTES (overhead). The note text starts with "Commonly said" (term-text.ts), so a note is
+ * never shown as fact (Requirement 5.7). Built once.
+ */
+export const ABOUT_NOTE_LINES: readonly string[] = NOTE_ANGLE_ORDER.map((label) => {
+  const note = ANGLE_NOTES[label];
+  if (note === undefined) return noNoteLine(label);
+  return `${capitalised(label)}${NOTE_SEPARATOR}${note.text} ${noteSourcesText(note)}`;
+});
+
 /** From THIRD_PARTY.md, "Facts and sources". Wording approved by the User, 28 November 2026. */
 export const ABOUT_SOURCES_TEXT =
   "The explanation texts paraphrase the pages listed in docs/sources.md in the project's repository. No text, image, font or data from those pages is copied into the app.";
@@ -110,7 +165,7 @@ export const ABOUT_KEYS_HEADING = 'Keys';
 /** The sections in the order they are shown. */
 export const ABOUT_SECTIONS: readonly AboutSection[] = [
   { id: 'about-limits', heading: ABOUT_LIMITS_HEADING, kind: 'list', intro: '', lines: ABOUT_LIMIT_LINES },
-  { id: 'about-labels', heading: ABOUT_LABELS_HEADING, kind: 'paragraphs', intro: '', lines: [ABOUT_LABELS_TEXT] },
+  { id: 'about-labels', heading: ABOUT_LABELS_HEADING, kind: 'paragraphs', intro: '', lines: [ABOUT_LABELS_TEXT, ...ABOUT_NOTE_LINES] },
   { id: 'about-sources', heading: ABOUT_SOURCES_HEADING, kind: 'paragraphs', intro: '', lines: [ABOUT_SOURCES_TEXT] },
   {
     id: 'about-third-party',

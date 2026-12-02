@@ -18,7 +18,7 @@ Every "commonly said" note about an angle needs an entry here: claim, source, da
 
 ## Notes shown in the app
 
-Checked in task 52.1 against `src/logic/term-text.ts` (`ANGLE_NOTES`). These are the only "commonly said" notes in the app. The Readout shows them (`src/view/readout.ts`) and does not rewrite them.
+Checked in task 52.1 against `src/logic/term-text.ts` (`ANGLE_NOTES`). These are the only "commonly said" notes in the app. The About panel shows them (`src/view/about-panel-rules.ts`, built from `ANGLE_NOTES` with the readable source names of `SOURCE_NAMES`, each name copied from the rows above) and does not rewrite them. The Readout shows no note.
 
 | Angle | Note shown | Rows above |
 | --- | --- | --- |

@@ -1,10 +1,17 @@
 # Build notes
 
-## Task 36.4.6b: the Status_Block, hover Hint, Motion_Check_Button and popover (newest entry, kept at top)
+## Task 36.4.6c: the four-row Readout and the About notes (newest entry, kept at top)
 
-- Written, not run. Nothing here has been run by the User yet.
+- Written, not run. Nothing here has been run by the User yet. Expected: 51 test files, 809 tests (785 + 14 About notes + 4 Readout + 6 stylesheet and source checks).
+- Changed: `src/view/readout.ts` (rewritten: four rows, no More, no note, no sources, no cut-off sentence), `src/view/readout-rules.ts` (`READOUT_LABELS` has four entries; `fieldOfViewRowTooltip` added; `sourceLine` and `SOURCE_PREFIX` removed), `src/view/about-panel-rules.ts` (`SOURCE_NAMES`, `noteSourcesText`, `ABOUT_NOTE_LINES`; the Labels section lists the cut-off sentence and then the four note lines), `docs/sources.md` ("Notes shown in the app" now says the About panel shows them), `index.html` (`#readout-column` 150 px with no overflow, `.ro-*` rules), tests in `test/view/about-panel-rules.test.ts`, `readout-rules.test.ts` and `focus-ring.test.ts`.
+- The new About wording waits for the User's approval (see the checkpoint message).
+- PathKit not used.
+
+## Task 36.4.6b: the Status_Block, hover Hint, Motion_Check_Button and popover
+
+- Done and checked by the User: `npm.cmd test` (from `apps\shot-rail`): 51 test files, 785 tests passed, 0 failed, 0 skipped; `npm.cmd run build`: built, 76 modules, `dist/index.html` 37.77 kB (the usual chunk-size warning). An independent run found 51 files, 785 tests, tsc clean and the build OK. In a browser the popover opens, closes on Esc, outside click and Tab out, and a row sends its frame to the Timeline.
+- Ruling (User): the Distance chip keeps the accessible name "Horizontal distance (m)" with the visible label "Distance (m)". The visible label is contained in the name ("label in name"), and the name tells a screen-reader user this is not the straight-line distance in the Readout. Requirement 7.3 question closed.
 - Changed: `src/view/motion-check.ts` (rewritten: the 28 px button from `motionCheckButtonState` with `aria-expanded` and `aria-controls`, the popover with a row per finding, Esc in the capture phase with `preventDefault` and `stopPropagation`, an outside `pointerdown` closes it, Tab out closes it, a visually hidden `role="status"` text rewritten only when the rows change; the old list, its heading and `aria-live` are gone; `label.textContent = row.severityLabel` kept), `src/view/layout.ts` (`pointerover` and `pointerout` listeners for the hover Hint; touch ignored), `src/view/icons.ts` (chevron), `index.html` (the Status_Block as a flex row with `#motion-check-box`, the `.mc-*` CSS; `#status-line` no longer has `overflow-y: auto`), `src/main.ts` (the container is `#motion-check-box`), `test/view/focus-ring.test.ts` (9 new stylesheet and source checks, written first).
-- Expected counts: 51 test files, about 785 tests.
 - PathKit not used.
 
 ## Task 36.4.6a: the pure rules for the Motion_Check_Button and the Readout rows

@@ -335,6 +335,61 @@ describe('the Status_Block and the Motion_Check_Button (task 36.4.6b)', () => {
   });
 });
 
+describe('the Readout and the About notes (task 36.4.6c)', () => {
+  const css = (): string => stripComments(indexHtml);
+  const source = (file: string): string =>
+    stripComments(Object.entries(viewFiles).find(([path]) => baseName(path) === file)?.[1] ?? '');
+  const ruleBody = (selector: string): string => {
+    for (const m of css().matchAll(/([^{}]+)\{([^}]*)\}/g)) {
+      if ((m[1] ?? '').trim() === selector) return m[2] ?? '';
+    }
+    throw new Error(`no ${selector} rule in index.html`);
+  };
+
+  it('the Readout panel is 150 px high and sets no overflow, so nothing clips the focus ring of a value', () => {
+    const body = ruleBody('#readout-column');
+    expect(body).toMatch(/flex\s*:\s*0 0 150px/);
+    expect(body).not.toMatch(/overflow/);
+  });
+
+  it('each row is a flex row with a muted label at the left and the value at the right', () => {
+    expect(ruleBody('.ro-row')).toMatch(/display\s*:\s*flex/);
+    expect(ruleBody('.ro-row')).toMatch(/justify-content\s*:\s*space-between/);
+    expect(ruleBody('.ro-row')).not.toMatch(/overflow/);
+    expect(ruleBody('.ro-label')).toMatch(/color\s*:\s*var\(--text-muted\)/);
+  });
+
+  it('four rows of 20 px with a 4 px gap fit the 150 px panel (the 96 px left after the panel and its header)', () => {
+    // 150 - 26 (padding 12 + 12 and the 1 px borders) - 28 (the header: 20 high and 8 below) = 96; 4 x 20 + 3 x 4 = 92.
+    expect(ruleBody('.ro-row')).toMatch(/height\s*:\s*20px/);
+    expect(ruleBody('.ro-list')).toMatch(/gap\s*:\s*4px/);
+    expect(4 * 20 + 3 * 4).toBeLessThanOrEqual(150 - 26 - 28);
+  });
+
+  it('readout.ts builds the four rows from the pure row texts and keeps each value focusable', () => {
+    const readout = source('readout.ts');
+    for (const name of ['angleRowText', 'framingRowText', 'fieldOfViewRowTooltip', 'angleRowTooltip', 'framingRowTooltip', 'tabIndex = 0']) {
+      expect(readout, `readout.ts does not use ${name}`).toContain(name);
+    }
+  });
+
+  it('readout.ts shows no note, no source, no cut-off sentence, no More button and no live region', () => {
+    const readout = source('readout.ts');
+    for (const name of ['ANGLE_NOTES', 'CUTOFF_NOTE', 'sourceLine', 'noteBox', 'More', 'aria-live']) {
+      expect(readout, `readout.ts still has ${name}`).not.toContain(name);
+    }
+  });
+
+  it('the page uses no outside stylesheet, font, image or script', () => {
+    const page = css();
+    expect(page).not.toContain('@import');
+    expect(page).not.toContain('url(');
+    expect(page).not.toMatch(/<link\b/);
+    expect(page).not.toMatch(/<img\b/);
+    expect(page).not.toMatch(/src="https?:/);
+  });
+});
+
 describe('severity is shown as text', () => {
   const finding = (severity: Finding['severity']): Finding => ({
     frame: 3,

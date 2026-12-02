@@ -1,48 +1,45 @@
-// Readout (task 38.1): the right-hand column. It shows, for the main camera at the displayed frame, the
-// Angle_Label, the elevation behind it, the Framing_Label, the fill behind it, the horizontal and vertical
-// field of view, and the horizontal and straight-line distance to the subject. Everything is read-only text.
+// Readout (task 38.1, four rows since task 36.4.6c, design R7): the right-hand column. It shows, for the main
+// camera at the displayed frame, exactly four rows, each with a muted label at the left and the value at the right:
+//   Angle          the Angle_Label and the elevation, "High angle · 20.6°"
+//   Framing        the Framing_Label and the fill, "Medium · 56%"
+//   Field of view  the horizontal field of view, "54.4°" (the vertical one is in the row's tooltip)
+//   Distance       the Straight_Line_Distance, "8.5 m"
+// Everything is read-only text. There is no "More" button: the "commonly said" notes, their sources and the cut-off
+// sentence are in the About panel (about-panel-rules.ts).
 //
 // It touches the DOM, so no test imports this file. The numbers and labels come from shot-measures.ts, the
 // same calculation the Coverage_Grid tile captions use, so the two always agree. Formatting and wording
-// helpers are in readout-rules.ts (pure). Every explanation, cut-off text and "commonly said" note is read
-// from ../logic/term-text.ts and is not rewritten here.
+// helpers are in readout-rules.ts (pure). Every explanation and cut-off text is read from ../logic/term-text.ts
+// and is not rewritten here.
 //
-// Findings of the motion check are not shown here: the Timeline marks them (task 34.1) and the motion check
-// list (task 39) will list them.
+// Findings of the motion check are not shown here: the Timeline marks them and the Motion_Check_Button lists them.
 //
 // Per frame: show() makes no objects, arrays or closures. Each number is rounded to its shown decimals and
 // the text is built and assigned only when that rounded number changed. The field of view is computed only
-// when the lens changed. Labels, their hover lines, cut-offs and the note are written only when the label
-// changed (a rare event, so those few strings may be created then).
+// when the lens changed. A row's tooltip is written only when its label changed (a rare event, so those few
+// strings may be created then).
 //
-// No aria-live: the values change up to 30 times a second while playing, and a live region would announce
-// each change. Each value is focusable (Tab) so keyboard users get its explanation in the hint line.
+// The values change up to 30 times a second while playing, so none of them is a live region. Each value is
+// focusable (Tab) so keyboard users get its explanation in the hint line.
 
 import { fieldOfViewForFocalLengthMm } from '../logic/lens.js';
 import type { OutBuffer } from '../logic/pathkit.js';
-import {
-  ANGLE_NOTES,
-  ANGLE_TERMS,
-  CUTOFF_NOTE,
-  FRAMING_TERMS,
-  MEASURE_TERMS,
-  angleCutoffText,
-  framingCutoffText,
-} from '../logic/term-text.js';
+import { MEASURE_TERMS } from '../logic/term-text.js';
 import type { CameraRig } from './camera-rig.js';
 import { setRegionEmpty } from './layout.js';
 import {
   DISTANCE_DECIMALS,
   ELEVATION_DECIMALS,
   FIELD_OF_VIEW_DECIMALS,
-  FIELD_OF_VIEW_TITLE,
   FILL_DECIMALS,
   READOUT_LABELS,
-  cutoffLine,
+  angleRowText,
+  angleRowTooltip,
   degreesText,
+  fieldOfViewRowTooltip,
+  framingRowText,
+  framingRowTooltip,
   metresText,
-  percentText,
-  sourceLine,
   valueKey,
 } from './readout-rules.js';
 import { createShotMeasures, measureShot } from './shot-measures.js';
@@ -52,9 +49,6 @@ const EMPTY_REGION_ID = 'readout-empty';
 const RAD_TO_DEG = 180 / Math.PI;
 const NO_KEY = Number.NaN; // never equal to a real key, so the first show writes every value
 const NO_TEXT = '';
-const ROW_GAP_PX = 8;
-const CUTOFF_GAP_PX = 8;
-const MUTED_COLOUR = 'var(--text-muted)';
 
 export interface Readout {
   /**
@@ -68,7 +62,7 @@ export interface Readout {
 interface Row {
   /** The element that carries the hover line (its `title`). */
   readonly row: HTMLElement;
-  /** The value text. Focusable, so the hint line shows the row's line on keyboard focus. */
+  /** The value text. Its parent is focusable, so the hint line shows the row's line on keyboard focus. */
   readonly value: HTMLElement;
 }
 
@@ -80,67 +74,33 @@ export function createReadout(container: HTMLElement | null): Readout | null {
   if (container === null) return null;
 
   const list = document.createElement('dl');
-  list.style.margin = '0';
+  list.className = 'ro-list';
 
-  // A row is `dt` (plain label) and `dd` (value, with an optional cut-off beside it), inside one div that
-  // carries the title. The div is the nearest titled ancestor of the focused value.
-  const makeRow = (label: string, title: string, cutoff: HTMLElement | null): Row => {
+  // A row is `dt` (muted label, left) and `dd` (value, right, focusable) inside one div that carries the title.
+  // The div is the nearest titled ancestor of the focused value.
+  const makeRow = (label: string, title: string): Row => {
     const row = document.createElement('div');
+    row.className = 'ro-row';
     row.title = title;
-    row.style.marginBottom = `${ROW_GAP_PX}px`;
     const term = document.createElement('dt');
+    term.className = 'ro-label';
     term.textContent = label;
-    term.style.color = MUTED_COLOUR;
     const value = document.createElement('dd');
-    value.style.margin = '0';
+    value.className = 'ro-value';
     value.tabIndex = 0;
     const valueText = document.createElement('span');
     value.append(valueText);
-    if (cutoff !== null) {
-      cutoff.style.color = MUTED_COLOUR;
-      cutoff.style.marginLeft = `${CUTOFF_GAP_PX}px`;
-      value.append(cutoff);
-    }
     row.append(term, value);
     list.append(row);
     return { row, value: valueText };
   };
 
-  const angleCutoff = document.createElement('span');
-  const framingCutoff = document.createElement('span');
-  const angleRow = makeRow(READOUT_LABELS.angle, NO_TEXT, angleCutoff);
-  const elevationRow = makeRow(READOUT_LABELS.elevation, MEASURE_TERMS.elevation.text, null);
-  const framingRow = makeRow(READOUT_LABELS.framing, NO_TEXT, framingCutoff);
-  const fillRow = makeRow(READOUT_LABELS.fill, MEASURE_TERMS.fill.text, null);
-  const horizontalFovRow = makeRow(READOUT_LABELS.horizontalFieldOfView, FIELD_OF_VIEW_TITLE, null);
-  const verticalFovRow = makeRow(READOUT_LABELS.verticalFieldOfView, FIELD_OF_VIEW_TITLE, null);
-  const horizontalDistanceRow = makeRow(
-    READOUT_LABELS.horizontalDistance,
-    MEASURE_TERMS.horizontalDistance.text,
-    null,
-  );
-  const straightLineDistanceRow = makeRow(
-    READOUT_LABELS.straightLineDistance,
-    MEASURE_TERMS.straightLineDistance.text,
-    null,
-  );
+  const angleRow = makeRow(READOUT_LABELS.angle, NO_TEXT);
+  const framingRow = makeRow(READOUT_LABELS.framing, NO_TEXT);
+  const fieldOfViewRow = makeRow(READOUT_LABELS.fieldOfView, NO_TEXT);
+  const distanceRow = makeRow(READOUT_LABELS.distance, MEASURE_TERMS.straightLineDistance.text);
 
-  // The "commonly said" note for the current angle. Hidden when the angle has none (overhead).
-  const noteBox = document.createElement('p');
-  noteBox.hidden = true;
-  noteBox.style.margin = `0 0 ${ROW_GAP_PX}px`;
-  const noteText = document.createElement('span');
-  const noteSource = document.createElement('span');
-  noteSource.style.display = 'block';
-  noteSource.style.color = MUTED_COLOUR;
-  noteBox.append(noteText, noteSource);
-
-  const cutoffNote = document.createElement('p');
-  cutoffNote.textContent = CUTOFF_NOTE;
-  cutoffNote.style.margin = '0';
-  cutoffNote.style.color = MUTED_COLOUR;
-
-  container.append(list, noteBox, cutoffNote);
+  container.append(list);
   setRegionEmpty(EMPTY_REGION_ID, false);
 
   // Scratch and last-shown state, made once.
@@ -153,7 +113,6 @@ export function createReadout(container: HTMLElement | null): Readout | null {
   let lastFraming = NO_TEXT;
   let lastElevationKey = NO_KEY;
   let lastFillKey = NO_KEY;
-  let lastHorizontalKey = NO_KEY;
   let lastStraightKey = NO_KEY;
 
   return {
@@ -162,14 +121,11 @@ export function createReadout(container: HTMLElement | null): Readout | null {
         // Lens changes only: the object this makes is not a per-frame cost.
         const fov = fieldOfViewForFocalLengthMm(lensMm); // throws for a bad lens, before anything changes
         verticalFovRad = fov.verticalDeg / RAD_TO_DEG;
-        horizontalFovRow.value.textContent = degreesText(
+        fieldOfViewRow.value.textContent = degreesText(
           valueKey(fov.horizontalDeg, FIELD_OF_VIEW_DECIMALS),
           FIELD_OF_VIEW_DECIMALS,
         );
-        verticalFovRow.value.textContent = degreesText(
-          valueKey(fov.verticalDeg, FIELD_OF_VIEW_DECIMALS),
-          FIELD_OF_VIEW_DECIMALS,
-        );
+        fieldOfViewRow.row.title = fieldOfViewRowTooltip(valueKey(fov.verticalDeg, FIELD_OF_VIEW_DECIMALS));
         lastLensMm = lensMm;
       }
 
@@ -177,50 +133,28 @@ export function createReadout(container: HTMLElement | null): Readout | null {
       rig.evaluateSubject(displayedFrame, subjectOut);
       measureShot(camOut, subjectOut, verticalFovRad, measures);
 
+      // The Angle row: the text changes when the label or the shown elevation changes; the tooltip when the label does.
       const angle = measures.angle;
-      if (angle !== lastAngle) {
-        angleRow.value.textContent = angle;
-        angleCutoff.textContent = cutoffLine(angleCutoffText(angle));
-        angleRow.row.title = ANGLE_TERMS[angle].text;
-        const note = ANGLE_NOTES[angle];
-        if (note === undefined) {
-          noteText.textContent = NO_TEXT;
-          noteSource.textContent = NO_TEXT;
-          noteBox.hidden = true;
-        } else {
-          noteText.textContent = note.text;
-          noteSource.textContent = sourceLine(note);
-          noteBox.hidden = false;
-        }
+      const elevationKey = valueKey(measures.elevationDeg, ELEVATION_DECIMALS);
+      if (angle !== lastAngle || elevationKey !== lastElevationKey) {
+        angleRow.value.textContent = angleRowText(angle, elevationKey);
+        if (angle !== lastAngle) angleRow.row.title = angleRowTooltip(angle);
         lastAngle = angle;
+        lastElevationKey = elevationKey;
       }
 
       const framing = measures.framing;
-      if (framing !== lastFraming) {
-        framingRow.value.textContent = framing;
-        framingCutoff.textContent = cutoffLine(framingCutoffText(framing));
-        framingRow.row.title = FRAMING_TERMS[framing].text;
-        lastFraming = framing;
-      }
-
-      const elevationKey = valueKey(measures.elevationDeg, ELEVATION_DECIMALS);
-      if (elevationKey !== lastElevationKey) {
-        elevationRow.value.textContent = degreesText(elevationKey, ELEVATION_DECIMALS);
-        lastElevationKey = elevationKey;
-      }
       const fillKey = valueKey(measures.fillPercent, FILL_DECIMALS);
-      if (fillKey !== lastFillKey) {
-        fillRow.value.textContent = percentText(fillKey, FILL_DECIMALS);
+      if (framing !== lastFraming || fillKey !== lastFillKey) {
+        framingRow.value.textContent = framingRowText(framing, fillKey);
+        if (framing !== lastFraming) framingRow.row.title = framingRowTooltip(framing);
+        lastFraming = framing;
         lastFillKey = fillKey;
       }
-      const horizontalKey = valueKey(measures.horizontalDistanceM, DISTANCE_DECIMALS);
-      if (horizontalKey !== lastHorizontalKey) {
-        horizontalDistanceRow.value.textContent = metresText(horizontalKey, DISTANCE_DECIMALS);
-        lastHorizontalKey = horizontalKey;
-      }
+
       const straightKey = valueKey(measures.straightLineDistanceM, DISTANCE_DECIMALS);
       if (straightKey !== lastStraightKey) {
-        straightLineDistanceRow.value.textContent = metresText(straightKey, DISTANCE_DECIMALS);
+        distanceRow.value.textContent = metresText(straightKey, DISTANCE_DECIMALS);
         lastStraightKey = straightKey;
       }
     },

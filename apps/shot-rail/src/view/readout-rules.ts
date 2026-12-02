@@ -1,7 +1,7 @@
-// Readout rules (task 38.1): pure data and formatting for the Readout. No DOM, no Three.js, no clock,
-// so a test may import it. Every explanation, cut-off text and "commonly said" note comes from
-// ../logic/term-text.ts. The only wording written here is the plain row labels, the two small prefixes
-// ("Cut-off", "Source") and the units, listed below.
+// Readout rules (task 38.1, rewritten in 36.4.6c): pure data and formatting for the Readout's four rows. No DOM,
+// no Three.js, no clock, so a test may import it. Every explanation and cut-off text comes from
+// ../logic/term-text.ts. The only wording written here is the four row labels, the small prefixes ("Cut-off",
+// "Vertical") and the units, listed below. The "commonly said" notes are in the About panel (about-panel-rules.ts).
 
 import type { AngleLabel, FramingLabel } from '../logic/labels.js';
 import {
@@ -11,7 +11,6 @@ import {
   angleCutoffText,
   framingCutoffText,
 } from '../logic/term-text.js';
-import type { TermLine } from '../logic/term-text.js';
 
 // Decimal places shown at the UI (values are kept at full precision inside).
 export const ELEVATION_DECIMALS = 1; // degrees
@@ -19,24 +18,20 @@ export const FILL_DECIMALS = 0; // percent
 export const FIELD_OF_VIEW_DECIMALS = 1; // degrees
 export const DISTANCE_DECIMALS = 1; // metres
 
-// Plain labels. These rows have no term line of their own for the label, so the label is plain.
+// The four rows (design R7). The Angle row also holds the elevation, the Framing row the fill, the Field of view row
+// the horizontal value (the vertical one is in its tooltip) and the Distance row the Straight_Line_Distance.
 export const READOUT_LABELS = {
   angle: 'Angle',
-  elevation: 'Elevation',
   framing: 'Framing',
-  fill: 'Fill',
-  horizontalFieldOfView: 'Horizontal field of view',
-  verticalFieldOfView: 'Vertical field of view',
-  horizontalDistance: 'Horizontal distance',
-  straightLineDistance: 'Straight-line distance',
+  fieldOfView: 'Field of view',
+  distance: 'Distance',
 } as const;
 
 export const CUTOFF_PREFIX = 'Cut-off: ';
-export const SOURCE_PREFIX = 'Source: ';
+const VERTICAL_PREFIX = 'Vertical ';
 const DEGREE_UNIT = '°';
 const PERCENT_UNIT = '%';
 const METRE_UNIT = ' m';
-const SOURCE_SEPARATOR = ', ';
 
 /**
  * The hover and focus line for the field of view rows: the term line, then the formula line.
@@ -109,7 +104,11 @@ export function cutoffLine(cutoff: string): string {
   return `${CUTOFF_PREFIX}${cutoff}`;
 }
 
-/** "Source: id, id" for a note. The ids are rows of docs/sources.md. */
-export function sourceLine(line: TermLine): string {
-  return `${SOURCE_PREFIX}${line.sourceIds.join(SOURCE_SEPARATOR)}`;
+/**
+ * The tooltip of the Field of view row (design R7): the field-of-view explanation and its formula, then the vertical
+ * value, for example "... Vertical 32.3°." `verticalKey` is the vertical field of view as a whole number of tenths of a
+ * degree (valueKey(verticalDeg, FIELD_OF_VIEW_DECIMALS)). It changes only when the lens changes.
+ */
+export function fieldOfViewRowTooltip(verticalKey: number): string {
+  return `${FIELD_OF_VIEW_TITLE} ${VERTICAL_PREFIX}${degreesText(verticalKey, FIELD_OF_VIEW_DECIMALS)}.`;
 }
