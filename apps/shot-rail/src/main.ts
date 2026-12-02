@@ -3,13 +3,13 @@
 // The Timeline decides which displayed frame is shown; the main view, the car, the overview and the grid
 // all follow it.
 
-import { LENS_KEY_STEP_RATIO, LENS_PRESETS_MM } from './logic/constants.js';
+import { LENS_KEY_STEP_RATIO } from './logic/constants.js';
 import { customShotName } from './logic/capture-name.js';
 import { DEFAULT_ROAD_POINTS } from './logic/default-road.js';
-import { lensAfterWheel, presetOf, stepLens } from './logic/lens-zoom.js';
+import { lensAfterWheel, stepLens } from './logic/lens-zoom.js';
 import { motionCheckFailureOf } from './logic/motion-check-model.js';
 import { SAMPLE_SHOTS } from './logic/samples.js';
-import { LENS_TERMS, MEASURE_TERMS } from './logic/term-text.js';
+import { MEASURE_TERMS } from './logic/term-text.js';
 import { createAboutPanel } from './view/about-panel.js';
 import { createCapture } from './view/capture.js';
 import { CameraRig } from './view/camera-rig.js';
@@ -57,31 +57,17 @@ function start(): void {
   const aboutPanel = createAboutPanel();
   const stage = document.getElementById('stage');
   const timelineBox = document.getElementById('timeline');
-  const lensSelect = document.getElementById('lens') as HTMLSelectElement | null;
   const status = document.getElementById('status');
-  if (stage === null || timelineBox === null || lensSelect === null || status === null) {
-    throw new Error('index.html is missing #stage, #timeline, #lens or #status');
+  if (stage === null || timelineBox === null || status === null) {
+    throw new Error('index.html is missing #stage, #timeline or #status');
   }
 
   // The app starts with the first sample (task 40.1): one camera, the main camera, paused at frame 0.
   const sample = SAMPLE_SHOTS[STARTUP_SAMPLE_INDEX];
   const settings: RigSettings = sampleToSettings(sample, DEFAULT_ROAD_POINTS, 'car');
 
-  for (const mm of LENS_PRESETS_MM) {
-    const option = document.createElement('option');
-    option.value = String(mm);
-    option.textContent = `${mm} mm`;
-    const lensLine = LENS_TERMS[mm];
-    if (lensLine !== undefined) option.title = lensLine.text;
-    option.selected = mm === sample.placement.lensMm;
-    lensSelect.appendChild(option);
-  }
-
   const view = createMainView(stage);
-  if (view === null) {
-    lensSelect.disabled = true;
-    return;
-  }
+  if (view === null) return;
 
   const guidesBox = document.getElementById('guides');
   if (guidesBox !== null) {
@@ -105,7 +91,6 @@ function start(): void {
   const outcome = rig.tick();
   if (outcome === null || !outcome.ok) {
     status.textContent = `The camera move could not be built: ${outcome?.message ?? 'no settings'}`;
-    lensSelect.disabled = true;
     return;
   }
 
@@ -170,8 +155,8 @@ function start(): void {
 
   // Applies a lens to the main camera: the view, `current` (a new camera object; the rig's settings are not
   // touched and nothing is re-baked, because the lens does not change the move), the grid tile, and the lens
-  // menu. A lens that is not a preset shows a disabled "Custom (N mm)" option, created once and reused.
-  let customOption: HTMLOptionElement | null = null;
+  // controls (the preset squares and the slider). A lens that is not a preset shows "Custom · N mm" beside the
+  // Lens header.
   const applyMainLens = (mm: number): void => {
     const mainId = current.mainCameraId;
     view.setLensMm(mm);
@@ -189,22 +174,8 @@ function start(): void {
     // Every shot, main camera and lens change comes through here (applySettings, onSelect, the lens menu,
     // the slider, the wheel and the keys), so this is the only place the Shot_Strip is redrawn after its first draw.
     if (strip !== null) strip.render(rig, mainId, mm, current.shotLengthFrames);
+    // The preset squares, the "Custom · N mm" text and the slider are shown by the controls (36.4.3b).
     if (controls !== null) controls.setLens(mm);
-    const preset = presetOf(mm);
-    if (preset !== null) {
-      lensSelect.value = String(preset);
-      if (customOption !== null) customOption.hidden = true;
-    } else {
-      if (customOption === null) {
-        customOption = document.createElement('option');
-        customOption.value = 'custom';
-        customOption.disabled = true;
-        lensSelect.appendChild(customOption);
-      }
-      customOption.textContent = `Custom (${Math.round(mm)} mm)`;
-      customOption.hidden = false;
-      lensSelect.value = 'custom';
-    }
     // Every change to the picture (shot, main camera, lens) comes through here; a loaded sample then sets its
     // own name again after applySettings returns.
     markShotEdited();
@@ -424,10 +395,6 @@ function start(): void {
       if (aboutPanel !== null) aboutPanel.open();
     },
     onCapture: () => captureTool.capture(),
-  });
-
-  lensSelect.addEventListener('change', () => {
-    applyMainLens(Number(lensSelect.value));
   });
 
   // Wheel over the main view zooms the lens (task 34.3). It never touches the frame or playback.

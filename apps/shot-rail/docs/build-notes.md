@@ -1,6 +1,11 @@
 # Build notes
 
-## Task 36.4.2c: small-window notice (newest entry, kept at top)
+## Task 36.4.3a: pure texts and the first icons (newest entry, kept at top)
+
+- Done and checked by the User: `npm.cmd test` (from `apps\shot-rail`): 46 test files passed, 676 tests passed, 0 failed, 0 skipped; `npm.cmd run build`: built, 72 modules, `dist/index.html` 16.23 kB (the usual chunk-size warning). The User looked at the page: it looks the same as before, and the left rail in a narrow window starts at the left edge (the `safe center` fix of 36.4.2c works). Changed: `src/view/controls-rules.ts` (`shotLengthHelpText`, `withKeyHint`), new `src/view/icons.ts` (`createLineIcon`: x, plus, check), new `test/view/controls-rules.test.ts` (6 tests; `controls-rules.ts` had no test file before, so design R12's "adds to" became "new file").
+- PathKit not used.
+
+## Task 36.4.2c: small-window notice
 
 - Done and checked by the User: `npm.cmd test` (from `apps\shot-rail`): 45 test files passed, 669 tests passed, 0 failed, 0 skipped; `npm.cmd run build`: built, 72 modules, `dist/index.html` 16.00 kB (the usual chunk-size warning). The User saw the notice at a window of 484 x 743 with the right wording and size; Dismiss hid it; resizing after Dismiss did not bring it back. Changed: `src/view/layout-rules.ts` (`NOTICE_MIN_HEIGHT_PX` 600, `windowSizeNotice`), `src/view/layout.ts` (the notice handling inside the one-rAF resize callback; text written only when it changes and cleared when the notice hides; Dismiss keeps it hidden until reload; nothing stored), `index.html` (`#window-notice`), `test/view/layout-rules.test.ts` (11 new tests).
 - Fixes made after the checkpoint, in the same task (not yet run by the User): (1) `index.html`: the `#app` grid used `justify-content: center`, which cut off the left rail in a window narrower than the three columns (484 px wide showed it) because the cut-off part cannot be scrolled to; it is now `safe center` (centred when there is room, starting at the left edge when there is not), with a new test in `test/view/focus-ring.test.ts` that `#app` has no plain `center`. (2) `layout.ts`: the `onViewportChange` hook and its listener loop were removed; it had no caller (the Readout's "More" default it was built for was dropped on 1 December). `main.ts` had no call of it.

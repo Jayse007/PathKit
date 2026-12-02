@@ -104,11 +104,205 @@
       .empty-message[hidden] {
         display: none;
       }
-      /* The left rail fills the page height. overflow-y: auto is a fallback until the rail is restyled (36.4.3, 36.4.4). */
+      /* The left rail (task 36.4.3b, design R3): fills the page height, a flex column with a 6 px gap between its
+         items. overflow-y: auto is a fallback until the Guides and the dock are restyled (36.4.3c, 36.4.4). The
+         wrapper boxes the controls are built into take no part in the layout (display: contents), so the
+         controls themselves are the items. */
       #controls-column {
         align-self: stretch;
         min-height: 0;
         overflow-y: auto;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+      #samples-box,
+      #controls-top,
+      #controls-after-lens {
+        display: contents;
+      }
+      #controls-column > h2 {
+        margin: 0;
+        font-size: 12px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        color: var(--text-muted);
+      }
+      #controls-column .field {
+        margin-bottom: 0;
+      }
+      #controls-column select,
+      #controls-column input[type="number"] {
+        height: 32px;
+        padding: 0 8px;
+        border-radius: 8px;
+      }
+      #controls-column input[type="number"] {
+        width: 96px;
+        text-align: right;
+      }
+      .rail-group {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+      /* Section headers: 12 px, uppercase, 600, muted, with the key chips at the right end. */
+      .section-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        min-height: 18px;
+        font-size: 12px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        color: var(--text-muted);
+      }
+      .section-chips {
+        display: flex;
+        gap: 4px;
+      }
+      .section-custom {
+        font-weight: 400;
+        text-transform: none;
+        letter-spacing: normal;
+        color: var(--accent-text);
+      }
+      .key-chip {
+        padding: 0 5px;
+        border: 1px solid var(--border);
+        border-radius: 4px;
+        background: var(--control-bg);
+        color: var(--text-muted);
+        font-size: 11px;
+        font-weight: 600;
+        line-height: 16px;
+        letter-spacing: normal;
+        text-transform: none;
+      }
+      /* Segmented controls: the mode control and the lens presets. The pressed segment is the filled orange,
+         with weight 700 and the glow (Requirement 17.15). */
+      .segmented {
+        display: flex;
+        gap: 6px;
+        padding: 4px;
+        background: var(--view-bg);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+      }
+      .mode-control {
+        gap: 4px;
+      }
+      .segment {
+        flex: 1 1 0;
+        min-width: 0;
+        height: 34px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 0 4px;
+        border: 0;
+        border-radius: 10px;
+        background: var(--control-bg);
+        color: var(--text-muted);
+        font: inherit;
+        font-weight: 600;
+      }
+      .mode-control .segment {
+        background: transparent;
+      }
+      .segment[aria-pressed="true"] {
+        background: var(--accent-gradient);
+        color: var(--on-accent);
+        font-weight: 700;
+        box-shadow: var(--glow);
+      }
+      .segment[aria-pressed="true"] .key-chip {
+        background: color-mix(in srgb, var(--on-accent) 18%, transparent);
+        border-color: color-mix(in srgb, var(--on-accent) 45%, transparent);
+        color: var(--on-accent);
+      }
+      /* Camera chips: 3 columns, six slots. The main chip has the selected tint, a 1 px accent border and weight 600
+         (not a filled orange, Requirement 17.15). */
+      .cam-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        column-gap: 6px;
+        row-gap: 4px;
+      }
+      .cam-chip,
+      .cam-add,
+      .cam-empty {
+        height: 32px;
+        border-radius: 8px;
+        min-width: 0;
+      }
+      .cam-chip {
+        display: flex;
+        align-items: center;
+        background: var(--control-bg);
+        border: 1px solid var(--border);
+      }
+      .cam-chip.is-main {
+        background: var(--selected-tint);
+        border-color: var(--accent);
+      }
+      .cam-select {
+        flex: 1 1 auto;
+        min-width: 0;
+        height: 100%;
+        padding: 0 0 0 6px;
+        border: 0;
+        border-radius: 7px;
+        background: transparent;
+        color: var(--text);
+        text-align: left;
+      }
+      .cam-chip.is-main .cam-select {
+        color: var(--accent-text);
+        font-weight: 600;
+      }
+      .cam-remove {
+        flex: 0 0 24px;
+        width: 24px;
+        height: 100%;
+        padding: 0;
+        border: 0;
+        border-radius: 7px;
+        background: transparent;
+        color: var(--text-muted);
+        display: grid;
+        place-items: center;
+      }
+      .cam-add {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 4px;
+        padding: 0;
+        background: transparent;
+        border: 1px dashed var(--control-border);
+        color: var(--text);
+      }
+      .cam-empty {
+        border: 1px dashed var(--border);
+      }
+      .placement-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        min-height: 32px;
+      }
+      /* The lens slider box is 24 px high (Requirement 17.14), the brief's 20 plus 4. */
+      .lens-slider {
+        width: 100%;
+        height: 24px;
+        margin: 0;
+        accent-color: var(--accent);
       }
       #main-column {
         min-width: 0;
@@ -171,11 +365,6 @@
       }
       .main-line {
         margin: 0 0 12px;
-      }
-      #controls-column button[aria-pressed="true"] {
-        border-color: var(--focus);
-        border-width: 2px;
-        font-weight: 700;
       }
       select,
       input[type="number"],
@@ -374,10 +563,7 @@
         <h2>Controls</h2>
         <div id="samples-box"></div>
         <div id="controls-top"></div>
-        <div id="lens-field" class="field">
-          <label for="lens">Lens</label>
-          <select id="lens"></select>
-        </div>
+        <div id="lens-field" class="rail-group"></div>
         <div id="controls-after-lens"></div>
         <div class="field">
           <span id="guides-label">Guides</span>

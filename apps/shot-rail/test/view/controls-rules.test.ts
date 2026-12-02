@@ -7,7 +7,14 @@
 //   - drop the space between the tooltip and the key hint in withKeyHint;
 //   - return the hint alone when the tooltip is not empty.
 import { describe, expect, it } from 'vitest';
-import { shotLengthHelpText, withKeyHint } from '../../src/view/controls-rules.js';
+import {
+  cameraChipLabel,
+  cameraChipTitle,
+  keyChipText,
+  lensCustomText,
+  shotLengthHelpText,
+  withKeyHint,
+} from '../../src/view/controls-rules.js';
 
 describe('shotLengthHelpText', () => {
   // frames / 30 seconds, up to two decimals, no trailing zeros: 240 / 30 = 8, 100 / 30 = 3.3333, 61 / 30 = 2.0333,
@@ -38,6 +45,54 @@ describe('shotLengthHelpText', () => {
     expect(() => shotLengthHelpText(1.5)).toThrow('1.5');
     expect(() => shotLengthHelpText(0)).toThrow('0');
     expect(() => shotLengthHelpText(-30)).toThrow('-30');
+  });
+});
+
+// ---- task 36.4.3b: the Angle-mode rail (design R3) ---------------------------------------------------------------
+
+describe('keyChipText', () => {
+  it('gives the key as it is written in a small chip, from the key map', () => {
+    expect(keyChipText('mode-angle')).toBe('A');
+    expect(keyChipText('mode-move')).toBe('M');
+    expect(keyChipText('cycle-lens')).toBe('L');
+    expect(keyChipText('cycle-shot-type')).toBe('S');
+    expect(keyChipText('capture-frame')).toBe('C');
+    expect(keyChipText('open-about')).toBe('?');
+    expect(keyChipText('select-slot-1')).toBe('1');
+    expect(keyChipText('select-slot-6')).toBe('6');
+    expect(keyChipText('toggle-play')).toBe('Space');
+  });
+
+  it('joins several actions with a space', () => {
+    expect(keyChipText('zoom-in', 'zoom-out')).toBe('+ -');
+  });
+});
+
+describe('lensCustomText', () => {
+  it('is empty on a preset lens', () => {
+    expect(lensCustomText(24)).toBe('');
+    expect(lensCustomText(35)).toBe('');
+    expect(lensCustomText(50)).toBe('');
+    expect(lensCustomText(85)).toBe('');
+  });
+
+  it('says Custom and the lens in whole millimetres between presets', () => {
+    expect(lensCustomText(42)).toBe('Custom · 42 mm');
+    expect(lensCustomText(41.6)).toBe('Custom · 42 mm');
+    expect(lensCustomText(35.4)).toBe('Custom · 35 mm');
+  });
+});
+
+describe('cameraChipLabel and cameraChipTitle', () => {
+  it('names the camera, whether it is the main camera, and its shot type', () => {
+    expect(cameraChipLabel('cam-1', true, 'orbit')).toBe('cam-1, main camera, orbit');
+    expect(cameraChipLabel('cam-2', false, 'tracking')).toBe('cam-2, tracking');
+  });
+
+  it('puts the key of the slot (1 to 6) in the tooltip', () => {
+    expect(cameraChipTitle('cam-2', false, 1)).toBe('Make cam-2 the main camera (2)');
+    expect(cameraChipTitle('cam-1', true, 0)).toBe('cam-1 is the main camera (1)');
+    expect(cameraChipTitle('cam-6', false, 5)).toBe('Make cam-6 the main camera (6)');
   });
 });
 

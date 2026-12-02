@@ -8,13 +8,18 @@
 
 import type { SampleShot } from '../logic/samples.js';
 import { SHOT_TYPE_TERMS } from '../logic/term-text.js';
+import { FIELD_KEY_HINT, withKeyHint } from './controls-rules.js';
 
 // View-only values (not in the design's Named constants table).
 const SELECT_ID = 'sample-shot';
 const FIELD_CLASS = 'field';
 const LABEL_TEXT = 'Sample shot';
-const SELECT_TOOLTIP =
-  'Load a ready-made shot. It replaces all your cameras and settings with one camera and leaves the timeline paused at frame 0.';
+// The select has no key of its own (the arrow keys change a focused select), so its key text goes in the tooltip,
+// which the Hint line copies (Requirement 18.2: no room for a key chip here).
+const SELECT_TOOLTIP = withKeyHint(
+  'Load a ready-made shot. It replaces all your cameras and settings with one camera and leaves the timeline paused at frame 0.',
+  FIELD_KEY_HINT,
+);
 
 export interface SamplesMenuOptions {
   /** The samples to list, in order. */

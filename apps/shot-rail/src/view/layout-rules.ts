@@ -19,7 +19,7 @@ export interface TermBinding {
  * The stage gets the zoom line because the mouse wheel over it changes the lens only.
  */
 export const TERM_BINDINGS: readonly TermBinding[] = [
-  { elementId: 'lens', line: MEASURE_TERMS.lens },
+  { elementId: 'lens-presets', line: MEASURE_TERMS.lens },
   { elementId: 'stage', line: MEASURE_TERMS.lensZoom },
 ];
 

@@ -19,6 +19,7 @@ import {
   SHOT_LENGTH_MIN,
 } from '../logic/constants.js';
 import { PRIMARY_KEYS } from '../logic/key-map.js';
+import { presetOf } from '../logic/lens-zoom.js';
 import type { KeyAction } from '../logic/key-map.js';
 import type { ShotType } from '../logic/shot-builders.js';
 import { validateShotLength } from '../logic/shot-length.js';
@@ -197,6 +198,35 @@ export function keyHint(...actions: KeyAction[]): string {
     if (row !== undefined) texts.push(keyText(row.key));
   }
   return texts.length === 0 ? '' : `(${texts.join(' / ')})`;
+}
+
+/**
+ * The key of each action as it is written in a small key chip (design R3): "A", "L", "Space". Several actions are
+ * joined with a space ("+ -"). An action with no key in the key map adds nothing. Pure.
+ */
+export function keyChipText(...actions: KeyAction[]): string {
+  const texts: string[] = [];
+  for (const action of actions) {
+    const row = PRIMARY_KEYS.find((r) => r.action === action);
+    if (row !== undefined) texts.push(keyText(row.key));
+  }
+  return texts.join(' ');
+}
+
+/** "Custom · 42 mm" beside the Lens header while the lens is between presets, otherwise ''. Pure. */
+export function lensCustomText(lensMm: number): string {
+  return presetOf(lensMm) === null ? `Custom · ${Math.round(lensMm)} mm` : '';
+}
+
+/** The accessible name of a camera chip, for example "cam-1, main camera, orbit". The chip itself shows the id only. */
+export function cameraChipLabel(id: string, isMain: boolean, shotType: ShotType): string {
+  return isMain ? `${id}, main camera, ${shotType}` : `${id}, ${shotType}`;
+}
+
+/** The tooltip of a camera chip, with the key of its slot (1 to 6): "Make cam-2 the main camera (2)". */
+export function cameraChipTitle(id: string, isMain: boolean, slotIndex: number): string {
+  const key = keyHint(slotAction(slotIndex));
+  return isMain ? `${id} is the main camera ${key}` : `Make ${id} the main camera ${key}`;
 }
 
 /**
