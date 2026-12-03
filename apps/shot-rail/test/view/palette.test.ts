@@ -293,3 +293,59 @@ describe('index.html and the view files agree with the palette', () => {
     expect(strays, `colours not in the palette: ${strays.join(', ')}`).toEqual([]);
   });
 });
+
+// ---- task 36.4.8 (design R8): the five 3D views take their colours from the palette ---------------------------------
+// The old colours are written out here by hand (they were the LEGACY_* exports). Once the views are moved, nothing may
+// bring them back: not a view file, not the page, and not a palette export. The stray-colour test above is not changed.
+//
+// Source lines these tests should catch: put 0x20242a back in main-view.ts; leave the old road colour in
+// subject-view.ts; keep a LEGACY_* export in palette.ts; delete a CAR_* export before task 36.4.9c.
+describe('the stage colours (task 36.4.8)', () => {
+  const OLD_COLOURS = ['20242a', '8a93a0', '4a515c', '2ee6c4', '14171b', 'f2f2f2', 'e8e8e8', '3a3f47', 'd8d8d8'] as const;
+
+  const viewSource = (file: string): string => {
+    const found = Object.entries(viewFiles).find(([path]) => (path.split('/').pop() ?? path) === file);
+    if (found === undefined) throw new Error(`no view file ${file}`);
+    return found[1];
+  };
+
+  it('palette.ts has no LEGACY_ export any more', () => {
+    const legacy = Object.keys(palette).filter((name) => name.startsWith('LEGACY_'));
+    expect(legacy, `still exported: ${legacy.join(', ')}`).toEqual([]);
+  });
+
+  it('the car exports stay until task 36.4.9c', () => {
+    expect(palette.CAR_BODY).toBe('#c0392b');
+    expect(palette.CAR_CABIN).toBe('#34495e');
+    expect(palette.CAR_WHEEL).toBe('#111111');
+    expect(palette.CAR_FRONT_BAR).toBe('#f1c40f');
+  });
+
+  it('none of the old stage colours is written in index.html or in any view file', () => {
+    const found: string[] = [];
+    const sources: Array<readonly [string, string]> = [['index.html', indexHtml]];
+    for (const [path, text] of Object.entries(viewFiles)) sources.push([path.split('/').pop() ?? path, text]);
+    for (const [name, text] of sources) {
+      for (const colour of OLD_COLOURS) {
+        if (new RegExp(`(?:#|0x)${colour}(?![0-9a-zA-Z_-])`, 'i').test(text)) found.push(`${name}: ${colour}`);
+      }
+    }
+    expect(found, `old colours still written: ${found.join(', ')}`).toEqual([]);
+  });
+
+  // [file, the palette names it must use, a pattern it must not contain]
+  const USERS: Array<[string, string[], RegExp]> = [
+    ['main-view.ts', ['STAGE_BACKGROUND_HEX', 'GRID_LINE_HEX', 'GRID_CENTRE_LINE_HEX'], /0x[0-9a-fA-F]{6}/],
+    ['coverage-grid.ts', ['STAGE_BACKGROUND_HEX', 'GRID_LINE_HEX', 'GRID_CENTRE_LINE_HEX'], /0x[0-9a-fA-F]{6}/],
+    ['shot-strip.ts', ['STAGE_BACKGROUND_HEX', 'GRID_LINE_HEX', 'GRID_CENTRE_LINE_HEX'], /0x[0-9a-fA-F]{6}/],
+    ['stage-overview.ts', ['STAGE_BACKGROUND_HEX'], /0x[0-9a-fA-F]{6}/],
+    // The road only: the car's own colours stay as literals until task 36.4.9c.
+    ['subject-view.ts', ['ROAD_HEX', 'ROAD_CENTRE_LINE_HEX'], /ROAD(?:_LINE)?_COLOUR\s*=\s*0x/],
+  ];
+
+  it.each(USERS)('%s takes its stage colours from the palette', (file, names, forbidden) => {
+    const text = viewSource(file);
+    for (const name of names) expect(text, `${file} does not use ${name}`).toContain(name);
+    expect(text, `${file} still writes a colour of its own`).not.toMatch(forbidden);
+  });
+});

@@ -26,16 +26,15 @@ import { stripFrames } from '../logic/strip-frames.js';
 import type { CameraRig } from './camera-rig.js';
 import { coverRenderSize } from './cover-size-rules.js';
 import { stripAriaLabel, stripChipText } from './shot-strip-rules.js';
+import { GRID_CENTRE_LINE_HEX, GRID_LINE_HEX, STAGE_BACKGROUND_HEX } from './palette.js';
 import { createSubjectView } from './subject-view.js';
 
-// View-only values (not in the design's Named constants table). The scene matches the Coverage_Grid's.
+// View-only values (not in the design's Named constants table). The scene matches the Coverage_Grid's; the colours
+// are the stage tokens of palette.ts (task 36.4.8).
 const NEAR_PLANE_M = 0.1;
 const FAR_PLANE_M = 1000;
-const BACKGROUND_COLOUR = 0x20242a;
 const GRID_SIZE_M = 200;
 const GRID_DIVISIONS = 100; // 2 m cells, the same ground grid as the main view
-const GRID_CENTRE_COLOUR = 0x8a93a0;
-const GRID_LINE_COLOUR = 0x4a515c;
 
 export interface ShotStrip {
   /**
@@ -85,11 +84,11 @@ export function createShotStrip(
   onActivate: (frame: number) => void,
 ): ShotStrip {
   const scene = new Scene();
-  const ground = new GridHelper(GRID_SIZE_M, GRID_DIVISIONS, GRID_CENTRE_COLOUR, GRID_LINE_COLOUR);
+  const ground = new GridHelper(GRID_SIZE_M, GRID_DIVISIONS, GRID_CENTRE_LINE_HEX, GRID_LINE_HEX);
   scene.add(ground);
   const subjectView = createSubjectView(roadPoints);
   scene.add(subjectView.object);
-  scene.background = new Color(BACKGROUND_COLOUR); // the shared renderer's clear colour is not relied on
+  scene.background = new Color(STAGE_BACKGROUND_HEX); // the shared renderer's clear colour is not relied on
 
   // One camera for every picture; position, rotation and lens are set per picture.
   const camera = new PerspectiveCamera(50, ASPECT_RATIO, NEAR_PLANE_M, FAR_PLANE_M);

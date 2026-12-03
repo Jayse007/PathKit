@@ -6,8 +6,8 @@
 // the box (times the pixel ratio cap) and the framing is worked out again with the box's own aspect, from the ground
 // points kept at setLayout. The car is a flat square marker in the text colour on the car group of the subject view
 // (createSubjectView with carModel: false builds no car mesh). The main camera is an orange cone with a page-colour
-// outline cone behind it; the other cameras are muted cones. The markers use the palette (palette.ts). The background
-// and the road keep their old colours until task 36.4.8.
+// outline cone behind it; the other cameras are muted cones. The background, the markers and the rail use the palette
+// (palette.ts); the road comes from the subject view, which uses it too.
 //
 // It draws with the shared auxiliary renderer (aux-renderer.ts). Straight after each render the image is
 // copied into this view's own 2D canvas with drawImage, so the shared renderer is free for the next view.
@@ -41,6 +41,7 @@ import {
   OTHER_CAMERA_HEX,
   PAGE_BACKGROUND_HEX,
   RAIL_HEX,
+  STAGE_BACKGROUND_HEX,
 } from './palette.js';
 import { computeTopDownFraming, extendRailEnd } from './stage-overview-framing.js';
 import { createSubjectView } from './subject-view.js';
@@ -62,7 +63,6 @@ const CAR_MARKER_RENDER_ORDER = 7;
 const RAIL_RENDER_ORDER = 8;
 const OUTLINE_RENDER_ORDER = 9;
 const MARKER_RENDER_ORDER = 10;
-const BACKGROUND_COLOUR = 0x20242a; // moves to the palette in task 36.4.8
 
 export interface StageOverview {
   /** The 2D canvas the overview is copied into. It is already inside the container. */
@@ -119,7 +119,7 @@ export function createStageOverview(
   container.replaceChildren(canvas); // the page CSS (#overview canvas) fills the box with it
 
   const scene = new Scene();
-  scene.background = new Color(BACKGROUND_COLOUR);
+  scene.background = new Color(STAGE_BACKGROUND_HEX);
 
   const camera = new OrthographicCamera(-1, 1, 1, -1, OVERVIEW_NEAR_M, OVERVIEW_FAR_M);
   camera.up.set(0, 0, -1); // north (-Z) is up the picture, +X is to the right

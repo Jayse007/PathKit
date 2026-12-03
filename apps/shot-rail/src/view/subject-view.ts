@@ -32,6 +32,7 @@ import {
   SUBJECT_CENTRE_HEIGHT,
 } from '../logic/constants.js';
 import type { CameraRig } from './camera-rig.js';
+import { ROAD_CENTRE_LINE_HEX, ROAD_HEX } from './palette.js';
 
 // View-only values (not in the design's Named constants table).
 const ROAD_WIDTH_M = 6;
@@ -39,8 +40,7 @@ const ROAD_WIDTH_M = 6;
 const ROAD_LIFT_M = 0.02;
 /** The centre line sits this far above the road mesh, for the same reason. */
 const ROAD_LINE_LIFT_M = 0.02;
-const ROAD_COLOUR = 0x3a3f47;
-const ROAD_LINE_COLOUR = 0xd8d8d8;
+// The road colours are the stage tokens of palette.ts (task 36.4.8). The car's own colours stay here until the Spark car.
 const CAR_BODY_COLOUR = 0xc0392b;
 const CAR_CABIN_COLOUR = 0x34495e;
 const CAR_WHEEL_COLOUR = 0x111111;
@@ -218,8 +218,8 @@ export function createSubjectView(roadPoints: readonly Vec3[], options: SubjectV
   if (options.carModel !== false) car.add(buildCar(carGeometries, carMaterials));
   root.add(car);
 
-  const ribbonMaterial = new MeshBasicMaterial({ color: ROAD_COLOUR, side: DoubleSide });
-  const lineMaterial = new LineBasicMaterial({ color: ROAD_LINE_COLOUR });
+  const ribbonMaterial = new MeshBasicMaterial({ color: ROAD_HEX, side: DoubleSide });
+  const lineMaterial = new LineBasicMaterial({ color: ROAD_CENTRE_LINE_HEX });
   const road = buildRoadGeometry(roadPoints);
   const ribbonMesh = new Mesh(road.ribbon, ribbonMaterial);
   const centreLine = new LineLoop(road.line, lineMaterial);

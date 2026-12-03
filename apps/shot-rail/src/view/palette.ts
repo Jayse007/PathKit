@@ -5,9 +5,8 @@
 // same value there. three.js colours written as numbers (0x1d1f21) are the same colours as the strings below:
 // the *_HEX exports give them, so a view never needs its own copy.
 //
-// LEGACY_* exports hold the colours that the view files still write as literals (restyle task 36.4.1). They
-// exist only so the stray-colour test keeps passing while the views are moved to the tokens above; each one is
-// deleted in the task that removes its last user (36.4.5b, 36.4.8, 36.4.9c). They are in no contrast pair.
+// The LEGACY_* exports of the first restyle tasks are gone (task 36.4.8): every 3D view takes its stage colours from
+// this file. The CAR_* exports below stay until the Spark car (task 36.4.9c).
 
 // ---- helpers ------------------------------------------------------------------------------------------
 
@@ -107,24 +106,13 @@ export const OTHER_CAMERA_HEX = hexNumber(OTHER_CAMERA);
 export const CAR_MARKER_HEX = hexNumber(CAR_MARKER);
 export const RAIL_HEX = hexNumber(RAIL);
 
-// ---- still used by view files until their own tasks (deleted there) -----------------------------------
+// ---- still used by subject-view.ts until the Spark car (deleted there) ---------------------------------
 
 // The old car (subject-view.ts). Removed in task 36.4.9c with the Spark car.
 export const CAR_BODY = '#c0392b';
 export const CAR_CABIN = '#34495e';
 export const CAR_WHEEL = '#111111';
 export const CAR_FRONT_BAR = '#f1c40f';
-
-// The previous palette, still written as literals in view files (see the note at the top).
-export const LEGACY_VIEW_BACKGROUND = '#20242a'; // main-view, coverage-grid, shot-strip, stage-overview (task 36.4.8)
-export const LEGACY_GRID_CENTRE_LINE = '#8a93a0'; // main-view, coverage-grid, shot-strip (task 36.4.8)
-export const LEGACY_GRID_LINE = '#4a515c'; // the same three, and the tile and picture borders (task 36.4.8)
-export const LEGACY_MAIN_CAMERA = '#2ee6c4'; // coverage-grid tile border, stage-overview marker (task 36.4.8)
-export const LEGACY_PAGE_BACKGROUND = '#14171b'; // coverage-grid and shot-strip captions (task 36.4.8)
-export const LEGACY_TEXT = '#f2f2f2'; // the message helpers and the captions (task 36.4.8)
-export const LEGACY_OTHER_CAMERA = '#e8e8e8'; // stage-overview marker (task 36.4.8)
-export const LEGACY_ROAD = '#3a3f47'; // subject-view road (task 36.4.8)
-export const LEGACY_ROAD_CENTRE_LINE = '#d8d8d8'; // subject-view road centre line (task 36.4.8)
 
 // ---- contrast pairs -----------------------------------------------------------------------------------
 

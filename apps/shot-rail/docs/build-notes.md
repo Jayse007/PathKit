@@ -1,8 +1,16 @@
 # Build notes
 
-## Task 36.4.7b: the Stage overview (newest entry, kept at top)
+## Task 36.4.8: stage colours in the five 3D views (newest entry, kept at top)
 
-- Written, not run. Nothing here has been run by the User yet. Expected: 52 test files, 849 tests (837 + 3 `firstBareRule` tests + 3 wide-box framing cases + 6 stylesheet and source checks; the 7a failing test should now pass).
+- Written, not run. Nothing here has been run by the User yet. Expected: 52 test files, 857 tests (849 + 8 new tests in `palette.test.ts`).
+- Changed: `src/view/main-view.ts`, `coverage-grid.ts`, `shot-strip.ts` and `stage-overview.ts` (background, grid and centre-line colours from the palette numbers; the local colour constants are gone), `src/view/subject-view.ts` (the road from `ROAD_HEX` and `ROAD_CENTRE_LINE_HEX`; the car colours unchanged), `src/view/palette.ts` (the nine `LEGACY_*` exports deleted; `CAR_*` kept), the `showMessage` colour in `main-view.ts` and `stage-overview.ts` is `var(--text)`, and 8 tests in `test/view/palette.test.ts`.
+- Files that were the last users of the legacy colours: `main-view.ts`, `coverage-grid.ts`, `shot-strip.ts`, `stage-overview.ts`, `subject-view.ts`.
+- Not measured: how the five views look together in a browser.
+- PathKit not used.
+
+## Task 36.4.7b: the Stage overview
+
+- Done and checked by the User: `npm.cmd test` (from `apps\shot-rail`): 52 test files passed, 849 tests passed, 0 failed, 0 skipped (837 + 3 `firstBareRule` tests + 3 wide-box framing cases + 6 stylesheet and source checks; the 7a `:focus-visible` test passes again); `npm.cmd run build`: built, 77 modules, `dist/index.html` 42.54 kB (the usual chunk-size warning). An independent run found 52 files, 849 tests, tsc clean and the build OK; in a browser the Stage overview is 254 x 105 at 1366 x 640 and 1280 x 640 (254 x 217 at 1350 x 752), the right rail is 616 px with no scrolling, the markers use the accent and a flat white car square, and switching between Move and Angle mode and resizing both redraw it correctly.
 - Changed: `src/view/stage-overview.ts` (rewritten: the box follows its panel, framing again on every size change, flat car marker, orange main marker with a page-colour outline, palette colours for the markers and the rail), `src/view/subject-view.ts` (`SubjectViewOptions.carModel`, `car` exposed), `index.html` (`#overview-panel` flex column with no overflow, `#overview` and its canvas), tests in `test/view/focus-ring.test.ts` (`firstBareRule` and the 6 checks) and `test/view/stage-overview-framing.test.ts` (3 cases added).
 - Not measured: the panel height (159 px at 1366 x 640) and the picture box (105 px) in a browser.
 - PathKit not used.

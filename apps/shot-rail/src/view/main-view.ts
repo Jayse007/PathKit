@@ -10,15 +10,14 @@ import type { Object3D } from 'three';
 import type { OutBuffer } from '../logic/pathkit.js';
 import { ASPECT_RATIO, DEVICE_PIXEL_RATIO_CAP, FILM_GAUGE } from '../logic/constants.js';
 import type { CameraRig } from './camera-rig.js';
+import { GRID_CENTRE_LINE_HEX, GRID_LINE_HEX, STAGE_BACKGROUND_HEX } from './palette.js';
 
-// View-only values (not in the design's Named constants table).
+// View-only values (not in the design's Named constants table). The colours are the stage tokens of palette.ts
+// (task 36.4.8), the same in every 3D view.
 const GRID_SIZE_M = 200;
 const GRID_DIVISIONS = 100; // 2 m cells
 const NEAR_PLANE_M = 0.1;
 const FAR_PLANE_M = 1000;
-const BACKGROUND_COLOUR = 0x20242a;
-const GRID_CENTRE_COLOUR = 0x8a93a0;
-const GRID_LINE_COLOUR = 0x4a515c;
 
 export interface MainView {
   /** Set the focal length in mm. Aspect stays 16/9 and the film gauge stays 36. Asks for a render. */
@@ -45,7 +44,7 @@ function showMessage(container: HTMLElement, text: string): void {
   p.setAttribute('role', 'alert');
   p.style.margin = '0';
   p.style.padding = '16px';
-  p.style.color = '#f2f2f2';
+  p.style.color = 'var(--text)';
   p.textContent = text;
   container.replaceChildren(p);
 }
@@ -72,7 +71,7 @@ export function createMainView(container: HTMLElement): MainView | null {
   }
 
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, DEVICE_PIXEL_RATIO_CAP));
-  renderer.setClearColor(BACKGROUND_COLOUR);
+  renderer.setClearColor(STAGE_BACKGROUND_HEX);
   const canvas = renderer.domElement;
   canvas.style.display = 'block';
   canvas.style.width = '100%';
@@ -80,7 +79,7 @@ export function createMainView(container: HTMLElement): MainView | null {
   container.replaceChildren(canvas);
 
   const scene = new Scene();
-  scene.add(new GridHelper(GRID_SIZE_M, GRID_DIVISIONS, GRID_CENTRE_COLOUR, GRID_LINE_COLOUR));
+  scene.add(new GridHelper(GRID_SIZE_M, GRID_DIVISIONS, GRID_CENTRE_LINE_HEX, GRID_LINE_HEX));
 
   // Aspect first, then the focal length: setFocalLength reads the film height, which depends on the aspect.
   const camera = new PerspectiveCamera(50, ASPECT_RATIO, NEAR_PLANE_M, FAR_PLANE_M);

@@ -9,8 +9,8 @@
 // accessible name and its tooltip, which the Hint line copies, and are rewritten only when a label changes.
 //
 // The look (the grid, the 72 px tiles, radius, borders, the Main badge, the caption strip, the dashed tiles) is in the
-// page CSS (.cg-*), in the palette tokens; no colour is written here for the tiles. The 3D colours below stay until
-// task 36.4.8.
+// page CSS (.cg-*), in the palette tokens; no colour is written here for the tiles. The 3D colours are the stage
+// tokens of palette.ts (task 36.4.8).
 //
 // It draws with the shared auxiliary renderer (aux-renderer.ts). Straight after each tile's render the
 // image is copied into that tile's own 2D canvas with drawImage, before the next tile renders. The canvas size is the
@@ -35,17 +35,15 @@ import { coverRenderSize } from './cover-size-rules.js';
 import { selectMain, shouldRenderGrid, tileAriaLabel, tileSlots, tileTitle } from './coverage-grid-rules.js';
 import type { GridMode } from './coverage-grid-rules.js';
 import { createLineIcon } from './icons.js';
+import { GRID_CENTRE_LINE_HEX, GRID_LINE_HEX, STAGE_BACKGROUND_HEX } from './palette.js';
 import { createShotMeasures, measureShot } from './shot-measures.js';
 import { createSubjectView } from './subject-view.js';
 
-// View-only values (not in the design's Named constants table).
+// View-only values (not in the design's Named constants table). The 3D colours are the stage tokens of palette.ts.
 const NEAR_PLANE_M = 0.1;
 const FAR_PLANE_M = 1000;
-const BACKGROUND_COLOUR = 0x20242a; // the 3D colours move to the palette in task 36.4.8
 const GRID_SIZE_M = 200;
 const GRID_DIVISIONS = 100; // 2 m cells, the same ground grid as the main view
-const GRID_CENTRE_COLOUR = 0x8a93a0;
-const GRID_LINE_COLOUR = 0x4a515c;
 const MAIN_TAG_TEXT = 'Main';
 const ADD_TEXT = 'Add camera';
 const ADD_TOOLTIP = "Add a camera. It copies the main camera's placement and lens.";
@@ -129,11 +127,11 @@ export function createCoverageGrid(
   onAdd: () => void,
 ): CoverageGrid {
   const scene = new Scene();
-  const ground = new GridHelper(GRID_SIZE_M, GRID_DIVISIONS, GRID_CENTRE_COLOUR, GRID_LINE_COLOUR);
+  const ground = new GridHelper(GRID_SIZE_M, GRID_DIVISIONS, GRID_CENTRE_LINE_HEX, GRID_LINE_HEX);
   scene.add(ground);
   const subjectView = createSubjectView(roadPoints);
   scene.add(subjectView.object);
-  scene.background = new Color(BACKGROUND_COLOUR); // the shared renderer's clear colour is not relied on
+  scene.background = new Color(STAGE_BACKGROUND_HEX); // the shared renderer's clear colour is not relied on
 
   // One camera for every tile; position, rotation and lens are set per tile.
   const camera = new PerspectiveCamera(50, ASPECT_RATIO, NEAR_PLANE_M, FAR_PLANE_M);
