@@ -17,13 +17,20 @@ import pkgText from '../../package.json?raw';
 import sourcesText from '../../docs/sources.md?raw';
 import { ANGLE_NOTES } from '../../src/logic/term-text.js';
 import type { TermLine } from '../../src/logic/term-text.js';
+import { FRAME_RATE } from '../../src/logic/constants.js';
 import {
+  ABOUT_ANGLES_TEXT,
   ABOUT_LABELS_TEXT,
+  ABOUT_LENS_TEXT,
   ABOUT_LIMIT_LINES,
   ABOUT_NOTE_LINES,
+  ABOUT_PLANNING_TEXT,
+  ABOUT_RAIL_TEXT,
   ABOUT_SCENES_TEXT,
   ABOUT_SECTIONS,
   ABOUT_SOURCES_TEXT,
+  ABOUT_SUBJECT_TEXT,
+  ABOUT_WHEELS_TEXT,
   SOURCE_NAMES,
   THIRD_PARTY_ROWS,
   aboutFullText,
@@ -40,8 +47,9 @@ interface PackageJson {
 const pkg = JSON.parse(pkgText) as PackageJson;
 
 describe('About_Panel limit lines', () => {
-  it('has exactly six limit lines', () => {
-    expect(ABOUT_LIMIT_LINES.length).toBe(6);
+  // Seven since 3 December 2026: the six statements of the requirements and the wheels line, which the User approved.
+  it('has exactly seven limit lines', () => {
+    expect(ABOUT_LIMIT_LINES.length).toBe(7);
   });
 
   it.each([
@@ -51,8 +59,38 @@ describe('About_Panel limit lines', () => {
     [3, '36 mm'],
     [4, 'rough planning'],
     [5, 'fixed rail'],
+    [6, 'wheels turn'],
   ])('limit line %i contains "%s"', (index, phrase) => {
     expect(ABOUT_LIMIT_LINES[index]).toContain(phrase);
+  });
+
+  it('the wheels line is exactly the line the User approved on 3 December 2026, and it is the last line of the list', () => {
+    const approved =
+      'The wheels turn by the distance the car has travelled, drawn 30 times a second, so at some speeds they can look slow or turn backwards.';
+    expect(ABOUT_WHEELS_TEXT).toBe(approved);
+    expect(ABOUT_LIMIT_LINES[ABOUT_LIMIT_LINES.length - 1]).toBe(approved);
+    expect(ABOUT_LIMIT_LINES.filter((line) => line === approved).length).toBe(1);
+  });
+
+  it('"30 times a second" is the frame rate of the app', () => {
+    expect(FRAME_RATE).toBe(30);
+    expect(ABOUT_WHEELS_TEXT).toContain(`${FRAME_RATE} times a second`);
+  });
+
+  it('the six earlier lines stay first, in their order, and the panel shows the wheels line last in the first section', () => {
+    expect(ABOUT_LIMIT_LINES.slice(0, 6)).toEqual([
+      ABOUT_SUBJECT_TEXT,
+      ABOUT_ANGLES_TEXT,
+      ABOUT_SCENES_TEXT,
+      ABOUT_LENS_TEXT,
+      ABOUT_PLANNING_TEXT,
+      ABOUT_RAIL_TEXT,
+    ]);
+    const limits = ABOUT_SECTIONS.find((s) => s.id === 'about-limits');
+    expect(limits?.heading).toBe('What this app does not do');
+    const lines = limits?.lines ?? [];
+    expect(lines[lines.length - 1]).toBe(ABOUT_WHEELS_TEXT);
+    expect(aboutFullText()).toContain('The wheels turn by the distance');
   });
 });
 

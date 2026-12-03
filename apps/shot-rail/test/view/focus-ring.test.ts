@@ -579,6 +579,63 @@ describe('the Stage overview (task 36.4.7b)', () => {
   });
 });
 
+describe('the look-check fixes: right-rail titles and the main view caption (3 December 2026)', () => {
+  const css = (): string => stripComments(indexHtml);
+  const ruleBody = (selector: string): string => {
+    const body = firstBareRule(css(), selector);
+    if (body === null) throw new Error(`no ${selector} rule in index.html`);
+    return body;
+  };
+
+  it('.rail-title is the left rail header style: 12 px, uppercase, weight 600, letter-spacing 0.08em, muted, a 20 px line', () => {
+    const body = ruleBody('.rail-title');
+    expect(body).toMatch(/font-size\s*:\s*12px/);
+    expect(body).toMatch(/text-transform\s*:\s*uppercase/);
+    expect(body).toMatch(/font-weight\s*:\s*600/);
+    expect(body).toMatch(/letter-spacing\s*:\s*0\.08em/);
+    expect(body).toMatch(/color\s*:\s*var\(--text-muted\)/);
+    expect(body).toMatch(/line-height\s*:\s*20px/);
+    expect(body).not.toMatch(/overflow/);
+    // The left rail's own header is the model (restyle-brief.md line 48): the same four values.
+    const left = ruleBody('#controls-column > h2');
+    for (const value of [/font-size\s*:\s*12px/, /text-transform\s*:\s*uppercase/, /font-weight\s*:\s*600/, /letter-spacing\s*:\s*0\.08em/]) {
+      expect(left).toMatch(value);
+    }
+  });
+
+  it('the three titles use it and keep their text in the source ("Camera views", "Stage overview", "Readout"): uppercase is CSS only', () => {
+    const html = css();
+    expect(html).toMatch(/<h2 class="rail-title">Camera views<\/h2>/);
+    expect(html).toMatch(/<h2 class="rail-title">Stage overview<\/h2>/);
+    expect(html).toMatch(/<h2 class="rail-title">Readout<\/h2>/);
+    expect(html).not.toMatch(/<h2 class="rail-title">[^<]*[A-Z]{3,}/); // no title is typed in capitals
+  });
+
+  it('every right-rail title is 20 px of line plus the 8 px under it (h2 margin), so the panels stay 283, 159 at 640 high and 150', () => {
+    const header = 20 + 8;
+    expect(ruleBody('.rail-title')).toMatch(/line-height\s*:\s*20px/);
+    expect(ruleBody('h2')).toMatch(/margin\s*:\s*0 0 8px/);
+    expect(ruleBody('#camera-views-panel h2')).toMatch(/line-height\s*:\s*20px/);
+    expect(ruleBody('#overview-panel h2')).toMatch(/line-height\s*:\s*20px/);
+    expect(26 + header + 229).toBe(283); // Camera views: panel 26, title 28, the 229 px grid
+    expect(640 - 24 - 24 - 283 - 150).toBe(159); // Stage overview: the rest of the rail at 640 high
+    expect(26 + header + 4 * 20 + 3 * 4).toBeLessThanOrEqual(150); // Readout: 26 + 28 + 92 = 146 in a 150 px panel
+  });
+
+  it('the main view caption is one line that cannot pass the main view: nowrap, a maximum width, clipped with an ellipsis, no overflow: hidden', () => {
+    const body = ruleBody('#stage-caption');
+    expect(body).toMatch(/white-space\s*:\s*nowrap/);
+    expect(body).toMatch(/max-width\s*:\s*calc\(100% - 24px\)/);
+    expect(body).toMatch(/overflow-x\s*:\s*clip/);
+    expect(body).toMatch(/text-overflow\s*:\s*ellipsis/);
+    expect(body).not.toMatch(/overflow(?:-x|-y)?\s*:\s*hidden/);
+  });
+
+  it('the page starts with the caption "Main camera view · cam-1" (main.ts writes the id of the main camera when it changes)', () => {
+    expect(css()).toContain('<span id="stage-caption" aria-hidden="true">Main camera view \u00b7 cam-1</span>');
+  });
+});
+
 describe('severity is shown as text', () => {
   const finding = (severity: Finding['severity']): Finding => ({
     frame: 3,

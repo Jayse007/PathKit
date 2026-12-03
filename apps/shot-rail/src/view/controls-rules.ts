@@ -184,6 +184,35 @@ export function withRemovedCamera(settings: RigSettings, cameraId: string): Chan
   };
 }
 
+/** A number as the User would write it: at most 3 decimals, no trailing zeros, no floating-point noise (0.30000000000000004 is 0.3). */
+function numberText(value: number): string {
+  return String(Number(value.toFixed(3)));
+}
+
+/**
+ * The status line after settings changed, for a change whose caller gave no message of its own (a placement field, the
+ * Shot_Length field and a Shot_Type square pass ''): it states the new value of whatever differs for the Main_Camera, in the
+ * order bearing, height, horizontal distance, shot type, lens, then the shot length, for example "Height: 2.5 m." or "Bearing:
+ * -45°. Shot length: 300 frames." When nothing differs it says "Nothing changed." so the Status line is never blank. It never
+ * says where the Timeline is. The Main_Camera of `next` is compared with the camera of the same id in `previous`. Pure.
+ */
+export function settingsChangedMessage(previous: RigSettings, next: RigSettings): string {
+  const parts: string[] = [];
+  const before = previous.cameras.find((c) => c.id === next.mainCameraId);
+  const after = next.cameras.find((c) => c.id === next.mainCameraId);
+  if (before !== undefined && after !== undefined) {
+    if (after.bearingDeg !== before.bearingDeg) parts.push(`Bearing: ${numberText(after.bearingDeg)}°.`);
+    if (after.heightM !== before.heightM) parts.push(`Height: ${numberText(after.heightM)} m.`);
+    if (after.horizontalDistanceM !== before.horizontalDistanceM) {
+      parts.push(`Horizontal distance: ${numberText(after.horizontalDistanceM)} m.`);
+    }
+    if (after.shotType !== before.shotType) parts.push(`Shot type: ${after.shotType}.`);
+    if (after.lensMm !== before.lensMm) parts.push(`Lens: ${numberText(after.lensMm)} mm.`);
+  }
+  if (next.shotLengthFrames !== previous.shotLengthFrames) parts.push(`Shot length: ${next.shotLengthFrames} frames.`);
+  return parts.length === 0 ? 'Nothing changed.' : parts.join(' ');
+}
+
 /** The text of one key as shown to the User: ' ' is "Space", a letter is upper case, named keys stay as they are. */
 export function keyText(key: string): string {
   if (key === ' ') return 'Space';

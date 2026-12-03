@@ -56,7 +56,15 @@ export const ABOUT_PLANNING_TEXT = 'This app is rough planning. It is not a pred
 export const ABOUT_RAIL_TEXT =
   'Rail cameras (push-in and crane) move along a fixed rail, do not follow the car, and only aim at it.';
 
-/** The six statements in the order of the requirements. */
+/**
+ * The wheels (task 36.4.10). The wheel angle is the distance the car has travelled divided by the tyre radius, and the frames are
+ * 1 / 30 s apart, so a wheel with five spokes can look slow, still or backwards. The wording was written and approved by the
+ * User on 3 December 2026 ("30 times a second" is Frame_Rate, checked in about-panel-rules.test.ts).
+ */
+export const ABOUT_WHEELS_TEXT =
+  'The wheels turn by the distance the car has travelled, drawn 30 times a second, so at some speeds they can look slow or turn backwards.';
+
+/** The six statements of the requirements, in their order, then the wheels line (approved 3 December 2026), last. */
 export const ABOUT_LIMIT_LINES: readonly string[] = [
   ABOUT_SUBJECT_TEXT,
   ABOUT_ANGLES_TEXT,
@@ -64,6 +72,7 @@ export const ABOUT_LIMIT_LINES: readonly string[] = [
   ABOUT_LENS_TEXT,
   ABOUT_PLANNING_TEXT,
   ABOUT_RAIL_TEXT,
+  ABOUT_WHEELS_TEXT,
 ];
 
 // ---- Labels, sources, third-party software, keys ----

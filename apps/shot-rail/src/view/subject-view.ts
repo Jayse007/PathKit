@@ -209,7 +209,7 @@ export function createSubjectView(roadPoints: readonly Vec3[], options: SubjectV
   // The distance the car has travelled up to each displayed frame, from the rig's baked poses. It is built again only when
   // the rig has re-baked (a new bake count, or another rig), never per frame: a re-bake can change the road, the shot length
   // or the speed. The angle of the wheels at a frame is read from it, so scrubbing to any frame gives that frame's angle.
-  let distances = new Float64Array(0);
+  let distances: Float64Array = new Float64Array(0); // typed Float64Array: cumulativeDistances returns the general type
   let distancesRig: CameraRig | null = null;
   let distancesBake = -1;
   const scratch: OutBuffer = { position: { x: 0, y: 0, z: 0 }, rotation: { x: 0, y: 0, z: 0, w: 1 } };

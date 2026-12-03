@@ -85,6 +85,14 @@ export function tileTitle(id: string, angle: AngleLabel, framing: FramingLabel):
   return `${id}: ${capitalised(angle)} \u00b7 ${capitalised(framing)}`;
 }
 
+/**
+ * The status line after a camera was made the Main_Camera: "Main camera: cam-2." and, when planMainChange converted other
+ * cameras, its sentences after it. planMainChange gives '' when nothing was converted, which left the Status line blank.
+ */
+export function mainCameraMessage(id: string, planMessage: string): string {
+  return planMessage === '' ? `Main camera: ${id}.` : `Main camera: ${id}. ${planMessage}`;
+}
+
 /** A click (or Enter) on a tile makes that camera the Main_Camera. */
 export function selectMain(id: string): string {
   return id;

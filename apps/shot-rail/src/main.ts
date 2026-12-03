@@ -17,16 +17,17 @@ import type { RigSettings } from './view/camera-rig.js';
 import { createAuxRenderer } from './view/aux-renderer.js';
 import { createCoverageGrid } from './view/coverage-grid.js';
 import type { CoverageGrid } from './view/coverage-grid.js';
-import { planMainChange } from './view/coverage-grid-rules.js';
+import { mainCameraMessage, planMainChange } from './view/coverage-grid-rules.js';
 import type { GridMode } from './view/coverage-grid-rules.js';
 import { createControls } from './view/controls.js';
 import type { Controls } from './view/controls.js';
-import { keyHint, withAddedCamera, withKeyHint, withShotType } from './view/controls-rules.js';
+import { keyHint, settingsChangedMessage, withAddedCamera, withKeyHint, withShotType } from './view/controls-rules.js';
 import { createGuideToggle, createGuidesOverlay } from './view/guides-view.js';
 import { createHints } from './view/hints.js';
 import { createKeyboard } from './view/keyboard.js';
 import { nextLensPreset, nextShotType } from './view/keyboard-rules.js';
 import { applyLayout } from './view/layout.js';
+import { stageCaptionText } from './view/layout-rules.js';
 import { createMainView } from './view/main-view.js';
 import { createMotionCheck } from './view/motion-check.js';
 import type { MotionCheck } from './view/motion-check.js';
@@ -119,6 +120,16 @@ function start(): void {
     shotName = customShotName(new Date());
   };
 
+  // The caption over the main view reads "Main camera view · cam-1" with the id of the main camera. It is written again
+  // whenever the main camera may have changed (a tile, a chip or a key, a sample, a removed camera), and only when it differs.
+  const stageCaption = document.getElementById('stage-caption');
+  const showStageCaption = (): void => {
+    if (stageCaption === null) return;
+    const text = stageCaptionText(current.mainCameraId);
+    if (stageCaption.textContent !== text) stageCaption.textContent = text;
+  };
+  showStageCaption();
+
   // Draws everything at the Timeline's displayed frame. Evaluates baked data only; it never bakes.
   // Created once. While playing the grid is redrawn at 10 Hz (shouldRenderGrid); every other change redraws it.
   const showAt = (tick: Readonly<TimelineTick>): void => {
@@ -201,7 +212,9 @@ function start(): void {
       return;
     }
     current = next;
-    status.textContent = plan.message;
+    showStageCaption();
+    // planMainChange gives '' when no camera was converted: say which camera is main instead of leaving the line blank.
+    status.textContent = mainCameraMessage(id, plan.message);
     const camera = next.cameras.find((c) => c.id === id);
     if (camera !== undefined) applyMainLens(camera.lensMm); // the new main camera's own lens
     timeline.setShot(next.shotLengthFrames, rig.findingsForMain()); // pauses, new marks; the frame is kept
@@ -232,8 +245,12 @@ function start(): void {
       rig.tick();
       return false;
     }
+    // A caller that has no message of its own (a placement field, the Shot_Length field, a Shot_Type square) passes '': the
+    // line then states the new value, worked out against the settings before this change, instead of going blank.
+    const stated = message === '' ? settingsChangedMessage(current, next) : message;
     current = next;
-    status.textContent = result.message === null ? message : `${message} ${result.message}`.trim();
+    showStageCaption(); // the main camera may have changed (a sample, a removed camera)
+    status.textContent = result.message === null ? stated : `${stated} ${result.message}`.trim();
     if (grid !== null) {
       grid.setLayout(next);
       grid.setMain(next.mainCameraId);

@@ -171,9 +171,9 @@ describe('sample loading text and constants', () => {
       placement: { bearingDeg: 0, heightM: 1.5, horizontalDistanceM: 8, lensMm: 35 },
       shotLengthFrames: 240,
     };
-    expect(sampleLoadedMessage(sample)).toBe(
-      'Loaded the sample shot "Orbit around the car". The timeline is paused at frame 0.',
-    );
+    // Changed on 3 December 2026: the old text ended "The timeline is paused at frame 0.", which stopped being true as soon as
+    // the User scrubbed or played, because nothing rewrites the Status line then. See status-messages.test.ts.
+    expect(sampleLoadedMessage(sample)).toBe('Loaded the sample shot "Orbit around the car".');
   });
 
   it('the startup sample is the first one and the sample camera id is cam-1', () => {

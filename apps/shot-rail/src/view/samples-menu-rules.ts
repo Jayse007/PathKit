@@ -43,7 +43,10 @@ export function sampleToSettings(
   };
 }
 
-/** The status line after a sample loaded. */
+/**
+ * The status line after a sample loaded. It says what was loaded and nothing about the Timeline: it used to add "The timeline
+ * is paused at frame 0.", which stopped being true as soon as the frame changed, because nothing rewrites the Status line then.
+ */
 export function sampleLoadedMessage(sample: SampleShot): string {
-  return `Loaded the sample shot "${sample.name}". The timeline is paused at frame 0.`;
+  return `Loaded the sample shot "${sample.name}".`;
 }

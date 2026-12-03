@@ -43,6 +43,15 @@ export const EMPTY_REGIONS: readonly EmptyRegion[] = [
   },
 ];
 
+/**
+ * The caption over the top left corner of the main view (design.md, R2): "Main camera view · cam-1", with the id of the
+ * main camera, so it must be written again when the main camera changes. Throws an Error naming the id when it is empty.
+ */
+export function stageCaptionText(cameraId: string): string {
+  if (cameraId === '') throw new Error('stageCaptionText: the camera id must not be empty, got ""');
+  return `Main camera view \u00b7 ${cameraId}`;
+}
+
 /** Shown in the hint line when nothing explainable has keyboard focus. */
 export const HINT_PLACEHOLDER = 'Press Tab to move to a control. Its one-line explanation shows here.';
 

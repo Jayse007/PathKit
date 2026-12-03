@@ -90,6 +90,18 @@
         font-weight: 600;
         color: var(--text-muted);
       }
+      /* The titles of the right rail panels (Camera views, Stage overview, Readout) look like the left rail's section headers
+         (restyle-brief.md line 48): 12 px, uppercase, 600, letter-spacing 0.08em, muted. text-transform changes only how the
+         text is drawn: the source text stays "Camera views" and a screen reader reads it as written. The 20 px line and the 8 px
+         margin under it (the h2 rule) keep the title 28 px high, so the panel heights (283, 159 at 640 high, 150) do not move. */
+      .rail-title {
+        font-size: 12px;
+        line-height: 20px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        color: var(--text-muted);
+      }
       .panel {
         background: var(--panel-bg);
         border: 1px solid var(--border);
@@ -664,6 +676,12 @@
         border-radius: 8px;
         font-size: 13px;
         pointer-events: none;
+        /* One line, never wider than the main view (12 px gap each side): "Main camera view · cam-1" is about 190 px and the
+           main view is at least 708 px wide. overflow-x: clip, never hidden. */
+        white-space: nowrap;
+        max-width: calc(100% - 24px);
+        overflow-x: clip;
+        text-overflow: ellipsis;
       }
       /* The Status_Block (task 36.4.6b, design R6): 10 px under the Timeline, two lines in 52 px. Line 1 is the Status
          message (up to two lines, clipped beyond that) with the Motion_Check_Button at the right. Line 2 is the Hint,
@@ -1241,7 +1259,7 @@
       <main id="main-column">
         <div id="stage-frame">
           <div id="stage" tabindex="0" role="group" aria-label="Main camera view"></div>
-          <span id="stage-caption" aria-hidden="true">Main camera view</span>
+          <span id="stage-caption" aria-hidden="true">Main camera view · cam-1</span>
           <div id="mode-hint" role="note" hidden>
             <span id="mode-hint-text"></span>
             <button id="mode-hint-dismiss" type="button"></button>
@@ -1261,16 +1279,16 @@
 
       <div id="right-rail">
         <section id="camera-views-panel" class="panel" aria-label="Camera views">
-          <h2>Camera views</h2>
+          <h2 class="rail-title">Camera views</h2>
           <div id="grid" role="group" aria-label="Coverage grid: one tile per camera. Choose a tile to make it the main camera."></div>
           <p id="grid-move-message" class="empty-message" hidden></p>
         </section>
         <section id="overview-panel" class="panel" aria-label="Stage overview">
-          <h2>Stage overview</h2>
+          <h2 class="rail-title">Stage overview</h2>
           <div id="overview" title="Stage overview: top-down view of the car, road, cameras and rails"></div>
         </section>
         <aside id="readout-column" class="panel" aria-label="Readout">
-          <h2>Readout</h2>
+          <h2 class="rail-title">Readout</h2>
           <p id="readout-empty" class="empty-message"></p>
         </aside>
       </div>
