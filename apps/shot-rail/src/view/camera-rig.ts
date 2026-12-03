@@ -313,6 +313,11 @@ export class CameraRig {
     return this.bakeTotal;
   }
 
+  /** The shot length (in displayed frames) of the last good bake, or 0 before the first one. */
+  get shotLengthFrames(): number {
+    return this.bakedShotLength;
+  }
+
   /** How many subject bakes ran. Stays the same on a camera-only change. */
   get subjectBakeCount(): number {
     return this.subjectBakeTotal;

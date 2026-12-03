@@ -304,12 +304,19 @@ interface Paint {
 
 const LIGHT_NAMES: ReadonlySet<string> = new Set(['headlight', 'fog-light', 'tail-light']);
 
-/**
- * Builds the whole car: the body and the cabin (extruded outlines), the under-body block, the door bars, the mirrors, the
- * spoiler lip, the rear trim, the lights, the grille and the hood line (plates on the body surface), and the four wheels
- * (tyre, rim disc, hub, five spokes). Runs once; never per frame. The same call always gives the same numbers.
- */
-export function buildSparkCarData(): CarMeshData {
+interface Builder {
+  /**
+   * Adds a named run of triangles. Each triangle is shaded from its own normal and its centre height IN THE CAR'S FRAME
+   * (so a wheel is shaded where it really stands), then its positions are moved by `-shift` (a wheel is stored around its
+   * own axle).
+   */
+  addPart(name: string, triangles: readonly number[], paint: (normal: Vec3, centreY: number) => Paint, shift?: Vec3): void;
+  finish(): CarMeshData;
+}
+
+const NO_SHIFT: Vec3 = { x: 0, y: 0, z: 0 };
+
+function createBuilder(): Builder {
   const positions: number[] = [];
   const colours: number[] = [];
   const parts: CarPart[] = [];
@@ -323,24 +330,49 @@ export function buildSparkCarData(): CarMeshData {
     return found;
   };
 
-  const addPart = (name: string, triangles: readonly number[], paint: (normal: Vec3, centreY: number) => Paint): void => {
-    const first = positions.length / 9;
-    for (let i = 0; i < triangles.length; i += 9) {
-      const a: Vec3 = { x: triangles[i] as number, y: triangles[i + 1] as number, z: triangles[i + 2] as number };
-      const b: Vec3 = { x: triangles[i + 3] as number, y: triangles[i + 4] as number, z: triangles[i + 5] as number };
-      const c: Vec3 = { x: triangles[i + 6] as number, y: triangles[i + 7] as number, z: triangles[i + 8] as number };
-      const n = cross(sub(b, a), sub(c, a));
-      const length = Math.hypot(n.x, n.y, n.z);
-      if (length < DEGENERATE_NORMAL_LENGTH) continue;
-      const normal: Vec3 = { x: n.x / length, y: n.y / length, z: n.z / length };
-      const centreY = (a.y + b.y + c.y) / 3;
-      const style = paint(normal, centreY);
-      const rgb = faceColour(linearOf(style.colour), normal, centreY, style.flat);
-      positions.push(a.x, a.y, a.z, b.x, b.y, b.z, c.x, c.y, c.z);
-      for (let v = 0; v < 3; v++) colours.push(rgb.r, rgb.g, rgb.b);
-    }
-    parts.push({ name, firstTriangle: first, triangleCount: positions.length / 9 - first });
+  return {
+    addPart(name, triangles, paint, shift = NO_SHIFT): void {
+      const first = positions.length / 9;
+      for (let i = 0; i < triangles.length; i += 9) {
+        const a: Vec3 = { x: triangles[i] as number, y: triangles[i + 1] as number, z: triangles[i + 2] as number };
+        const b: Vec3 = { x: triangles[i + 3] as number, y: triangles[i + 4] as number, z: triangles[i + 5] as number };
+        const c: Vec3 = { x: triangles[i + 6] as number, y: triangles[i + 7] as number, z: triangles[i + 8] as number };
+        const n = cross(sub(b, a), sub(c, a));
+        const length = Math.hypot(n.x, n.y, n.z);
+        if (length < DEGENERATE_NORMAL_LENGTH) continue;
+        const normal: Vec3 = { x: n.x / length, y: n.y / length, z: n.z / length };
+        const centreY = (a.y + b.y + c.y) / 3;
+        const style = paint(normal, centreY);
+        const rgb = faceColour(linearOf(style.colour), normal, centreY, style.flat);
+        positions.push(
+          a.x - shift.x, a.y - shift.y, a.z - shift.z,
+          b.x - shift.x, b.y - shift.y, b.z - shift.z,
+          c.x - shift.x, c.y - shift.y, c.z - shift.z,
+        );
+        for (let v = 0; v < 3; v++) colours.push(rgb.r, rgb.g, rgb.b);
+      }
+      parts.push({ name, firstTriangle: first, triangleCount: positions.length / 9 - first });
+    },
+    finish(): CarMeshData {
+      return {
+        positions: Float32Array.from(positions),
+        colours: Float32Array.from(colours),
+        parts,
+        triangleCount: positions.length / 9,
+      };
+    },
   };
+}
+
+/**
+ * Builds the car body as one mesh: the body and the cabin (extruded outlines), the under-body block, the door bars, the
+ * mirrors, the spoiler lip, the rear trim, and the lights, the grille and the hood line (plates on the body surface). The
+ * four wheels are NOT in it: they turn, so each is built around its own axle (buildSparkWheelData). Runs once; never per
+ * frame. The same call always gives the same numbers.
+ */
+export function buildSparkCarData(): CarMeshData {
+  const builder = createBuilder();
+  const addPart = builder.addPart;
 
   const shaded = (colour: string): Paint => ({ colour, flat: false });
 
@@ -441,58 +473,96 @@ export function buildSparkCarData(): CarMeshData {
   platePart('grille', 'grille');
   platePart('hood-line', 'hood-line');
 
-  // The wheels: built once for each of the four positions. The tyre is a cylinder (tread and side wall), the rim disc, the
-  // hub and the five spokes stand on its outer face.
-  const tyres: number[] = [];
-  const rims: number[] = [];
-  const hubs: number[] = [];
-  const spokes: number[] = [];
+  return builder.finish();
+}
+
+// ---- the wheels ----------------------------------------------------------------------------------------------------
+
+/** Where one wheel stands in the car's frame (y = 0 is the ground): the axle centre, and which side of the car it is on. */
+export interface WheelPlacement {
+  /** +1 is the +x (right) side, -1 the -x (left) side. The outer face of the wheel is on this side. */
+  readonly side: 1 | -1;
+  readonly x: number;
+  readonly y: number;
+  readonly z: number;
+}
+
+/**
+ * The four wheels, front and rear on each side: x +-0.76, y 0.34, z +-1.3 (WHEELS in car-profile.ts). The positions are the
+ * same as when the wheels were part of the car mesh. Order: right front, right rear, left front, left rear.
+ */
+export const WHEEL_PLACEMENTS: readonly WheelPlacement[] = [
+  { side: 1, x: WHEELS.centreX, y: WHEELS.centreY, z: WHEELS.centreZ },
+  { side: 1, x: WHEELS.centreX, y: WHEELS.centreY, z: -WHEELS.centreZ },
+  { side: -1, x: -WHEELS.centreX, y: WHEELS.centreY, z: WHEELS.centreZ },
+  { side: -1, x: -WHEELS.centreX, y: WHEELS.centreY, z: -WHEELS.centreZ },
+];
+
+/**
+ * One wheel (tyre, rim disc, hub and five spokes) built around its own axle: the axle centre is (0, 0, 0) and the axle runs
+ * along x, so turning the wheel about its local x axis rolls it. `side` is the side of the car: +1 has its outer face (rim,
+ * hub and spokes) on +x, -1 on -x, and the two differ only by that mirror, so two geometries serve all four wheels (the
+ * front and rear wheel of a side are the same shape). The colours are baked as for the rest of the car, with the height taken
+ * where the wheel really stands (axle at y 0.34), and turn with the wheel. Spokes: one points along +z at angle 0, the others
+ * follow every 72 degrees. Runs once; the same call always gives the same numbers.
+ */
+export function buildSparkWheelData(side: 1 | -1): CarMeshData {
+  const builder = createBuilder();
+  const shaded = (colour: string): Paint => ({ colour, flat: false });
+  // The wheel is first made where it stands (axle at x side * 0.76, y 0.34, z 0), so its shading uses the real height, and
+  // the builder then moves it onto its axle.
+  const axle: Vec3 = { x: side * WHEELS.centreX, y: WHEELS.centreY, z: 0 };
   const tyreOuterX = WHEELS.centreX + WHEELS.width / 2;
   const rimOuterX = tyreOuterX + WHEELS.rimProud - SPOKE_THICKNESS_M; // the disc's outer face; the spokes add the rest
   const faceOuterX = tyreOuterX + WHEELS.rimProud; // the outer face of the whole rim: 0.88
-  for (const side of [-1, 1]) {
-    for (const zSign of [-1, 1]) {
-      const cz = zSign * WHEELS.centreZ;
-      const span = (a: number, b: number): [number, number] => (side > 0 ? [a, b] : [-b, -a]);
-      const [t0, t1] = span(WHEELS.centreX - WHEELS.width / 2, tyreOuterX);
-      tyres.push(...cylinderAlongXTriangles(t0, t1, WHEELS.centreY, cz, WHEELS.radius, WHEEL_SEGMENTS));
-      const [r0, r1] = span(rimOuterX - RIM_DISC_THICKNESS_M, rimOuterX);
-      rims.push(...cylinderAlongXTriangles(r0, r1, WHEELS.centreY, cz, WHEELS.rimRadius, WHEEL_SEGMENTS));
-      const [h0, h1] = span(rimOuterX, faceOuterX);
-      hubs.push(...cylinderAlongXTriangles(h0, h1, WHEELS.centreY, cz, WHEELS.hubRadius, HUB_SEGMENTS));
-      const spokeLength = WHEELS.rimRadius - WHEELS.hubRadius;
-      for (let k = 0; k < WHEELS.spokes; k++) {
-        const angle = (2 * Math.PI * k) / WHEELS.spokes;
-        const along: Vec3 = { x: 0, y: Math.sin(angle), z: Math.cos(angle) }; // from the hub toward the rim
-        const across: Vec3 = { x: 0, y: Math.cos(angle), z: -Math.sin(angle) };
-        const middleRadius = WHEELS.hubRadius + spokeLength / 2;
-        spokes.push(
-          ...orientedBoxTriangles(
-            {
-              x: side * (rimOuterX + SPOKE_THICKNESS_M / 2),
-              y: WHEELS.centreY + along.y * middleRadius,
-              z: cz + along.z * middleRadius,
-            },
-            { x: 1, y: 0, z: 0 },
-            along,
-            across,
-            SPOKE_THICKNESS_M / 2,
-            spokeLength / 2,
-            SPOKE_HALF_WIDTH_M,
-          ),
-        );
-      }
-    }
-  }
-  addPart('tyres', tyres, (normal) => shaded(Math.abs(normal.x) > 0.5 ? CAR_COLOURS.sideWall : CAR_COLOURS.tyre));
-  addPart('rims', rims, () => shaded(CAR_COLOURS.rimDisc));
-  addPart('hubs', hubs, () => shaded(CAR_COLOURS.spoke));
-  addPart('spokes', spokes, () => shaded(CAR_COLOURS.spoke));
+  const span = (a: number, b: number): [number, number] => (side > 0 ? [a, b] : [-b, -a]);
 
-  return {
-    positions: Float32Array.from(positions),
-    colours: Float32Array.from(colours),
-    parts,
-    triangleCount: positions.length / 9,
-  };
+  const [t0, t1] = span(WHEELS.centreX - WHEELS.width / 2, tyreOuterX);
+  builder.addPart(
+    'tyre',
+    cylinderAlongXTriangles(t0, t1, WHEELS.centreY, 0, WHEELS.radius, WHEEL_SEGMENTS),
+    (normal) => shaded(Math.abs(normal.x) > 0.5 ? CAR_COLOURS.sideWall : CAR_COLOURS.tyre),
+    axle,
+  );
+  const [r0, r1] = span(rimOuterX - RIM_DISC_THICKNESS_M, rimOuterX);
+  builder.addPart(
+    'rim',
+    cylinderAlongXTriangles(r0, r1, WHEELS.centreY, 0, WHEELS.rimRadius, WHEEL_SEGMENTS),
+    () => shaded(CAR_COLOURS.rimDisc),
+    axle,
+  );
+  const [h0, h1] = span(rimOuterX, faceOuterX);
+  builder.addPart(
+    'hub',
+    cylinderAlongXTriangles(h0, h1, WHEELS.centreY, 0, WHEELS.hubRadius, HUB_SEGMENTS),
+    () => shaded(CAR_COLOURS.spoke),
+    axle,
+  );
+
+  const spokes: number[] = [];
+  const spokeLength = WHEELS.rimRadius - WHEELS.hubRadius;
+  const middleRadius = WHEELS.hubRadius + spokeLength / 2;
+  for (let k = 0; k < WHEELS.spokes; k++) {
+    const angle = (2 * Math.PI * k) / WHEELS.spokes;
+    const along: Vec3 = { x: 0, y: Math.sin(angle), z: Math.cos(angle) }; // from the hub toward the rim
+    const across: Vec3 = { x: 0, y: Math.cos(angle), z: -Math.sin(angle) };
+    spokes.push(
+      ...orientedBoxTriangles(
+        {
+          x: side * (rimOuterX + SPOKE_THICKNESS_M / 2),
+          y: WHEELS.centreY + along.y * middleRadius,
+          z: along.z * middleRadius,
+        },
+        { x: 1, y: 0, z: 0 },
+        along,
+        across,
+        SPOKE_THICKNESS_M / 2,
+        spokeLength / 2,
+        SPOKE_HALF_WIDTH_M,
+      ),
+    );
+  }
+  builder.addPart('spokes', spokes, () => shaded(CAR_COLOURS.spoke), axle);
+
+  return builder.finish();
 }
