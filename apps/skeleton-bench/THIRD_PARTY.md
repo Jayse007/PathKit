@@ -8,6 +8,8 @@
 | Vitest | 3.2.7 | MIT |
 | TypeScript | 5.9.3 | Apache-2.0 |
 
+The built JavaScript files keep the Three.js licence notice at their end (the `legalComments: 'eof'` setting in `vite.config.ts`), as the MIT licence requires.
+
 ## Facts and sources
 
 The facts shown for the Parts are paraphrased from these web pages (no text or images copied). Each Part's claims and the page behind each claim are in docs/sources.md.
