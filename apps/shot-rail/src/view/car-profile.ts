@@ -358,7 +358,9 @@ export function outlineSlopeAt(z: number): number {
 /**
  * The points of a wheel arch centred at `centreZ`, from the left end (centreZ - 0.414, 0.27) over the top
  * (centreZ, 0.76) to the right end (centreZ + 0.414, 0.27): `segments` equal steps of the circle, so `segments + 1`
- * points with z increasing. Throws an Error naming `segments` when it is not a whole number of 2 or more.
+ * points. The circle is cut by the body bottom 0.07 below its centre, so the arch starts and ends at the body bottom and
+ * bulges slightly outward (to centreZ +- 0.42) before it curves over the top: z is not strictly increasing, it steps back
+ * by a few millimetres near the two ends. Throws an Error naming `segments` when it is not a whole number of 2 or more.
  */
 export function archPoints(centreZ: number, segments: number): Point2[] {
   if (!Number.isInteger(segments) || segments < 2) {

@@ -136,7 +136,7 @@ describe('the outlines (restyle-brief.md section 7)', () => {
   });
 
   it('the body with its arches is a simple polygon with the same winding, for several arc detail levels', () => {
-    for (const segments of [2, 4, 8, 16, 32]) {
+    for (const segments of [2, 4, 8, 12, 16, 24, 32]) {
       const outline = bodyOutlineWithArches(segments);
       expect(polygonIsSimple(outline), `${segments} segments`).toBe(true);
       expect(polygonSignedArea(outline)).toBeLessThan(0);
@@ -168,12 +168,39 @@ describe('the wheel arches', () => {
     expect(arc[8]?.y).toBeCloseTo(0.27, 9);
   });
 
-  it('the points go front to back in increasing z, and the rear arch is the same shape at -1.3', () => {
+  // The circle (radius 0.42, centre y 0.34) is cut by the body bottom at y 0.27, 0.07 below its centre. So each end of the
+  // arch is on the body bottom, and the arch bulges out to z = centre +- 0.42 before it curves over the top. That is the
+  // correct shape of a wheel arch, and it means z is NOT strictly increasing along the points.
+  it('twelve segments: starts and ends on the body bottom, tops out at the middle, stays on the circle, and the rear arch is the same shape at -1.3', () => {
     const front = archPoints(1.3, 12);
     const rear = archPoints(-1.3, 12);
-    for (let i = 1; i < front.length; i++) expect(front[i]?.z).toBeGreaterThan(front[i - 1]?.z ?? 0);
-    expect(rear[6]?.z).toBeCloseTo(-1.3, 9);
-    expect(rear[6]?.y).toBeCloseTo(0.76, 9);
+    expect(front.length).toBe(13);
+    expect(front[0]?.z).toBeCloseTo(1.3 - 0.41413, 4);
+    expect(front[0]?.y).toBeCloseTo(0.27, 9);
+    expect(front[6]?.z).toBeCloseTo(1.3, 9);
+    expect(front[6]?.y).toBeCloseTo(0.76, 9);
+    expect(front[12]?.z).toBeCloseTo(1.3 + 0.41413, 4);
+    expect(front[12]?.y).toBeCloseTo(0.27, 9);
+    for (const p of front) {
+      expect(p.y).toBeGreaterThanOrEqual(0.27 - 1e-9); // nothing below the body bottom
+      expect(Math.hypot(p.z - 1.3, p.y - 0.34)).toBeLessThanOrEqual(0.42 + 1e-9); // nothing further than the radius
+    }
+    for (let i = 0; i < front.length; i++) {
+      expect(rear[i]?.z).toBeCloseTo((front[i]?.z ?? 0) - 2.6, 9);
+      expect(rear[i]?.y).toBeCloseTo(front[i]?.y ?? 0, 9);
+    }
+  });
+
+  it('z steps back by at most 0.01 (the bulge), only in the first two or last two steps, for several detail levels', () => {
+    for (const segments of [8, 12, 16, 24, 32]) {
+      const arc = archPoints(1.3, segments);
+      for (let i = 1; i < arc.length; i++) {
+        const step = (arc[i]?.z ?? 0) - (arc[i - 1]?.z ?? 0);
+        expect(step, `${segments} segments, step ${i}`).toBeGreaterThanOrEqual(-0.01);
+        // Away from the two ends the arch only goes forward.
+        if (i > 2 && i < segments - 1) expect(step, `${segments} segments, step ${i}`).toBeGreaterThan(0);
+      }
+    }
   });
 
   it('throws an Error that names a number of segments that is not a whole number of 2 or more', () => {

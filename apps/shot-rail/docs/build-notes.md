@@ -1,8 +1,18 @@
 # Build notes
 
-## Task 36.4.9a: the Spark car's pure rules (`car-profile.ts`) (newest entry, kept at top)
+## Task 36.4.9b: the baked shading (`car-shading.ts`) (newest entry, kept at top)
 
-- Written, not run. Nothing here has been run by the User yet. Expected: 53 test files, 904 tests (857 + 47 in the new `car-profile.test.ts`). No view file other than `palette.ts` changed, so nothing visible changes.
+- Written, not run. Nothing here has been run by the User yet. Expected: 54 test files, 939 tests. Count: the last run had 904 tests; the one failing arch test of 9a is now two tests (905); the new `car-shading.test.ts` has 34 (905 + 34 = 939). The simple-polygon test now loops over 7 detail levels but is still one test.
+- Changed: new `src/view/car-shading.ts` (`srgbToLinear`, `linearToSrgb`, `mix`, `relativeLuminance`, `heightFactor`, `shadeFace`, `faceColour`, `LIGHT_DIRECTION`), new `test/view/car-shading.test.ts`; also the 9a fix: `test/view/car-profile.test.ts` (the arch test rewritten, the simple-polygon test also runs 12 and 24 segments) and the comment above `archPoints` in `car-profile.ts`. No other view file changed, so nothing visible changes.
+- Reading of "base brightness": the relative luminance of the base in linear space.
+- Not tested: how the shading looks on the car.
+- PathKit not used.
+
+## Task 36.4.9a: the Spark car's pure rules (`car-profile.ts`)
+
+- Run by the User: `npm.cmd test` (from `apps\shot-rail`): 53 test files (52 passed, 1 failed), 904 tests (903 passed, 1 failed, 0 skipped); `npm.cmd run build`: built, 77 modules, `dist/index.html` 42.54 kB (the usual chunk-size warning). The one failure was a mistake in my test, not in the code: "the wheel arches > the points go front to back in increasing z, and the rear arch is the same shape at -1.3" assumed z only increases along an arch. The arch circle (radius 0.42, centre y 0.34) is cut by the body bottom at y 0.27, 0.07 below its centre, so it bulges out to z = centre +- 0.42 before it curves over the top and z dips back by a few millimetres near the ends (0.0027 at 12 segments). That is the right shape of a wheel arch. The task was closed at the User's instruction before a passing run. An independent run found 53 files, 903 passed and 1 failed (the same test), tsc clean and the build OK.
+- Decisions of the User, 3 December 2026: all car colours are defined once in `palette.ts` (`car-profile.ts` only names them); the rounded edge is 0.035 across the width (x) and 0.015 in the side view (y and z).
+- Fix (written in the 9b session, not yet run): the test is rewritten (12 segments: first, middle and last point, nothing below y 0.27, nothing further than 0.42 from the circle centre, the rear arch the same shape shifted by -2.6) with a second test that checks z steps back by at most 0.01 and only in the first two and last two steps; the comment above `archPoints` is corrected; the simple-polygon test now also runs 12 and 24 segments. `car-profile.ts` itself is unchanged apart from that comment.
 - Changed: new `src/view/car-profile.ts` (the outlines, arches, scale functions, polygon helpers, `outlineYAt`, the plates on the body surface, `carExtents`), `src/view/palette.ts` (the `SPARK_*` colours, each written once; the old `CAR_*` stay for the old car), new `test/view/car-profile.test.ts`.
 - Reading of the rounded edge (0.035 along the width, 0.015 in the side view) and the other decisions: see `tasks.md`, 36.4.9a.
 - Not tested: the look of the car; the extents of the built mesh (only the data is tested).
