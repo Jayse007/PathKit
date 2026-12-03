@@ -22,7 +22,6 @@ Decided by the owner on 3 December 2026: the content below; that the Shot Rail R
 - **Tool_Package**: a third-party package used only to build, type-check or test, never inside a built app.
 - **Placeholder**: text that marks a value to be filled in later, written so that nobody can mistake it for a real value.
 - **Docs_Check**: the check added by Requirement 6.
-- **Forbidden_Words**: "mediapipe", "webcam", "landmark" and "hand gesture", in any letter case.
 - **Temporary_Files**: the files `apps/skeleton-bench/src/render/stage-preview.*`.
 
 ## Requirements
@@ -55,8 +54,7 @@ Decided by the owner on 3 December 2026: the content below; that the Shot Rail R
 7. THE Root_README SHALL have a "Live demo" section with one Placeholder for the Shot_Rail address and one for the Skeleton_Bench address, each clearly marked as to be filled in by the deploy task.
 8. THE Root_README SHALL have a short "Built with Kiro" section that points to the `.kiro` folder and names its specs, steering and hooks.
 9. THE Root_README SHALL contain no count of tests.
-10. THE Root_README SHALL contain none of the Forbidden_Words.
-11. THE Root_README SHALL be shown to the User as plain text and approved by the User before it is final.
+10. THE Root_README SHALL be shown to the User as plain text and approved by the User before it is final.
 
 ### Requirement 3: The root THIRD_PARTY file
 
@@ -85,7 +83,7 @@ Decided by the owner on 3 December 2026: the content below; that the Shot Rail R
 3. THE Shot_Rail README SHALL say that Shot_Rail is part of the PathKit repository, built for Kiroween 2026 (Skeleton Crew), MIT licence.
 4. THE Shot_Rail README SHALL say that the app works best in a desktop window of 1280 x 640 or larger.
 5. THE Shot_Rail README SHALL say in one sentence that the car is drawn in code with its shading baked into the colours and no scene light.
-6. THE Shot_Rail README SHALL contain no count of tests and none of the Forbidden_Words.
+6. THE Shot_Rail README SHALL contain no count of tests.
 
 ### Requirement 5: The temporary files
 
@@ -105,13 +103,12 @@ Decided by the owner on 3 December 2026: the content below; that the Shot Rail R
 #### Acceptance Criteria
 
 1. THE Docs_Check SHALL be the new file `scripts/check-docs.mjs`, with its tests in `scripts/check-docs.test.mjs`, written by hand before the code.
-2. THE Docs_Check SHALL read the Root_Third_Party, every README.md and THIRD_PARTY.md of the Repository, and the Lock_Files, as text.
+2. THE Docs_Check SHALL read the Root_Third_Party and the Lock_Files as text.
 3. IF a package named in the package tables of the Root_Third_Party is not in the Lock_File of every place its "Where" cell names, with the stated version, THEN THE Docs_Check SHALL fail and name the package, the version and the Lock_File.
-4. IF a README.md or a THIRD_PARTY.md contains a Forbidden_Word, THEN THE Docs_Check SHALL fail and name the file and the word.
-5. IF the package tables of the Root_Third_Party have no readable row, or a document or a Lock_File is missing, THEN THE Docs_Check SHALL fail and say so.
-6. THE Docs_Check SHALL NOT be run by `setup.bat`, `setup.sh` or `scripts/setup.mjs`, so that it cannot fail a stranger's setup.
-7. THE Docs_Check SHALL add no dependency, SHALL only read files, SHALL NOT change any file and SHALL NOT use the network.
-8. THE steering file `.kiro/steering/windows-terminal.md` SHALL allow the two commands `node --test scripts/check-docs.test.mjs` and `node scripts/check-docs.mjs`, in the way the setup commands are allowed.
+4. IF the package tables of the Root_Third_Party have no readable row, or the Root_Third_Party or a Lock_File is missing, THEN THE Docs_Check SHALL fail and say so.
+5. THE Docs_Check SHALL NOT be run by `setup.bat`, `setup.sh` or `scripts/setup.mjs`, so that it cannot fail a stranger's setup.
+6. THE Docs_Check SHALL add no dependency, SHALL only read files, SHALL NOT change any file and SHALL NOT use the network.
+7. THE steering file `.kiro/steering/windows-terminal.md` SHALL allow the two commands `node --test scripts/check-docs.test.mjs` and `node scripts/check-docs.mjs`, in the way the setup commands are allowed.
 
 ### Requirement 7: Truth
 

@@ -26,7 +26,7 @@ The totals of the clean install of 29 November 2026 (52 for PathKit, 59 for each
 
 Sections in this order: title and one-sentence summary (what the Repository holds, Kiroween 2026, Skeleton Crew, MIT); "What is in this repository" (three short entries: PathKit, Shot Rail, Skeleton Bench); "Live demo" (two Placeholders in the form `[to be filled in by the deploy task]`); "Run the demo apps" (the four commands in a code block, run from the app folder, with `npm.cmd` for Windows PowerShell and `npm` elsewhere, the dev page paths, the Shot Rail window size); "Run the PathKit checks" (`setup.bat`, `sh setup.sh`, what they do and do not do, the commands to run a failing step by hand, Node.js 24); "Layout" (the real folders and files); "Built with Kiro" (specs, steering, hooks in `.kiro`); "Third-party software" (one sentence and a pointer); "Originality"; "Licence".
 
-Rules: no test counts; none of the Forbidden_Words; no claim of a feature that is not built; each app is described only with what its own README states; no link that is not a path inside the Repository, except the two Placeholders.
+Rules: no test counts; no claim of a feature that is not built; each app is described only with what its own README states; no link that is not a path inside the Repository, except the two Placeholders.
 
 ### 2. `THIRD_PARTY.md` (root)
 
@@ -49,10 +49,9 @@ It is its own pair of files, `scripts/check-docs.mjs` and `scripts/check-docs.te
 - `parseThirdPartyTables(text)`: the rows of the package tables as `{ name, version, where }`. A row has at least five cells, a name in backticks first and one exact version (`1.2.3`) second.
 - `lockVersions(lockText)`: a Map from package name to the Set of versions in one lock file (the name is what follows the last `node_modules/`).
 - `checkPackages(rows, locks)`: a finding for each row and place whose lock lacks the package or has another version; a finding for a row with no known place, a missing or unreadable lock, and for no rows at all.
-- `forbiddenWordFindings(file, text)`: a finding for each Forbidden_Word (any letter case; "hand gesture" allows any white space).
 - `runDocsChecker(load)`: runs everything on what `load` returns, never throws, returns `{ text, code }`; `node scripts/check-docs.mjs` prints the text and sets the exit code (1 on any finding).
 
-The "Where" cell names the places (PathKit, Shot Rail, Skeleton Bench); the matching lock files are `packages/pathkit/package-lock.json`, `apps/shot-rail/package-lock.json` and `apps/skeleton-bench/package-lock.json`. The documents read for the forbidden words are the six README and THIRD_PARTY files (root, Shot Rail, Skeleton Bench), plus `packages/pathkit/README.md` and `packages/pathkit/THIRD_PARTY.md` when they exist. The check compares versions only, not licences, totals or prose.
+The "Where" cell names the places (PathKit, Shot Rail, Skeleton Bench); the matching lock files are `packages/pathkit/package-lock.json`, `apps/shot-rail/package-lock.json` and `apps/skeleton-bench/package-lock.json`. The only document read is the root `THIRD_PARTY.md`, together with the three lock files. The check compares versions only, not licences, totals or prose.
 
 The two commands are added to `.kiro/steering/windows-terminal.md` as one line, the way the setup commands are.
 

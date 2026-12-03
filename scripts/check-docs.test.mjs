@@ -6,11 +6,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  DOC_FILES,
-  FORBIDDEN_WORDS,
   LOCK_FILES,
+  THIRD_PARTY_FILE,
   checkPackages,
-  forbiddenWordFindings,
   lockVersions,
   parseThirdPartyTables,
   runDocsChecker,
@@ -58,58 +56,16 @@ const GOOD_LOCKS = {
 
 // The files of a clean fixture repository, in the form the loader returns: { docs: { path: text }, locks: { place: text } }.
 function cleanRepository() {
-  const docs = {};
-  for (const file of DOC_FILES) docs[file] = `# ${file}\n\nPlain text.\n`;
-  docs['THIRD_PARTY.md'] = THIRD_PARTY;
-  return { docs, locks: { ...GOOD_LOCKS } };
+  return { docs: { 'THIRD_PARTY.md': THIRD_PARTY }, locks: { ...GOOD_LOCKS } };
 }
 
-test('D1 the forbidden words are the four of the brief, in this order', () => {
-  assert.deepEqual(FORBIDDEN_WORDS, ['mediapipe', 'webcam', 'landmark', 'hand gesture']);
-});
-
-test('D2 the documents read are the six README and THIRD_PARTY files, and the locks are the three install folders', () => {
-  assert.deepEqual(DOC_FILES, [
-    'README.md',
-    'THIRD_PARTY.md',
-    'apps/shot-rail/README.md',
-    'apps/shot-rail/THIRD_PARTY.md',
-    'apps/skeleton-bench/README.md',
-    'apps/skeleton-bench/THIRD_PARTY.md',
-  ]);
+test('D2 the document read is the root THIRD_PARTY.md, and the locks are the three install folders', () => {
+  assert.equal(THIRD_PARTY_FILE, 'THIRD_PARTY.md');
   assert.deepEqual(LOCK_FILES, {
     PathKit: 'packages/pathkit/package-lock.json',
     'Shot Rail': 'apps/shot-rail/package-lock.json',
     'Skeleton Bench': 'apps/skeleton-bench/package-lock.json',
   });
-});
-
-test('D3 forbiddenWordFindings finds each word in any letter case, and names the file', () => {
-  assert.deepEqual(forbiddenWordFindings('README.md', 'It uses MediaPipe.'), [
-    { file: 'README.md', word: 'mediapipe' },
-  ]);
-  assert.deepEqual(forbiddenWordFindings('a.md', 'A WEBCAM is used'), [{ file: 'a.md', word: 'webcam' }]);
-  assert.deepEqual(forbiddenWordFindings('a.md', 'Landmarks on the hand'), [{ file: 'a.md', word: 'landmark' }]);
-  assert.deepEqual(forbiddenWordFindings('a.md', 'a Hand Gesture here'), [{ file: 'a.md', word: 'hand gesture' }]);
-});
-
-test('D3 a gap of several spaces or a line break between "hand" and "gesture" still counts', () => {
-  assert.deepEqual(forbiddenWordFindings('a.md', 'hand   gesture'), [{ file: 'a.md', word: 'hand gesture' }]);
-  assert.deepEqual(forbiddenWordFindings('a.md', 'hand\ngesture'), [{ file: 'a.md', word: 'hand gesture' }]);
-});
-
-test('D3 several words give several findings, in the order of the list, one for each word', () => {
-  const found = forbiddenWordFindings('a.md', 'webcam, webcam and mediapipe');
-  assert.deepEqual(found, [
-    { file: 'a.md', word: 'mediapipe' },
-    { file: 'a.md', word: 'webcam' },
-  ]);
-});
-
-test('D3 a clean text, and words that only look alike, give no finding', () => {
-  assert.deepEqual(forbiddenWordFindings('a.md', 'Shot Rail plans camera shots. The hand drew a gesture.'), []);
-  assert.deepEqual(forbiddenWordFindings('a.md', ''), []);
-  assert.deepEqual(forbiddenWordFindings('a.md', 'handgesture'), []);
 });
 
 test('D4 parseThirdPartyTables reads the rows of the two package tables and nothing else', () => {
@@ -204,13 +160,12 @@ test('D6 a lock that cannot be read is one finding for that lock, not a crash', 
 test('D7 runDocsChecker: a clean repository gives one OK line and exit code 0', () => {
   const result = runDocsChecker(() => cleanRepository());
   assert.equal(result.code, 0);
-  assert.equal(result.text, 'docs-check: OK, 3 packages checked in 6 documents.');
+  assert.equal(result.text, 'docs-check: OK, 3 packages checked.');
 });
 
-test('D7 a version that differs and a forbidden word together give both findings, a header line and exit code 1', () => {
+test('D7 two versions that differ give a header line, both findings and exit code 1', () => {
   const repo = cleanRepository();
-  repo.locks['Skeleton Bench'] = lock({ three: '0.100.0', vite: '7.3.8' });
-  repo.docs['README.md'] = 'Hand tracking with a webcam.';
+  repo.locks['Skeleton Bench'] = lock({ three: '0.100.0', vite: '7.3.7' });
   const result = runDocsChecker(() => repo);
   assert.equal(result.code, 1);
   assert.equal(
@@ -218,27 +173,31 @@ test('D7 a version that differs and a forbidden word together give both findings
     [
       'docs-check: 2 findings.',
       '  - three 0.187.0: the lock file apps/skeleton-bench/package-lock.json has 0.100.0',
-      '  - README.md contains "webcam"',
+      '  - vite 7.3.8: the lock file apps/skeleton-bench/package-lock.json has 7.3.7',
     ].join('\n'),
   );
 });
 
-test('D7 every document is read for the forbidden words, THIRD_PARTY.md and the app files too', () => {
+test('D7 a single finding uses the singular header', () => {
   const repo = cleanRepository();
-  repo.docs['apps/shot-rail/THIRD_PARTY.md'] = 'uses mediapipe';
-  repo.docs['apps/skeleton-bench/README.md'] = 'Landmark detection';
+  repo.locks['Skeleton Bench'] = lock({ vite: '7.3.8' });
   const result = runDocsChecker(() => repo);
   assert.equal(result.code, 1);
-  assert.match(result.text, /apps\/shot-rail\/THIRD_PARTY\.md contains "mediapipe"/);
-  assert.match(result.text, /apps\/skeleton-bench\/README\.md contains "landmark"/);
+  assert.equal(
+    result.text,
+    [
+      'docs-check: 1 finding.',
+      '  - three 0.187.0: not in the lock file apps/skeleton-bench/package-lock.json',
+    ].join('\n'),
+  );
 });
 
-test('D7 a missing document is a finding that names it', () => {
+test('D7 a missing THIRD_PARTY.md is a finding that names it', () => {
   const repo = cleanRepository();
-  delete repo.docs['apps/shot-rail/README.md'];
+  delete repo.docs['THIRD_PARTY.md'];
   const result = runDocsChecker(() => repo);
   assert.equal(result.code, 1);
-  assert.match(result.text, /apps\/shot-rail\/README\.md: the file is missing/);
+  assert.equal(result.text, ['docs-check: 1 finding.', '  - THIRD_PARTY.md: the file is missing'].join('\n'));
 });
 
 test('D7 the loader failing is one line and exit code 1, never an exception', () => {

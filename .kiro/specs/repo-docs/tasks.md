@@ -7,7 +7,7 @@ Read this section first. Then read only the current task.
 - One task at a time, in list order. Each task is one hour or less.
 - Kiro never runs commands. The User runs them from the folder named in the task and pastes the real output. Kiro reports counts only from pasted output and never marks a task done before the User has pasted passing output (or, for a document task, has approved the text).
 - Commands the owner may be asked to run: `node --test scripts/check-docs.test.mjs` and `node scripts/check-docs.mjs` from the repository root; `npm.cmd test` and `npm.cmd run build` from `apps/skeleton-bench`. Nothing else is asked for.
-- No test counts in any README. No Forbidden_Word (see requirements). No new dependency, no new hex colour, nothing under `packages/pathkit`, no change to any source file of either app except the deletion in task 3.
+- No test counts in any README. No new dependency, no new hex colour, nothing under `packages/pathkit`, no change to any source file of either app except the deletion in task 3.
 - Neutral commit messages, for example "Update root README and third-party list".
 
 ## Tasks
@@ -17,7 +17,7 @@ Read this section first. Then read only the current task.
   - Do: write both files to the content rules in `design.md`, using the facts table there. Show the full text of both to the User as plain text in the reply. List anything that could not be checked and every place where a file disagrees with what the User gave.
   - The User approves the text (or asks for changes). The files are not final until then.
   - Status: approved by the owner on 3 December 2026 with two edits to `THIRD_PARTY.md` (the totals are from a clean install on Windows, and the lock files list 103 and 110 packages because of 53 optional platform programs; no public file refers to "the User"). Both made.
-  - _Requirements: 2.1 to 2.11, 3.1 to 3.9, 7.1 to 7.4_
+  - _Requirements: 2.1 to 2.10, 3.1 to 3.9, 7.1 to 7.4_
 
 - [ ] 2. Update apps/shot-rail/README.md (Shot Rail task 51.2, approved by the User)
   - Files it may touch: `apps/shot-rail/README.md`.
@@ -35,11 +35,11 @@ Read this section first. Then read only the current task.
 
 - [ ] 4. Add the documents check as its own script (changed by the owner on 3 December 2026)
   - Files it may touch: new `scripts/check-docs.mjs` and `scripts/check-docs.test.mjs`; one added line in `.kiro/steering/windows-terminal.md`. NOT `scripts/check-constraints.mjs`, its test, `scripts/setup.mjs`, `setup.bat`, `setup.sh` or any `package.json`: `setup.bat` runs the constraint check, and a document check must not be able to fail a stranger's setup.
-  - Write first (by hand): tests for `parseThirdPartyTables`, `lockVersions`, `checkPackages`, `forbiddenWordFindings` and `runDocsChecker` (a version that differs, a package missing from a lock, a row naming several places, an unreadable lock, a table with no rows, each Forbidden_Word in any letter case, a clean repository, a missing document, a loader that fails, the inputs not changed).
+  - Write first (by hand): tests for `parseThirdPartyTables`, `lockVersions`, `checkPackages` and `runDocsChecker` (a version that differs, a package missing from a lock, a row naming several places, an unreadable lock, a table with no rows, a clean repository, a missing document, a loader that fails, the inputs not changed).
   - Then: the script, as in `design.md`.
   - Checkpoint: the owner runs `node --test scripts/check-docs.test.mjs` and `node scripts/check-docs.mjs` from the repository root and pastes both outputs.
-  - Status: written on 3 December 2026, not run. The tests are 24 (D1 to D8, counting each `test`). The real check reads the version of each package in the real lock files, so a version in `THIRD_PARTY.md` that a lock does not have is reported.
-  - _Requirements: 6.1 to 6.8_
+  - Status: written on 3 December 2026, not run. The real check reads the version of each package in the real lock files, so a version in `THIRD_PARTY.md` that a lock does not have is reported.
+  - _Requirements: 6.1 to 6.7_
 
 - [ ] 5. Final check of the documents
   - Do: the owner runs the two commands of task 4 and `npm.cmd test` in each app, and pastes the outputs; Kiro reads the final text of each document once more against the requirements and lists what was not checked.

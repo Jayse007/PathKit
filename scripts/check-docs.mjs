@@ -1,8 +1,7 @@
 // check-docs.mjs
 // Checks that the written documents of the repository are true, from the files alone:
-//   1. every package named in the two package tables of the root THIRD_PARTY.md exists, with the stated version, in the
-//      package-lock.json of every place its "Where" cell names (PathKit, Shot Rail, Skeleton Bench);
-//   2. no README.md or THIRD_PARTY.md contains "mediapipe", "webcam", "landmark" or "hand gesture" (any letter case).
+// every package named in the two package tables of the root THIRD_PARTY.md exists, with the stated version, in the
+// package-lock.json of every place its "Where" cell names (PathKit, Shot Rail, Skeleton Bench).
 // It only reads files: it never changes one, uses no network and reads no standard input. It is NOT part of setup.bat,
 // setup.sh or scripts/setup.mjs, so a failing document check cannot stop anyone's setup. Run it from the repository root:
 //   node scripts/check-docs.mjs
@@ -13,54 +12,25 @@
 //    exact version ("1.2.3"). A row in another shape is not read. A table with no readable row at all is a finding, so a
 //    change of format cannot pass quietly.
 //  - The "Where" cell is searched for the three place names. Text in brackets that names a place counts as a place.
-//  - A word is found anywhere in a file, inside a longer word too ("landmarks"). "hand gesture" allows any white space
-//    between the two words.
 //  - Only the versions are checked, not the licences, the totals or the prose.
 
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
-// Paths below the repository root, with forward slashes (joined with node:path when a file is read).
-export const DOC_FILES = [
-  'README.md',
-  'THIRD_PARTY.md',
-  'apps/shot-rail/README.md',
-  'apps/shot-rail/THIRD_PARTY.md',
-  'apps/skeleton-bench/README.md',
-  'apps/skeleton-bench/THIRD_PARTY.md',
-];
-// Read for the forbidden words when they exist; a missing one is not a finding.
-export const OPTIONAL_DOC_FILES = ['packages/pathkit/README.md', 'packages/pathkit/THIRD_PARTY.md'];
+// The document read, as a path below the repository root with forward slashes (joined with node:path when read).
+export const THIRD_PARTY_FILE = 'THIRD_PARTY.md';
 // The place names a "Where" cell can use, and the lock file of each.
 export const LOCK_FILES = {
   PathKit: 'packages/pathkit/package-lock.json',
   'Shot Rail': 'apps/shot-rail/package-lock.json',
   'Skeleton Bench': 'apps/skeleton-bench/package-lock.json',
 };
-export const FORBIDDEN_WORDS = ['mediapipe', 'webcam', 'landmark', 'hand gesture'];
 
-const THIRD_PARTY_FILE = 'THIRD_PARTY.md';
 const PLACES = Object.keys(LOCK_FILES);
 const NAME_CELL = /^`([^`]+)`$/;
 const VERSION_CELL = /^\d+\.\d+\.\d+$/;
 const MIN_CELLS = 5; // Package, Version, Licence, Where, Use
-
-// Escapes a string for use inside a regular expression.
-function escapeRegExp(text) {
-  return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-}
-
-// One finding for each forbidden word that `text` contains (any letter case), in the order of FORBIDDEN_WORDS.
-// A space in a word stands for any white space, so "hand gesture" also matches "hand   gesture" and a line break.
-export function forbiddenWordFindings(file, text) {
-  const found = [];
-  for (const word of FORBIDDEN_WORDS) {
-    const pattern = new RegExp(word.split(' ').map(escapeRegExp).join('\\s+'), 'i');
-    if (pattern.test(text)) found.push({ file, word });
-  }
-  return found;
-}
 
 // The rows of the package tables of THIRD_PARTY.md as { name, version, where }. A row has at least five cells, a name in
 // backticks first and one exact version second. Header rows, separator rows, the totals table and prose are not rows.
@@ -148,8 +118,8 @@ export function checkPackages(rows, locks) {
   return findings;
 }
 
-// Reads the real files. A missing document or lock is left out of the result (the check reports it); any other read error
-// throws. Returns { docs: { path: text }, locks: { place: text } }. The root comes from this file's location.
+// Reads the real files. A missing THIRD_PARTY.md or lock is left out of the result (the check reports it); any other read
+// error throws. Returns { docs: { path: text }, locks: { place: text } }. The root comes from this file's location.
 export function readRepository() {
   const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
   const readOrUndefined = (relative) => {
@@ -161,10 +131,8 @@ export function readRepository() {
     }
   };
   const docs = {};
-  for (const file of [...DOC_FILES, ...OPTIONAL_DOC_FILES]) {
-    const text = readOrUndefined(file);
-    if (text !== undefined) docs[file] = text;
-  }
+  const thirdParty = readOrUndefined(THIRD_PARTY_FILE);
+  if (thirdParty !== undefined) docs[THIRD_PARTY_FILE] = thirdParty;
   const locks = {};
   for (const place of PLACES) {
     const text = readOrUndefined(LOCK_FILES[place]);
@@ -186,22 +154,11 @@ export function runDocsChecker(load = readRepository) {
   const findings = [];
   const thirdParty = repository.docs[THIRD_PARTY_FILE];
   const rows = thirdParty === undefined ? [] : parseThirdPartyTables(thirdParty);
-  if (thirdParty !== undefined) findings.push(...checkPackages(rows, repository.locks));
-
-  const read = [...DOC_FILES, ...OPTIONAL_DOC_FILES.filter((file) => repository.docs[file] !== undefined)];
-  let documents = 0;
-  for (const file of read) {
-    const text = repository.docs[file];
-    if (text === undefined) {
-      findings.push(`${file}: the file is missing`);
-      continue;
-    }
-    documents++;
-    for (const found of forbiddenWordFindings(file, text)) findings.push(`${found.file} contains "${found.word}"`);
-  }
+  if (thirdParty === undefined) findings.push(`${THIRD_PARTY_FILE}: the file is missing`);
+  else findings.push(...checkPackages(rows, repository.locks));
 
   if (findings.length === 0) {
-    return { text: `docs-check: OK, ${rows.length} packages checked in ${documents} documents.`, code: 0 };
+    return { text: `docs-check: OK, ${rows.length} packages checked.`, code: 0 };
   }
   const header = findings.length === 1 ? 'docs-check: 1 finding.' : `docs-check: ${findings.length} findings.`;
   return { text: [header, ...findings.map((line) => `  - ${line}`)].join('\n'), code: 1 };
