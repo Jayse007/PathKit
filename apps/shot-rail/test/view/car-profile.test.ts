@@ -40,9 +40,11 @@ import {
   carExtents,
   clamp01,
   distanceToPolygon,
+  outlineOffsetCorners,
   outlineSegmentFrame,
   outlineSegmentLength,
   outlineSlopeAt,
+  plateAxes,
   outlineYAt,
   plateCentre,
   pointInPolygon,
@@ -153,6 +155,65 @@ describe('the outlines (restyle-brief.md section 7)', () => {
     expect(cut).toBeLessThan(plain);
     expect(plain - cut).toBeLessThan(2 * circle);
     expect(plain - cut).toBeGreaterThan(0.5 * 2 * circle); // most of each circle (the part above y 0.27) is cut
+  });
+});
+
+describe('outlineOffsetCorners: the outline moved out by a bevel, with mitred corners (task 36.4.9c fix)', () => {
+  it('a unit square offset by 0.1 has its corners at -0.1 and 1.1, whichever way it is wound', () => {
+    const ccw = outlineOffsetCorners([P(0, 0), P(1, 0), P(1, 1), P(0, 1)], 0.1);
+    const expected = [P(-0.1, -0.1), P(1.1, -0.1), P(1.1, 1.1), P(-0.1, 1.1)];
+    for (let i = 0; i < 4; i++) {
+      expect(ccw[i]?.z).toBeCloseTo(expected[i]?.z ?? 0, 12);
+      expect(ccw[i]?.y).toBeCloseTo(expected[i]?.y ?? 0, 12);
+    }
+    const cw = outlineOffsetCorners([P(0, 0), P(0, 1), P(1, 1), P(1, 0)], 0.1); // the same square, the other way round
+    const cwExpected = [P(-0.1, -0.1), P(-0.1, 1.1), P(1.1, 1.1), P(1.1, -0.1)];
+    for (let i = 0; i < 4; i++) {
+      expect(cw[i]?.z).toBeCloseTo(cwExpected[i]?.z ?? 0, 12);
+      expect(cw[i]?.y).toBeCloseTo(cwExpected[i]?.y ?? 0, 12);
+    }
+  });
+
+  it('every edge of the offset body outline is parallel to its original edge and 0.015 outside it', () => {
+    const offset = outlineOffsetCorners(BODY_OUTLINE, 0.015);
+    for (let i = 0; i < BODY_OUTLINE.length; i++) {
+      const a = BODY_OUTLINE[i] as Point2;
+      const b = BODY_OUTLINE[(i + 1) % BODY_OUTLINE.length] as Point2;
+      const length = Math.hypot(b.z - a.z, b.y - a.y);
+      const frame = outlineSegmentFrame(i);
+      for (const corner of [offset[i], offset[(i + 1) % BODY_OUTLINE.length]] as Point2[]) {
+        // The distance outside the original edge, along its outward normal, is 0.015 for both ends of the offset edge.
+        expect((corner.z - a.z) * frame.nz + (corner.y - a.y) * frame.ny, `edge ${i}`).toBeCloseTo(0.015, 9);
+      }
+      const c0 = offset[i] as Point2;
+      const c1 = offset[(i + 1) % BODY_OUTLINE.length] as Point2;
+      // parallel: the cross product of the two directions is 0
+      expect(((c1.z - c0.z) * (b.y - a.y) - (c1.y - c0.y) * (b.z - a.z)) / length, `edge ${i}`).toBeCloseTo(0, 9);
+    }
+  });
+
+  it('the front corner (2.15, 0.42) moves to (2.165132, 0.417441): a sharp corner reaches further than 0.015, worked out by hand', () => {
+    // n1 = (0.998968, 0.045408), n2 = (0.928477, -0.371391), n1 . n2 = 0.910655, so the corner moves by
+    // 0.015 x (1.927445, -0.325983) / 1.910655 = (0.015132, -0.002559).
+    const corner = outlineOffsetCorners(BODY_OUTLINE, 0.015)[9] as Point2;
+    expect(corner.z).toBeCloseTo(2.165132, 5);
+    expect(corner.y).toBeCloseTo(0.417441, 5);
+  });
+
+  it('the extents use the mitres and the plates: front 2.16684 (the lower grille corner, 3 mm proud of the bumper face; the body corner is 2.165132), rear -2.17 (the trim), roof 1.395', () => {
+    // The grille centre is (2.147997, 0.530136); its lower corner is 0.085 along the segment (0.045408, -0.998968) and 0.015
+    // out along the normal (0.998968, 0.045408): z = 2.147997 + 0.003860 + 0.014985 = 2.166842.
+    const e = carExtents();
+    expect(e.maxZ).toBeCloseTo(2.16684, 4);
+    expect(e.maxZ).toBeGreaterThan(2.165132);
+    expect(e.minZ).toBeCloseTo(-2.17, 9);
+    expect(e.maxY).toBeCloseTo(1.395, 9);
+  });
+
+  it('throws an Error for fewer than three corners, an edge with no length, and two edges that turn straight back', () => {
+    expect(() => outlineOffsetCorners([P(0, 0), P(1, 0)], 0.1)).toThrowError('2');
+    expect(() => outlineOffsetCorners([P(0, 0), P(0, 0), P(1, 1)], 0.1)).toThrowError(/no length/);
+    expect(() => outlineOffsetCorners([P(0, 0), P(1, 0), P(0, 0)], 0.1)).toThrowError(/straight back|no length/);
   });
 });
 
@@ -415,19 +476,89 @@ describe('the lights and the grille lie on the body surface', () => {
     expect(head?.mirrored && fog?.mirrored && tail?.mirrored).toBe(true);
   });
 
-  it('every light centre is within 12 mm of the outline (catches a light in the air)', () => {
+  // The real surface of the body is the outline moved out by the bevel, 0.015 (the side walls of the extruded body). The
+  // first version measured from the plain outline and so buried every plate by 12 mm; the reference is now the bevelled
+  // surface, the outline offset by 0.015 with mitred corners (outlineOffsetCorners).
+  const surface = outlineOffsetCorners(BODY_OUTLINE, 0.015);
+
+  it('every plate centre is within 12 mm of the real (bevelled) surface, below it (catches a plate in the air)', () => {
     for (const plate of PLATES) {
       const centre = plateCentre(plate);
-      expect(distanceToPolygon(centre, BODY_OUTLINE), plate.name).toBeLessThanOrEqual(0.012 + 1e-9);
+      expect(distanceToPolygon(centre, surface), plate.name).toBeLessThanOrEqual(0.012 + 1e-9);
+      expect(distanceToPolygon(centre, surface), plate.name).toBeGreaterThan(0.011);
+      expect(pointInPolygon(centre, surface), `${plate.name} is below the surface`).toBe(true);
     }
   });
 
-  it('every plate stays on its own segment of the outline, so it does not hang past a corner', () => {
+  it('the outer face of every plate is 3 mm outside the bevelled surface (a 30 mm plate, centre 12 mm below it)', () => {
     for (const plate of PLATES) {
-      const halfSpan = plate.height / 2 / outlineSegmentLength(plate.segment);
+      const centre = plateCentre(plate);
+      const edge = outlineSegmentFrame(plate.segment);
+      // Distance of the centre below the bevelled surface, measured along the normal: the outline normal times the
+      // distance from the outline line to the centre, less the 0.015 bevel.
+      const a = BODY_OUTLINE[plate.segment] as Point2;
+      const fromOutline = (centre.z - a.z) * edge.nz + (centre.y - a.y) * edge.ny; // positive: outside the plain outline
+      expect(fromOutline, plate.name).toBeCloseTo(0.015 - 0.012, 9);
+      expect(fromOutline + 0.03 / 2 - 0.015, plate.name).toBeCloseTo(0.003, 9); // outer face above the bevelled surface
+    }
+  });
+
+  it('every plate stays on its own segment, with its turned end included, so it does not hang past a corner', () => {
+    for (const plate of PLATES) {
+      // The plate turned by a: its extent along the segment is height / 2 x cos(a) + width / 2 x sin(a).
+      const reach =
+        (plate.height / 2) * Math.cos(plate.turnBackRad) + (plate.width / 2) * Math.sin(plate.turnBackRad);
+      const halfSpan = reach / outlineSegmentLength(plate.segment);
       expect(plate.t - halfSpan, plate.name).toBeGreaterThanOrEqual(0);
       expect(plate.t + halfSpan, plate.name).toBeLessThanOrEqual(1);
     }
+  });
+
+  it('plateCentre, worked out by hand: headlight (1.884612, 0.802937), fog light (2.148997, 0.508136), tail light (-2.153, 0.604)', () => {
+    // Each is the point on the outline moved 0.003 (the 0.015 bevel less the 0.012 sink) along the outward normal.
+    const [head, fog, tail] = PLATES.filter((p) => p.name === 'headlight' || p.name === 'fog-light' || p.name === 'tail-light');
+    const h = plateCentre(head as (typeof PLATES)[number]);
+    expect(h.z).toBeCloseTo(1.884612, 5);
+    expect(h.y).toBeCloseTo(0.802937, 5);
+    const f = plateCentre(fog as (typeof PLATES)[number]);
+    expect(f.z).toBeCloseTo(2.148997, 5);
+    expect(f.y).toBeCloseTo(0.508136, 5);
+    const t = plateCentre(tail as (typeof PLATES)[number]);
+    expect(t.z).toBeCloseTo(-2.153, 9);
+    expect(t.y).toBeCloseTo(0.604, 9);
+  });
+
+  it('plateAxes: three unit axes at right angles; the headlight turns its outer end back IN the surface plane', () => {
+    const head = PLATES.find((p) => p.name === 'headlight');
+    if (head === undefined) throw new Error('no headlight');
+    const dotp = (u: { x: number; y: number; z: number }, v: { x: number; y: number; z: number }): number =>
+      u.x * v.x + u.y * v.y + u.z * v.z;
+    for (const side of [1, -1] as const) {
+      const axes = plateAxes(head, side);
+      expect(dotp(axes.across, axes.across)).toBeCloseTo(1, 12);
+      expect(dotp(axes.along, axes.along)).toBeCloseTo(1, 12);
+      expect(dotp(axes.normal, axes.normal)).toBeCloseTo(1, 12);
+      expect(dotp(axes.across, axes.along)).toBeCloseTo(0, 12);
+      expect(dotp(axes.across, axes.normal)).toBeCloseTo(0, 12); // still in the surface plane
+      expect(dotp(axes.along, axes.normal)).toBeCloseTo(0, 12);
+    }
+    // The nose direction is d = (dz 0.978983, dy -0.203954); a = 0.13 rad: cos 0.991562, sin 0.129634.
+    const right = plateAxes(head, 1);
+    expect(right.across.x).toBeCloseTo(0.991562, 5);
+    expect(right.across.z).toBeCloseTo(-0.129634 * 0.978983, 5); // the outer end (+x) goes back (-z)
+    expect(right.across.y).toBeCloseTo(0.129634 * 0.203954, 5);
+    const left = plateAxes(head, -1);
+    expect(left.across.x).toBeCloseTo(0.991562, 5);
+    expect(left.across.z).toBeCloseTo(0.129634 * 0.978983, 5); // the outer end of the left plate is -x: it goes back too
+    // A plate with no turn has across = (1, 0, 0) and along = the segment direction.
+    const tail = PLATES.find((p) => p.name === 'tail-light');
+    if (tail === undefined) throw new Error('no tail light');
+    const flat = plateAxes(tail, 1);
+    expect(flat.across.x).toBeCloseTo(1, 12);
+    expect(flat.across.y).toBeCloseTo(0, 12);
+    expect(flat.across.z).toBeCloseTo(0, 12);
+    expect(flat.along.y).toBeCloseTo(1, 12); // the tail segment runs straight up
+    expect(flat.normal.z).toBeCloseTo(-1, 12); // out of the tail is -z
   });
 
   it('a headlight sits on the sloping nose: its centre is within 0.02 m of the top edge at its z (catches 0.1 m lower)', () => {

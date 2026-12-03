@@ -17,7 +17,7 @@
 // Source lines these tests should catch: flip the winding of a part (its volume turns negative), shade a light (its colour
 // is no longer flat), put a wheel at x 0.80 or a part outside the car box, add a scene light, or leave the old boxes car.
 import { describe, expect, it } from 'vitest';
-import { carExtents, CAR_COLOURS } from '../../src/view/car-profile.js';
+import { carExtents, CAR_COLOURS, PLATES, plateAxes, plateCentre } from '../../src/view/car-profile.js';
 import { srgbToLinear } from '../../src/view/car-shading.js';
 import {
   boxTriangles,
@@ -38,6 +38,41 @@ const viewSource = (file: string): string => {
   const found = Object.entries(viewFiles).find(([path]) => (path.split('/').pop() ?? path) === file);
   if (found === undefined) throw new Error(`no view file ${file}`);
   return found[1];
+};
+
+interface V {
+  x: number;
+  y: number;
+  z: number;
+}
+const subV = (a: V, b: V): V => ({ x: a.x - b.x, y: a.y - b.y, z: a.z - b.z });
+const crossV = (a: V, b: V): V => ({ x: a.y * b.z - a.z * b.y, y: a.z * b.x - a.x * b.z, z: a.x * b.y - a.y * b.x });
+const dotV = (a: V, b: V): number => a.x * b.x + a.y * b.y + a.z * b.z;
+
+/**
+ * The distance along the ray (origin, unit direction) to the nearest triangle among `count` triangles from `first` that it
+ * crosses in front of the origin (Moller-Trumbore, both faces), or null when it crosses none.
+ */
+const rayHitDistance = (origin: V, direction: V, positions: ArrayLike<number>, first: number, count: number): number | null => {
+  let best: number | null = null;
+  for (let t = first; t < first + count; t++) {
+    const i = t * 9;
+    const v0: V = { x: positions[i] as number, y: positions[i + 1] as number, z: positions[i + 2] as number };
+    const e1 = subV({ x: positions[i + 3] as number, y: positions[i + 4] as number, z: positions[i + 5] as number }, v0);
+    const e2 = subV({ x: positions[i + 6] as number, y: positions[i + 7] as number, z: positions[i + 8] as number }, v0);
+    const p = crossV(direction, e2);
+    const det = dotV(e1, p);
+    if (Math.abs(det) < 1e-14) continue;
+    const s = subV(origin, v0);
+    const u = dotV(s, p) / det;
+    if (u < 0 || u > 1) continue;
+    const q = crossV(s, e1);
+    const v = dotV(direction, q) / det;
+    if (v < 0 || u + v > 1) continue;
+    const distance = dotV(e2, q) / det;
+    if (distance > 1e-9 && (best === null || distance < best)) best = distance;
+  }
+  return best;
 };
 
 const bounds = (numbers: ArrayLike<number>): { min: number[]; max: number[] } => {
@@ -158,12 +193,19 @@ describe('the whole car', () => {
   });
 
   it('every number is finite and every colour channel is between 0 and 1', () => {
-    for (let i = 0; i < car.positions.length; i++) expect(Number.isFinite(car.positions[i])).toBe(true);
+    // A plain loop and one check at the end: an expect() for each of about 30 000 numbers is slow enough to time out.
+    let allFinite = true;
+    for (let i = 0; i < car.positions.length; i++) if (!Number.isFinite(car.positions[i])) allFinite = false;
+    expect(allFinite).toBe(true);
+    let lowest = Infinity;
+    let highest = -Infinity;
     for (let i = 0; i < car.colours.length; i++) {
       const value = car.colours[i] as number;
-      expect(value).toBeGreaterThanOrEqual(0);
-      expect(value).toBeLessThanOrEqual(1);
+      lowest = Math.min(lowest, value);
+      highest = Math.max(highest, value);
     }
+    expect(lowest).toBeGreaterThanOrEqual(0);
+    expect(highest).toBeLessThanOrEqual(1);
   });
 
   it('the parts follow each other without a gap and cover every triangle', () => {
@@ -285,6 +327,48 @@ describe('the whole car', () => {
       darkest = Math.min(darkest, luminance);
     }
     expect(lightest - darkest).toBeGreaterThan(0.1);
+  });
+
+  // Measured from the BUILT data, not from the profile: a ray is sent along the plate's outward normal from 0.1 m below each
+  // outer corner of every plate, and the first triangle of the built body that it crosses is the real surface (the extruded,
+  // bevelled body, 0.015 outside the outline). The outer face must be 2 to 6 mm outside it (3 mm by design: the plate is 30 mm
+  // thick and its centre is 12 mm below the surface). The first version buried every plate by 12 mm, because it measured from
+  // the plain outline, and nothing showed.
+  it('every outer corner of every light, the grille and the hood line is 2 to 6 mm outside the built body surface', () => {
+    const body = partNamed('body');
+    const pairs: Array<[string, string]> = [
+      ['headlights', 'headlight'],
+      ['fog-lights', 'fog-light'],
+      ['tail-lights', 'tail-light'],
+      ['grille', 'grille'],
+      ['hood-line', 'hood-line'],
+    ];
+    let measured = 0;
+    for (const [partName, plateName] of pairs) {
+      let triangle = partNamed(partName).firstTriangle;
+      for (const plate of PLATES.filter((p) => p.name === plateName)) {
+        const sides: Array<1 | -1> = plate.mirrored ? [1, -1] : [1];
+        for (const side of sides) {
+          const normal = plateAxes(plate, side).normal;
+          const centre = plateCentre(plate);
+          for (let v = 0; v < 36; v++) {
+            const at = triangle * 9 + v * 3;
+            const vertex: V = { x: car.positions[at] as number, y: car.positions[at + 1] as number, z: car.positions[at + 2] as number };
+            const above = (vertex.x - side * plate.centreX) * normal.x + (vertex.y - centre.y) * normal.y + (vertex.z - centre.z) * normal.z;
+            if (above < 0) continue; // an inner corner
+            const origin: V = { x: vertex.x - 0.1 * normal.x, y: vertex.y - 0.1 * normal.y, z: vertex.z - 0.1 * normal.z };
+            const hit = rayHitDistance(origin, normal, car.positions, body.firstTriangle, body.triangleCount);
+            expect(hit, `${plateName} on side ${side}: the ray from inside found no surface`).not.toBeNull();
+            const proud = 0.1 - (hit as number);
+            expect(proud, `${plateName} on side ${side}`).toBeGreaterThanOrEqual(0.002);
+            expect(proud, `${plateName} on side ${side}`).toBeLessThanOrEqual(0.006);
+            measured++;
+          }
+          triangle += 12;
+        }
+      }
+    }
+    expect(measured).toBeGreaterThan(50); // 8 plates, each with 4 outer corners met several times in its triangles
   });
 
   it('building the car twice gives the same numbers', () => {

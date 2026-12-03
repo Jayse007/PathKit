@@ -182,7 +182,7 @@ export interface PlateSpec {
   /** The centre's x (the plate is also made at -x when `mirrored`). 0 is on the centre line. */
   readonly centreX: number;
   readonly mirrored: boolean;
-  /** The outer end is turned back about the vertical axis by this angle, in radians (the headlights). */
+  /** The outer end is turned back, in the plane of the surface, by this angle in radians (the headlights). See plateAxes. */
   readonly turnBackRad: number;
 }
 
@@ -353,6 +353,39 @@ export function outlineSlopeAt(z: number): number {
   return (b.y - a.y) / (b.z - a.z);
 }
 
+/**
+ * The corners of `outline` moved outward by `distance`, so that every edge is `distance` away from where it was and the
+ * corners are the mitres: each corner moves by distance x (n1 + n2) / (1 + n1 . n2), where n1 and n2 are the outward unit
+ * normals of the two edges that meet there. This is the outline of a shape with a bevel of size `distance` (the side
+ * walls of the extruded body and cabin, task 36.4.9c). The winding of the outline decides which side is outward. Throws an
+ * Error when there are fewer than three corners, an edge has no length, or two edges turn straight back.
+ */
+export function outlineOffsetCorners(outline: readonly Point2[], distance: number): Point2[] {
+  const n = outline.length;
+  if (n < 3) throw new Error(`outlineOffsetCorners: needs at least 3 corners, got ${n}`);
+  const clockwise = polygonSignedArea(outline) < 0;
+  const normalOf = (a: Point2, b: Point2): Point2 => {
+    const length = Math.hypot(b.z - a.z, b.y - a.y);
+    if (length === 0) throw new Error(`outlineOffsetCorners: an edge has no length at (${a.z}, ${a.y})`);
+    const dz = (b.z - a.z) / length;
+    const dy = (b.y - a.y) / length;
+    // The outside is on the left of the direction of travel for a clockwise outline, on the right for a counter-clockwise one.
+    return clockwise ? point(-dy, dz) : point(dy, -dz);
+  };
+  const corners: Point2[] = [];
+  for (let i = 0; i < n; i++) {
+    const previous = outline[(i + n - 1) % n] as Point2;
+    const current = outline[i] as Point2;
+    const next = outline[(i + 1) % n] as Point2;
+    const n1 = normalOf(previous, current);
+    const n2 = normalOf(current, next);
+    const k = 1 + n1.z * n2.z + n1.y * n2.y;
+    if (k < 1e-9) throw new Error(`outlineOffsetCorners: two edges turn straight back at (${current.z}, ${current.y})`);
+    corners.push(point(current.z + (distance * (n1.z + n2.z)) / k, current.y + (distance * (n1.y + n2.y)) / k));
+  }
+  return corners;
+}
+
 // ---- the arches ---------------------------------------------------------------------------------------------------
 
 /**
@@ -422,33 +455,76 @@ export function outlineSegmentFrame(segment: number): { readonly dz: number; rea
 }
 
 /**
- * The centre of a plate in (z, y): the point `t` along its segment, moved PLATE_SINK_M into the body along the normal. So
- * the centre is always 12 mm from the outline, and the plate follows the surface.
+ * The centre of a plate in (z, y). The real surface of the body is the outline moved outward by EDGE_ROUND_SIDE_M (the side
+ * walls of the bevelled extrusion), so the centre is the point `t` along its segment, moved out by that bevel and then
+ * PLATE_SINK_M back into the body, along the outward normal: 12 mm below the real surface, and (with the plate 30 mm
+ * thick) 3 mm proud of it. Found against the plain outline, a plate would be buried 12 mm (the first version did that).
  */
 export function plateCentre(spec: PlateSpec): Point2 {
   const { a, b } = outlineSegmentPoints(spec.segment);
   const frame = segmentFrame(spec.segment);
+  const lift = EDGE_ROUND_SIDE_M - PLATE_SINK_M;
   return point(
-    a.z + (b.z - a.z) * spec.t - frame.nz * PLATE_SINK_M,
-    a.y + (b.y - a.y) * spec.t - frame.ny * PLATE_SINK_M,
+    a.z + (b.z - a.z) * spec.t + frame.nz * lift,
+    a.y + (b.y - a.y) * spec.t + frame.ny * lift,
   );
 }
 
-/** The four corners of a plate seen from the side, in (z, y): along the segment by `height`, across the normal by the thickness. */
-function plateCornersZY(spec: PlateSpec): Point2[] {
-  const centre = plateCentre(spec);
+/** A direction in the car's frame (x across, y up, z along). */
+export interface Direction3 {
+  readonly x: number;
+  readonly y: number;
+  readonly z: number;
+}
+
+/** The three unit axes of a plate: across the car, along the segment, and out of the surface. They are at right angles. */
+export interface PlateAxes {
+  readonly across: Direction3;
+  readonly along: Direction3;
+  readonly normal: Direction3;
+}
+
+/**
+ * The axes of a plate on `side` of the car (+1 is the +x side, -1 the other; a plate that is not mirrored uses +1). The
+ * outer end of the plate is turned back by `turnBackRad` IN THE PLANE OF THE SURFACE (about the outward normal), so the
+ * whole plate stays on the surface: across = cos(a) x - side sin(a) d, along = cos(a) d + side sin(a) x, where d is the
+ * direction along the segment (z, y) and x is the car's x axis. The first version turned it about the vertical axis, which
+ * tilts the plate against a sloping surface and sinks its outer end.
+ */
+export function plateAxes(spec: PlateSpec, side: 1 | -1): PlateAxes {
   const frame = segmentFrame(spec.segment);
-  const halfAlong = spec.height / 2;
-  const halfAcross = PLATE_THICKNESS_M / 2;
-  const corners: Point2[] = [];
+  const cos = Math.cos(spec.turnBackRad);
+  const sin = Math.sin(spec.turnBackRad);
+  return {
+    across: { x: cos, y: -side * sin * frame.dy, z: -side * sin * frame.dz },
+    along: { x: side * sin, y: cos * frame.dy, z: cos * frame.dz },
+    normal: { x: 0, y: frame.ny, z: frame.nz },
+  };
+}
+
+/** The eight corners of a plate on `side` of the car, in the car's frame (x, y, z). */
+export function plateCorners(spec: PlateSpec, side: 1 | -1): Direction3[] {
+  const centre = plateCentre(spec);
+  const axes = plateAxes(spec, side);
+  const halves = [spec.width / 2, spec.height / 2, PLATE_THICKNESS_M / 2];
+  const list = [axes.across, axes.along, axes.normal];
+  const corners: Direction3[] = [];
   for (const sa of [-1, 1]) {
-    for (const sn of [-1, 1]) {
-      corners.push(
-        point(
-          centre.z + sa * halfAlong * frame.dz + sn * halfAcross * frame.nz,
-          centre.y + sa * halfAlong * frame.dy + sn * halfAcross * frame.ny,
-        ),
-      );
+    for (const sb of [-1, 1]) {
+      for (const sc of [-1, 1]) {
+        const signs = [sa, sb, sc];
+        let x = side * spec.centreX;
+        let y = centre.y;
+        let z = centre.z;
+        for (let i = 0; i < 3; i++) {
+          const axis = list[i] as Direction3;
+          const amount = (signs[i] as number) * (halves[i] as number);
+          x += amount * axis.x;
+          y += amount * axis.y;
+          z += amount * axis.z;
+        }
+        corners.push({ x, y, z });
+      }
     }
   }
   return corners;
@@ -468,8 +544,8 @@ export interface CarExtents {
 /**
  * The smallest box around every part of the car: the body and the cabin (their outlines, the narrowing, the rounded
  * edge), the under-body block, the door bars, the mirrors, the spoiler lip, the rear trim, the wheels (the tyre and the
- * rim face) and every plate (its four corners, and the turn of a headlight about the vertical axis). The result must lie
- * inside the car box (|x| 0.9, y 0 to 1.4, |z| 2.2).
+ * rim face) and every plate (its eight corners on each side). The body and cabin are exact for the extruded mesh, including
+ * the mitred corners of the bevel. The result must lie inside the car box (|x| 0.9, y 0 to 1.4, |z| 2.2).
  */
 export function carExtents(): CarExtents {
   let minX = Infinity;
@@ -487,17 +563,12 @@ export function carExtents(): CarExtents {
     maxZ = Math.max(maxZ, z0, z1);
   };
 
-  // The body and the cabin: the widest the scale allows is 1, the edge adds to the width (x) and to the outline (y, z).
+  // The body and the cabin: the widest the scale allows is 1; the edge adds EDGE_ROUND_X_M to each side of the width (x), and
+  // the side walls are the outline moved out by EDGE_ROUND_SIDE_M with mitred corners (outlineOffsetCorners), so a sharp
+  // corner reaches a little further than the plain 0.015.
   const outlineBox = (outline: readonly Point2[], halfWidth: number): void => {
-    for (const p of outline) {
-      include(
-        -halfWidth - EDGE_ROUND_X_M,
-        halfWidth + EDGE_ROUND_X_M,
-        p.y - EDGE_ROUND_SIDE_M,
-        p.y + EDGE_ROUND_SIDE_M,
-        p.z - EDGE_ROUND_SIDE_M,
-        p.z + EDGE_ROUND_SIDE_M,
-      );
+    for (const p of outlineOffsetCorners(outline, EDGE_ROUND_SIDE_M)) {
+      include(-halfWidth - EDGE_ROUND_X_M, halfWidth + EDGE_ROUND_X_M, p.y, p.y, p.z, p.z);
     }
   };
   outlineBox(BODY_OUTLINE, BODY_WIDTH_M / 2);
@@ -535,13 +606,9 @@ export function carExtents(): CarExtents {
   );
 
   for (const plate of PLATES) {
-    const corners = plateCornersZY(plate);
-    const turn = (plate.width / 2) * Math.abs(Math.sin(plate.turnBackRad)); // the turned outer end moves in z
-    const outerX = plate.centreX + plate.width / 2;
-    const innerX = plate.centreX - plate.width / 2;
-    for (const c of corners) {
-      include(innerX, outerX, c.y, c.y, c.z - turn, c.z + turn);
-      if (plate.mirrored) include(-outerX, -innerX, c.y, c.y, c.z - turn, c.z + turn);
+    const sides: ReadonlyArray<1 | -1> = plate.mirrored ? [1, -1] : [1];
+    for (const side of sides) {
+      for (const c of plateCorners(plate, side)) include(c.x, c.x, c.y, c.y, c.z, c.z);
     }
   }
 

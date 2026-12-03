@@ -35,7 +35,7 @@ import {
   bodyHalfWidthScale,
   bodyOutlineWithArches,
   cabinWidthScale,
-  outlineSegmentFrame,
+  plateAxes,
   plateCentre,
   PLATE_THICKNESS_M,
 } from './car-profile.js';
@@ -402,24 +402,21 @@ export function buildSparkCarData(): CarMeshData {
     () => shaded(CAR_COLOURS.trim),
   );
 
-  // Plates on the body surface: each is a thin box along its segment of the outline, sunk into it. A plate with `mirrored`
-  // is made on both sides of the car; its outer end is turned back about the vertical axis by `turnBackRad`.
+  // Plates on the body surface: each is a thin box along its segment of the outline, 12 mm below the real (bevelled) surface
+  // and 3 mm proud of it. A plate with `mirrored` is made on both sides of the car, +x side first; its outer end is turned
+  // back in the plane of the surface by `turnBackRad` (plateAxes), so the whole plate stays on the surface.
   const plateTriangles = (plate: PlateSpec): number[] => {
     const centre = plateCentre(plate);
-    const frame = outlineSegmentFrame(plate.segment);
     const out: number[] = [];
-    const sides = plate.mirrored ? [1, -1] : [1];
+    const sides: ReadonlyArray<1 | -1> = plate.mirrored ? [1, -1] : [1];
     for (const side of sides) {
-      const turn = side * plate.turnBackRad;
-      const ax = rotateY({ x: 1, y: 0, z: 0 }, turn);
-      const along = rotateY({ x: 0, y: frame.dy, z: frame.dz }, turn);
-      const normal = rotateY({ x: 0, y: frame.ny, z: frame.nz }, turn);
+      const axes = plateAxes(plate, side);
       out.push(
         ...orientedBoxTriangles(
           { x: side * plate.centreX, y: centre.y, z: centre.z },
-          ax,
-          along,
-          normal,
+          axes.across,
+          axes.along,
+          axes.normal,
           plate.width / 2,
           plate.height / 2,
           PLATE_THICKNESS_M / 2,
@@ -430,7 +427,7 @@ export function buildSparkCarData(): CarMeshData {
   };
   const platePart = (partName: string, plateName: string): void => {
     const triangles: number[] = [];
-    let colour = CAR_COLOURS.trim;
+    let colour: string = CAR_COLOURS.trim; // typed string: CAR_COLOURS.trim is a literal type, and a plate colour is any string
     for (const plate of PLATES) {
       if (plate.name !== plateName) continue;
       triangles.push(...plateTriangles(plate));
