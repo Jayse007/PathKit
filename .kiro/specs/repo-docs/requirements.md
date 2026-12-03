@@ -6,7 +6,7 @@ A stranger who opens the repository should see a true and complete picture of it
 
 This is a separate spec because Shot Rail Requirements 1.6 and 1.7 forbid the Shot Rail spec from changing files at the root of the repository. It follows the same workflow as the other specs (requirements, design, tasks) and is kept small. It writes documents and one check. It adds no feature to PathKit or to either app.
 
-Decided by the User on 3 December 2026: the content below; that the Shot Rail README task (Shot Rail task 51.2) is approved and is done here; that the check extends `scripts/check-constraints.mjs`; that the Live demo links stay as marked placeholders until the deploy task fills them in.
+Decided by the owner on 3 December 2026: the content below; that the Shot Rail README task (Shot Rail task 51.2) is approved and is done here; that the Live demo links stay as marked placeholders until the deploy task fills them in; that the documents check is its own pair of files, `scripts/check-docs.mjs` and `scripts/check-docs.test.mjs`, and does NOT edit `scripts/check-constraints.mjs` or its test, because `setup.bat` runs those and a document check must not be able to fail a stranger's setup. Public files do not refer to "the User" or "the Reviewer".
 
 ## Glossary
 
@@ -33,7 +33,7 @@ Decided by the User on 3 December 2026: the content below; that the Shot Rail RE
 
 #### Acceptance Criteria
 
-1. THE repo-docs spec SHALL change only these files: `README.md`, `THIRD_PARTY.md`, `apps/shot-rail/README.md`, `scripts/check-constraints.mjs`, `scripts/check-constraints.test.mjs`, the Temporary_Files (by deleting them), and the files of `.kiro/specs/repo-docs`.
+1. THE repo-docs spec SHALL change only these files: `README.md`, `THIRD_PARTY.md`, `apps/shot-rail/README.md`, the Temporary_Files (by deleting them), one added line in `apps/skeleton-bench/docs/build-notes.md`, the new files `scripts/check-docs.mjs` and `scripts/check-docs.test.mjs`, one added line in `.kiro/steering/windows-terminal.md`, and the files of `.kiro/specs/repo-docs`. It SHALL NOT change `scripts/check-constraints.mjs`, `scripts/check-constraints.test.mjs`, `scripts/setup.mjs`, `setup.bat`, `setup.sh` or any `package.json`.
 2. THE repo-docs spec SHALL NOT change any file under `packages/pathkit`.
 3. THE repo-docs spec SHALL NOT change any source, test, HTML or configuration file of Shot_Rail or Skeleton_Bench, except the deletion in Requirement 5.
 4. THE repo-docs spec SHALL NOT add a dependency to any `package.json` or any Lock_File.
@@ -96,6 +96,7 @@ Decided by the User on 3 December 2026: the content below; that the Shot Rail RE
 1. BEFORE the Temporary_Files are deleted, THE repo-docs spec SHALL check that no file of Skeleton_Bench imports or names them, including `vite.config.ts`, every test, every HTML file and every script.
 2. IF anything imports or names a Temporary_File, THEN THE repo-docs spec SHALL stop and tell the User what does, and SHALL NOT delete it.
 3. WHEN nothing imports or names the Temporary_Files, THE repo-docs spec SHALL delete `apps/skeleton-bench/src/render/stage-preview.*`.
+4. WHERE the Temporary_Files are named in `apps/skeleton-bench/docs/build-notes.md`, THE repo-docs spec SHALL keep those notes as history and add one line saying they were deleted on 3 December 2026.
 
 ### Requirement 6: The documents check
 
@@ -103,14 +104,14 @@ Decided by the User on 3 December 2026: the content below; that the Shot Rail RE
 
 #### Acceptance Criteria
 
-1. THE Docs_Check SHALL be added to `scripts/check-constraints.mjs`, with its tests in `scripts/check-constraints.test.mjs`, written by hand before the code.
-2. THE Docs_Check SHALL read the Root_Third_Party, the Root_README, the App_READMEs and the Lock_Files as text.
-3. IF the Root_Third_Party lists a package and version that no Lock_File contains, THEN THE Docs_Check SHALL fail and name the package and the version.
-4. IF the Root_Third_Party lists a Shipped_Package whose entry in a Lock_File is marked as a development package, THEN THE Docs_Check SHALL fail and name the package.
-5. IF the Root_README or an App_README contains a Forbidden_Word, THEN THE Docs_Check SHALL fail and name the file and the word.
-6. IF the Root_README or an App_README contains the text "tests passed" or a number followed by the word "tests", THEN THE Docs_Check SHALL fail and name the file.
-7. THE Docs_Check SHALL leave the existing constraint-checklist output and the existing tests of `scripts/check-constraints.mjs` unchanged in meaning, and SHALL add no dependency.
-8. THE Docs_Check SHALL only read files; it SHALL NOT change any file and SHALL NOT use the network.
+1. THE Docs_Check SHALL be the new file `scripts/check-docs.mjs`, with its tests in `scripts/check-docs.test.mjs`, written by hand before the code.
+2. THE Docs_Check SHALL read the Root_Third_Party, every README.md and THIRD_PARTY.md of the Repository, and the Lock_Files, as text.
+3. IF a package named in the package tables of the Root_Third_Party is not in the Lock_File of every place its "Where" cell names, with the stated version, THEN THE Docs_Check SHALL fail and name the package, the version and the Lock_File.
+4. IF a README.md or a THIRD_PARTY.md contains a Forbidden_Word, THEN THE Docs_Check SHALL fail and name the file and the word.
+5. IF the package tables of the Root_Third_Party have no readable row, or a document or a Lock_File is missing, THEN THE Docs_Check SHALL fail and say so.
+6. THE Docs_Check SHALL NOT be run by `setup.bat`, `setup.sh` or `scripts/setup.mjs`, so that it cannot fail a stranger's setup.
+7. THE Docs_Check SHALL add no dependency, SHALL only read files, SHALL NOT change any file and SHALL NOT use the network.
+8. THE steering file `.kiro/steering/windows-terminal.md` SHALL allow the two commands `node --test scripts/check-docs.test.mjs` and `node scripts/check-docs.mjs`, in the way the setup commands are allowed.
 
 ### Requirement 7: Truth
 

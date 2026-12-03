@@ -236,6 +236,7 @@
 - Kiro assumption to check: `new WebGLRenderer` throws when WebGL is missing (so the catch shows the message). Grid colour 0x889099 on background 0xf4f4f4 is a guess at "faint"; Looks come in 17.5.
 - PathKit feature used: `evaluateEntity`, `lerp`, `slerp` through `blendCamera` and the baked laps from `bakeLaps` (`bake`, `orbitAround`, `aimAt`). The view offset is Three.js, not PathKit.
 - Not tested: the look, WebGL, view offset, clicking, load time, resize, WebGL-failure message, per-frame allocation. No unit tests were written for this task (rendering needs a browser).
+- Update, deleted on 3 December 2026: the temporary preview page `src/render/stage-preview.html` and `src/render/stage-preview.ts` were deleted. Nothing imported them; this file is the only place that names them, and the notes about them below are kept as history.
 
 ## Task 17.2: Empty stage result (User checkpoint)
 

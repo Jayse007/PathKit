@@ -44,16 +44,17 @@ First look for the names `stage-preview` and `render/stage-preview` in every fil
 
 ### 5. The Docs_Check
 
-It extends `scripts/check-constraints.mjs` (the User's decision). New exported pure functions, each taking text and returning findings, so that `scripts/check-constraints.test.mjs` can test them without files:
+It is its own pair of files, `scripts/check-docs.mjs` and `scripts/check-docs.test.mjs` (the owner's decision of 3 December 2026). It does not edit `scripts/check-constraints.mjs` or its test, because `setup.bat` runs those, and it is not run by `setup.bat`, `setup.sh` or `scripts/setup.mjs`, so a document check cannot fail a stranger's setup. Exported pure functions, each taking text and returning findings, so the tests need no real files:
 
-- `listedPackages(thirdPartyText)`: the rows of the two tables as `{ name, version, shipped }`, read from the first two columns (a row whose first cell is an npm name in backticks).
-- `lockEntries(lockText)`: a map from package name to `{ version, dev }` read from the `node_modules/<name>` entries of one lock file (as JSON).
-- `checkThirdParty(thirdPartyText, lockTexts)`: a finding for each listed package and version that no lock has, and for each Shipped_Package that a lock marks as `dev`.
-- `checkReadme(name, text)`: a finding for each Forbidden_Word, and for "tests passed" or a number followed by "tests".
+- `parseThirdPartyTables(text)`: the rows of the package tables as `{ name, version, where }`. A row has at least five cells, a name in backticks first and one exact version (`1.2.3`) second.
+- `lockVersions(lockText)`: a Map from package name to the Set of versions in one lock file (the name is what follows the last `node_modules/`).
+- `checkPackages(rows, locks)`: a finding for each row and place whose lock lacks the package or has another version; a finding for a row with no known place, a missing or unreadable lock, and for no rows at all.
+- `forbiddenWordFindings(file, text)`: a finding for each Forbidden_Word (any letter case; "hand gesture" allows any white space).
+- `runDocsChecker(load)`: runs everything on what `load` returns, never throws, returns `{ text, code }`; `node scripts/check-docs.mjs` prints the text and sets the exit code (1 on any finding).
 
-The runner reads the files in `readSources`-style code (one new function) and prints one more section of the report: `docs-check: N findings` or `docs-check: OK`. In `--strict` mode a finding makes the exit code 1, like the constraint check.
+The "Where" cell names the places (PathKit, Shot Rail, Skeleton Bench); the matching lock files are `packages/pathkit/package-lock.json`, `apps/shot-rail/package-lock.json` and `apps/skeleton-bench/package-lock.json`. The documents read for the forbidden words are the six README and THIRD_PARTY files (root, Shot Rail, Skeleton Bench), plus `packages/pathkit/README.md` and `packages/pathkit/THIRD_PARTY.md` when they exist. The check compares versions only, not licences, totals or prose.
 
-**Decision to confirm, because the rules allow the User only two commands for this script:** the Docs_Check is added to the same run, so `node scripts/check-constraints.mjs --strict` and `node --test scripts/check-constraints.test.mjs` stay the only commands. The risk is the existing test file: if a test there compares the whole text of `runChecker`, adding a section breaks it. Task 4 reads that test file first; if it fixes the whole text, the design is to add the new section in a separate exported function and call it from the same command line entry, and to change the existing test as little as possible. If that cannot be done without changing the meaning of an existing test, task 4 stops and asks.
+The two commands are added to `.kiro/steering/windows-terminal.md` as one line, the way the setup commands are.
 
 ## Out of scope
 

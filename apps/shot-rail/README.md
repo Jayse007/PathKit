@@ -8,7 +8,7 @@ Part of the PathKit repository, built for the Kiroween 2026 hackathon (Skeleton 
 
 ## What it does
 
-- The subject is the car only. It is drawn from simple shapes.
+- The subject is the car only. It is drawn from simple shapes. The car is drawn in code, with its shading baked into the colours and no scene light.
 - There are two modes: angle and move. Angle mode is for choosing camera angles on the car. Move mode builds shots of four types: push-in, orbit, tracking and crane.
 - A timeline plays the shot, and you can step through it frame by frame. Time is counted in whole frames.
 - Each shot shows labels (angle and framing) and one-line explanations of the terms.
@@ -58,7 +58,9 @@ npm.cmd run build
 
 `npm.cmd ci` installs the exact versions listed in `package-lock.json`. It is needed once on a fresh copy of the repository.
 
-`npm.cmd test` runs the tests once. `npm.cmd run build` makes a production build. `npm.cmd run dev` starts a local development server; Vite prints the address (the page is under /PathKit/shot-rail/).
+`npm.cmd test` runs the tests once. `npm.cmd run build` makes a production build. `npm.cmd run dev` starts a local development server; Vite prints the address (the page is under /PathKit/shot-rail/). The development server has been tested and works.
+
+Shot Rail works best in a desktop window of 1280 x 640 or larger. It is made for desktop browsers; phones and tablets are not a target. In a smaller window it shows a notice.
 
 ## Dependencies
 

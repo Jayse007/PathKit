@@ -4,7 +4,7 @@ Last checked: 3 December 2026. Update this file whenever something is added.
 
 - One third-party package is inside a built app: `three` 0.187.0, MIT.
 - Everything else listed here is a build-time or test-time tool. None of it is inside a built app.
-- Versions below were read from the `package.json` and `package-lock.json` files of `packages/pathkit`, `apps/shot-rail` and `apps/skeleton-bench`. The package totals are from the clean install of 29 November 2026.
+- Versions below were read from the `package.json` and `package-lock.json` files of `packages/pathkit`, `apps/shot-rail` and `apps/skeleton-bench`. The package totals are from a clean install on Windows on 29 November 2026, recounted from the lock files on 3 December 2026.
 
 ## Ships inside a built app
 
@@ -30,15 +30,17 @@ These are not inside a built app. They are used to build, type-check and test.
 
 The two demo apps pin exact versions in their `package.json` files. PathKit's `package.json` gives ranges (`fast-check` `^4.0.0`, `vitest` `^3.2.0`); its `package-lock.json` resolves them to the versions in the table.
 
-## Totals from a clean install (29 November 2026)
+## Totals from a clean install on Windows (29 November 2026)
 
-The User counted these from the `license` field of each package after a clean install (`npm ci`). They were not recounted when this file was written.
+Counted from the `license` field of each installed package after a clean install (`npm ci`) on Windows.
 
 | Install | Packages | Licences |
 | --- | --- | --- |
 | PathKit (`packages/pathkit`) | 52 | 48 MIT, 2 ISC, 1 BSD-3-Clause, 1 Apache-2.0 |
 | Shot Rail (`apps/shot-rail`) | 59 | 53 MIT, 3 Apache-2.0, 2 ISC, 1 BSD-3-Clause |
 | Skeleton Bench (`apps/skeleton-bench`) | 59 | 53 MIT, 3 Apache-2.0, 2 ISC, 1 BSD-3-Clause |
+
+The `package-lock.json` files list more packages than this: 103 for PathKit and 110 for each app. The difference is 53 optional build programs for other operating systems (all MIT, for example the `@esbuild/*` and `@rollup/rollup-*` packages), of which only two install on Windows. A recount of the lock files on 3 December 2026 gives 103 - 53 + 2 = 52 and 110 - 53 + 2 = 59, and the licence counts match once the platform programs are removed.
 
 None has a copyleft licence. The packages other than the ones in the tables above are the dependencies of the tools. Only `three` ends up inside a built app.
 
