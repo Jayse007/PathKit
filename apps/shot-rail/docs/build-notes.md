@@ -1,8 +1,16 @@
 # Build notes
 
-## Task 36.4.7a: the Camera views tiles (newest entry, kept at top)
+## Task 36.4.7b: the Stage overview (newest entry, kept at top)
 
-- Written, not run. Nothing here has been run by the User yet. Expected: 52 test files, 837 tests (809 + 16 in the new `camera-tile-rules.test.ts` + 12 stylesheet and source checks in `focus-ring.test.ts`).
+- Written, not run. Nothing here has been run by the User yet. Expected: 52 test files, 849 tests (837 + 3 `firstBareRule` tests + 3 wide-box framing cases + 6 stylesheet and source checks; the 7a failing test should now pass).
+- Changed: `src/view/stage-overview.ts` (rewritten: the box follows its panel, framing again on every size change, flat car marker, orange main marker with a page-colour outline, palette colours for the markers and the rail), `src/view/subject-view.ts` (`SubjectViewOptions.carModel`, `car` exposed), `index.html` (`#overview-panel` flex column with no overflow, `#overview` and its canvas), tests in `test/view/focus-ring.test.ts` (`firstBareRule` and the 6 checks) and `test/view/stage-overview-framing.test.ts` (3 cases added).
+- Not measured: the panel height (159 px at 1366 x 640) and the picture box (105 px) in a browser.
+- PathKit not used.
+
+## Task 36.4.7a: the Camera views tiles
+
+- Run by the User: `npm.cmd test` (from `apps\shot-rail`): 52 test files (51 passed, 1 failed), 837 tests (836 passed, 1 failed, 0 skipped); `npm.cmd run build`: built, 76 modules, `dist/index.html` 41.73 kB (the usual chunk-size warning). The one failure was a mistake in a test, not in the app: "index.html has a :focus-visible rule with outline of at least 2px solid var(--focus)" took the FIRST match of `:focus-visible {`, and my new `.cg-tile:focus-visible { z-index: 1 }` came before the real global rule. The task was closed at the User's instruction before a passing run. An independent run found 52 files, 836 passed and 1 failed (the same test), tsc clean and the build OK; in a browser the Camera views panel is 283 px high, the rail is 616 px with no scrolling, six cameras fill a two-by-three grid and a click makes a tile the main camera. The User agreed there is no Add tile with six cameras.
+- Fix (written in the 7b session, not yet run): `firstBareRule(css, selector)` in `focus-ring.test.ts` finds the first rule whose selector is exactly the wanted one (it must start a rule, so `.cg-tile:focus-visible` and `.cam-chip.is-main .cam-select` do not match), with 3 tests of its own. The `:focus-visible`, `.cam-select`, `#app`, `.dock-disc` and `#dock` checks use it. The CSS was not changed. The other checks in that file take a rule by its exact selector, so a new class rule cannot be caught by them.
 - Changed: `src/view/coverage-grid.ts` (rewritten: six places, tiles with the id only, the Add tile, dashed empty slots, name and tooltip from the pure rules, picture size from `coverRenderSize` with a `ResizeObserver`, no colour of its own for the tiles), `src/view/coverage-grid-rules.ts` (`TILE_SLOT_COUNT`, `tileSlots`, `tileAriaLabel`, `tileTitle`), `src/main.ts` (`onAddCamera` and the fifth argument), `index.html` (the `#camera-views-panel` and `#grid` rules and the `.cg-*` CSS; `overflow-x: auto` removed), tests in the new `test/view/camera-tile-rules.test.ts` and in `test/view/focus-ring.test.ts`.
 - Not measured: the panel height in a browser (283 px is arithmetic: 26 + 28 + 229) and the width of a tile (124 px: 254 px inside the panel, one 6 px gap).
 - PathKit not used.

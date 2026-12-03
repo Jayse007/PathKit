@@ -1,12 +1,19 @@
-// Stage_Overview (task 31.1): a small top-down view of the car, the road, the camera positions and the
-// camera rails (push-in and crane). Loads Three.js, so no test imports this file. The pure framing maths
-// is in stage-overview-framing.ts, which a test can import.
+// Stage_Overview (task 31.1, restyled in task 36.4.7b: design R7): a small top-down view of the car, the road, the
+// camera positions and the camera rails (push-in and crane). Loads Three.js, so no test imports this file. The pure
+// framing maths is in stage-overview-framing.ts, which a test can import.
+//
+// The box is not square: it follows its panel (the rest of the right rail). On every size change the canvas is set to
+// the box (times the pixel ratio cap) and the framing is worked out again with the box's own aspect, from the ground
+// points kept at setLayout. The car is a flat square marker in the text colour on the car group of the subject view
+// (createSubjectView with carModel: false builds no car mesh). The main camera is an orange cone with a page-colour
+// outline cone behind it; the other cameras are muted cones. The markers use the palette (palette.ts). The background
+// and the road keep their old colours until task 36.4.8.
 //
 // It draws with the shared auxiliary renderer (aux-renderer.ts). Straight after each render the image is
 // copied into this view's own 2D canvas with drawImage, so the shared renderer is free for the next view.
 //
-// setLayout (after a re-bake) builds geometry and may allocate. showFrame (the per-frame path) creates no
-// objects, arrays or closures: the OutBuffer, the size scratch vector and the render function are made
+// setLayout (after a re-bake) and a size change build geometry and may allocate. showFrame (the per-frame path)
+// creates no objects, arrays or closures: the OutBuffer, the size scratch vector and the render function are made
 // once, and the camera markers are moved in place.
 
 import {
@@ -20,6 +27,7 @@ import {
   Mesh,
   MeshBasicMaterial,
   OrthographicCamera,
+  PlaneGeometry,
   Scene,
   Vector2,
 } from 'three';
@@ -27,11 +35,17 @@ import type { WebGLRenderer } from 'three';
 import type { OutBuffer, Vec3 } from '../logic/pathkit.js';
 import { DEVICE_PIXEL_RATIO_CAP } from '../logic/constants.js';
 import type { CameraRig, RigSettings } from './camera-rig.js';
+import {
+  CAR_MARKER_HEX,
+  MAIN_CAMERA_HEX,
+  OTHER_CAMERA_HEX,
+  PAGE_BACKGROUND_HEX,
+  RAIL_HEX,
+} from './palette.js';
 import { computeTopDownFraming, extendRailEnd } from './stage-overview-framing.js';
 import { createSubjectView } from './subject-view.js';
 
 // View-only values (not in the design's Named constants table).
-const OVERVIEW_ASPECT = 1; // the overview is square
 const FRAMING_MARGIN_FRACTION = 0.1; // free space around everything, each side
 const FRAMING_MIN_HALF_HEIGHT_M = 10; // never zoom in closer than a 20 m tall view
 const FRAMING_SAMPLE_COUNT = 9; // frames sampled along the shot, to keep an orbiting camera inside the view
@@ -39,15 +53,16 @@ const OVERVIEW_CAMERA_HEIGHT_M = 300; // the top-down camera hovers this far abo
 const OVERVIEW_NEAR_M = 1;
 const OVERVIEW_FAR_M = 700;
 const MARKER_SIZE_FRACTION = 0.05; // marker length as a fraction of the view height, so it stays readable
+const CAR_MARKER_SIZE_FRACTION = 0.05; // the car's flat square, as a fraction of the view height
+const OUTLINE_SCALE = 1.3; // the page-colour cone behind the main marker
 const MARKER_RADIUS = 0.35; // unit marker: a cone 1 long, pointing along the camera's forward axis
 const MARKER_LENGTH = 1;
 const MARKER_SEGMENTS = 8;
+const CAR_MARKER_RENDER_ORDER = 7;
+const RAIL_RENDER_ORDER = 8;
+const OUTLINE_RENDER_ORDER = 9;
 const MARKER_RENDER_ORDER = 10;
-const RAIL_RENDER_ORDER = 9;
-const BACKGROUND_COLOUR = 0x20242a;
-const MAIN_MARKER_COLOUR = 0x2ee6c4;
-const OTHER_MARKER_COLOUR = 0xe8e8e8;
-const RAIL_COLOUR = 0x6fa8ff;
+const BACKGROUND_COLOUR = 0x20242a; // moves to the palette in task 36.4.8
 
 export interface StageOverview {
   /** The 2D canvas the overview is copied into. It is already inside the container. */
@@ -69,21 +84,26 @@ interface Marker {
   readonly group: Group;
 }
 
+interface GroundPoint {
+  x: number;
+  z: number;
+}
+
 /** Shows a plain message in `container`, replacing its content. Text only, never markup. */
 function showMessage(container: HTMLElement, text: string): void {
   const p = document.createElement('p');
   p.setAttribute('role', 'alert');
   p.style.margin = '0';
   p.style.padding = '8px';
-  p.style.color = '#f2f2f2';
+  p.style.color = 'var(--text)';
   p.textContent = text;
   container.replaceChildren(p);
 }
 
 /**
- * Builds the Stage_Overview inside `container` (a box the caller sizes; the overview is square, so the
- * caller gives the box equal width and height). `auxRenderer` is the shared auxiliary renderer.
- * Returns null after showing a message when the 2D canvas cannot start.
+ * Builds the Stage_Overview inside `container` (a box the page sizes: it follows its panel and is not square).
+ * `auxRenderer` is the shared auxiliary renderer. Returns null after showing a message when the 2D canvas
+ * cannot start.
  */
 export function createStageOverview(
   container: HTMLElement,
@@ -96,10 +116,7 @@ export function createStageOverview(
     showMessage(container, 'The overview could not start: this browser could not create a 2D canvas.');
     return null;
   }
-  canvas.style.display = 'block';
-  canvas.style.width = '100%';
-  canvas.style.height = '100%';
-  container.replaceChildren(canvas);
+  container.replaceChildren(canvas); // the page CSS (#overview canvas) fills the box with it
 
   const scene = new Scene();
   scene.background = new Color(BACKGROUND_COLOUR);
@@ -109,22 +126,32 @@ export function createStageOverview(
   camera.position.set(0, OVERVIEW_CAMERA_HEIGHT_M, 0);
   camera.lookAt(0, 0, 0);
 
-  const subjectView = createSubjectView(roadPoints);
+  // No car mesh: the car is a flat square marker in the text colour on the car group, lying face up.
+  const subjectView = createSubjectView(roadPoints, { carModel: false });
   scene.add(subjectView.object);
+  const carMarkerGeometry = new PlaneGeometry(1, 1);
+  const carMarkerMaterial = new MeshBasicMaterial({ color: CAR_MARKER_HEX, depthTest: false });
+  const carMarker = new Mesh(carMarkerGeometry, carMarkerMaterial);
+  carMarker.rotation.x = -Math.PI / 2; // a plane faces +Z; turn it to face up (+Y)
+  carMarker.renderOrder = CAR_MARKER_RENDER_ORDER;
+  subjectView.car.add(carMarker);
 
   // Markers and rails sit in one group that setLayout rebuilds.
   const layoutGroup = new Group();
   scene.add(layoutGroup);
   const markerGeometry = new ConeGeometry(MARKER_RADIUS, MARKER_LENGTH, MARKER_SEGMENTS);
-  const mainMaterial = new MeshBasicMaterial({ color: MAIN_MARKER_COLOUR, depthTest: false });
-  const otherMaterial = new MeshBasicMaterial({ color: OTHER_MARKER_COLOUR, depthTest: false });
-  const railMaterial = new LineBasicMaterial({ color: RAIL_COLOUR, depthTest: false });
+  const mainMaterial = new MeshBasicMaterial({ color: MAIN_CAMERA_HEX, depthTest: false });
+  const otherMaterial = new MeshBasicMaterial({ color: OTHER_CAMERA_HEX, depthTest: false });
+  const outlineMaterial = new MeshBasicMaterial({ color: PAGE_BACKGROUND_HEX, depthTest: false });
+  const railMaterial = new LineBasicMaterial({ color: RAIL_HEX, depthTest: false });
   let railGeometries: BufferGeometry[] = [];
   let markers: Marker[] = [];
+  let groundPoints: GroundPoint[] = []; // road points, camera positions and rail ends, kept for the next framing
 
   const out: OutBuffer = { position: { x: 0, y: 0, z: 0 }, rotation: { x: 0, y: 0, z: 0, w: 1 } };
   const sizeScratch = new Vector2();
-  let sizePx = 1;
+  let widthPx = 1;
+  let heightPx = 1;
   let laidOut = false;
   let disposed = false;
 
@@ -132,18 +159,45 @@ export function createStageOverview(
   const render = (): void => {
     if (disposed || !laidOut) return;
     auxRenderer.getSize(sizeScratch);
-    if (sizeScratch.x !== sizePx || sizeScratch.y !== sizePx) auxRenderer.setSize(sizePx, sizePx, false);
+    if (sizeScratch.x !== widthPx || sizeScratch.y !== heightPx) auxRenderer.setSize(widthPx, heightPx, false);
     auxRenderer.render(scene, camera);
-    ctx.drawImage(auxRenderer.domElement, 0, 0, sizePx, sizePx);
+    ctx.drawImage(auxRenderer.domElement, 0, 0, widthPx, heightPx);
+  };
+
+  // Frames the ground points for the box's own aspect and sizes the markers to the view height. Runs after setLayout
+  // and on a size change only, not per frame.
+  const applyFraming = (): void => {
+    if (!laidOut) return;
+    const framing = computeTopDownFraming(
+      groundPoints,
+      widthPx / heightPx,
+      FRAMING_MARGIN_FRACTION,
+      FRAMING_MIN_HALF_HEIGHT_M,
+    );
+    camera.left = -framing.halfWidth;
+    camera.right = framing.halfWidth;
+    camera.top = framing.halfHeight;
+    camera.bottom = -framing.halfHeight;
+    camera.position.set(framing.centreX, OVERVIEW_CAMERA_HEIGHT_M, framing.centreZ);
+    camera.lookAt(framing.centreX, 0, framing.centreZ);
+    camera.updateProjectionMatrix();
+
+    const viewHeight = 2 * framing.halfHeight;
+    for (const m of markers) m.group.scale.setScalar(viewHeight * MARKER_SIZE_FRACTION);
+    carMarker.scale.setScalar(viewHeight * CAR_MARKER_SIZE_FRACTION);
   };
 
   // Runs on a size change only, not per frame. Setting the canvas size clears it, so draw again.
   const resize = (): void => {
-    const side = Math.round(container.clientWidth * Math.min(window.devicePixelRatio || 1, DEVICE_PIXEL_RATIO_CAP));
-    if (side <= 0 || side === sizePx) return;
-    sizePx = side;
-    canvas.width = side;
-    canvas.height = side;
+    const ratio = Math.min(window.devicePixelRatio || 1, DEVICE_PIXEL_RATIO_CAP);
+    const width = Math.round(container.clientWidth * ratio);
+    const height = Math.round(container.clientHeight * ratio);
+    if (width <= 0 || height <= 0 || (width === widthPx && height === heightPx)) return;
+    widthPx = width;
+    heightPx = height;
+    canvas.width = width;
+    canvas.height = height;
+    applyFraming(); // the aspect changed
     render();
   };
   const observer = new ResizeObserver(resize);
@@ -164,7 +218,7 @@ export function createStageOverview(
       clearLayout();
 
       const n = settings.shotLengthFrames;
-      const ground: { x: number; z: number }[] = settings.road.points.map((p) => ({ x: p.x, z: p.z }));
+      const ground: GroundPoint[] = settings.road.points.map((p) => ({ x: p.x, z: p.z }));
       const first: Vec3 = { x: 0, y: 0, z: 0 };
       const last: Vec3 = { x: 0, y: 0, z: 0 };
       const end: Vec3 = { x: 0, y: 0, z: 0 };
@@ -204,20 +258,18 @@ export function createStageOverview(
         }
       }
 
-      const framing = computeTopDownFraming(ground, OVERVIEW_ASPECT, FRAMING_MARGIN_FRACTION, FRAMING_MIN_HALF_HEIGHT_M);
-      camera.left = -framing.halfWidth;
-      camera.right = framing.halfWidth;
-      camera.top = framing.halfHeight;
-      camera.bottom = -framing.halfHeight;
-      camera.position.set(framing.centreX, OVERVIEW_CAMERA_HEIGHT_M, framing.centreZ);
-      camera.lookAt(framing.centreX, 0, framing.centreZ);
-      camera.updateProjectionMatrix();
-
-      const markerSize = 2 * framing.halfHeight * MARKER_SIZE_FRACTION;
       for (const c of settings.cameras) {
-        const group = new Group();
-        group.scale.setScalar(markerSize);
-        const cone = new Mesh(markerGeometry, c.id === settings.mainCameraId ? mainMaterial : otherMaterial);
+        const isMain = c.id === settings.mainCameraId;
+        const group = new Group(); // scaled by applyFraming to the view height
+        if (isMain) {
+          // The outline: a bigger cone in the page colour behind the orange one, so the marker stands out on the road.
+          const outline = new Mesh(markerGeometry, outlineMaterial);
+          outline.rotation.x = -Math.PI / 2;
+          outline.scale.setScalar(OUTLINE_SCALE);
+          outline.renderOrder = OUTLINE_RENDER_ORDER;
+          group.add(outline);
+        }
+        const cone = new Mesh(markerGeometry, isMain ? mainMaterial : otherMaterial);
         cone.rotation.x = -Math.PI / 2; // the cone's tip points along -Z, the camera's forward axis
         cone.renderOrder = MARKER_RENDER_ORDER;
         group.add(cone);
@@ -227,7 +279,9 @@ export function createStageOverview(
 
       railGeometries = newRails;
       markers = newMarkers;
+      groundPoints = ground;
       laidOut = true;
+      applyFraming();
     },
     showFrame(rig: CameraRig, displayedFrame: number): void {
       subjectView.showFrame(rig, displayedFrame);
@@ -244,8 +298,11 @@ export function createStageOverview(
       observer.disconnect();
       clearLayout();
       markerGeometry.dispose();
+      carMarkerGeometry.dispose();
+      carMarkerMaterial.dispose();
       mainMaterial.dispose();
       otherMaterial.dispose();
+      outlineMaterial.dispose();
       railMaterial.dispose();
       subjectView.dispose();
     },

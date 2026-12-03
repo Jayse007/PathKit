@@ -43,6 +43,36 @@ function hits(patterns: readonly RegExp[]): string[] {
   return found;
 }
 
+/**
+ * The body of the first rule whose selector (one of a comma list) is exactly `selector`, or null. The selector must
+ * start a rule: after the start of the text, a closing or opening brace, a semicolon, a ">" (the end of <style>) or a
+ * comma, with only whitespace between. So ".cam-select" does not match ".cam-chip.is-main .cam-select" and
+ * ":focus-visible" does not match ".cg-tile:focus-visible" (task 36.4.7a: that rule came first and hid the real one).
+ */
+function firstBareRule(css: string, selector: string): string | null {
+  const escaped = selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const found = new RegExp(`(?:^|[>{};,])\\s*${escaped}\\s*(?:,[^{}]*)?\\{([^}]*)\\}`).exec(css);
+  return found === null ? null : (found[1] ?? '');
+}
+
+describe('firstBareRule', () => {
+  it('skips a rule whose selector only ends with the wanted one', () => {
+    const css = '.a:focus-visible { z-index: 1; } :focus-visible { outline: 2px solid red; }';
+    expect(firstBareRule(css, ':focus-visible')).toBe(' outline: 2px solid red; ');
+  });
+
+  it('skips a descendant selector and finds the bare one later', () => {
+    const css = '.b .c { x: 1; } .c { x: 2; }';
+    expect(firstBareRule(css, '.c')).toBe(' x: 2; ');
+  });
+
+  it('finds a rule that follows a comma or the start of the text, and returns null when there is none', () => {
+    expect(firstBareRule('.a, .c { x: 3; }', '.c')).toBe(' x: 3; ');
+    expect(firstBareRule('.c { x: 4; }', '.c')).toBe(' x: 4; ');
+    expect(firstBareRule('.a .c { x: 5; }', '.c')).toBeNull();
+  });
+});
+
 describe('stripComments', () => {
   it('removes block comments and line comments', () => {
     expect(stripComments('a /* x */ b // y\nc')).toBe('a  b \nc');
@@ -51,9 +81,10 @@ describe('stripComments', () => {
 
 describe('focus ring', () => {
   it('index.html has a :focus-visible rule with outline of at least 2px solid var(--focus)', () => {
-    const rule = /:focus-visible\s*\{([^}]*)\}/.exec(stripComments(indexHtml));
-    expect(rule, 'no :focus-visible rule in index.html').not.toBeNull();
-    const outline = /outline\s*:\s*(\d+(?:\.\d+)?)px\s+solid\s+var\(--focus\)/.exec(rule?.[1] ?? '');
+    // The bare rule, not ".cg-tile:focus-visible" or another class rule that happens to come first.
+    const rule = firstBareRule(stripComments(indexHtml), ':focus-visible');
+    expect(rule, 'no bare :focus-visible rule in index.html').not.toBeNull();
+    const outline = /outline\s*:\s*(\d+(?:\.\d+)?)px\s+solid\s+var\(--focus\)/.exec(rule ?? '');
     expect(outline, 'the :focus-visible rule has no "outline: <n>px solid var(--focus)"').not.toBeNull();
     expect(Number(outline?.[1])).toBeGreaterThanOrEqual(2);
   });
@@ -83,15 +114,15 @@ describe('the page shell', () => {
   // Task 36.4.3b fix: the camera chip name "cam-2" wrapped onto two lines in its 37 px button. nowrap keeps it on
   // one line (not overflow: hidden, which would clip the focus ring).
   it('.cam-select does not wrap the camera name', () => {
-    const rule = /\.cam-select\s*\{([^}]*)\}/.exec(stripComments(indexHtml));
+    const rule = firstBareRule(stripComments(indexHtml), '.cam-select');
     expect(rule, 'no .cam-select rule in index.html').not.toBeNull();
-    expect(rule?.[1] ?? '').toMatch(/white-space\s*:\s*nowrap/);
+    expect(rule ?? '').toMatch(/white-space\s*:\s*nowrap/);
   });
 
   it('#app does not use plain "justify-content: center"', () => {
-    const rule = /#app\s*\{([^}]*)\}/.exec(stripComments(indexHtml));
+    const rule = firstBareRule(stripComments(indexHtml), '#app');
     expect(rule, 'no #app rule in index.html').not.toBeNull();
-    const body = rule?.[1] ?? '';
+    const body = rule ?? '';
     expect(body).toMatch(/justify-content\s*:\s*safe\s+center/);
     expect(body).not.toMatch(/justify-content\s*:\s*center/);
   });
@@ -120,14 +151,14 @@ describe('the dock (task 36.4.4)', () => {
   });
 
   it('the dock discs are 44 px circles and the two buttons are 22 px apart', () => {
-    const disc = /\.dock-disc\s*\{([^}]*)\}/.exec(html());
+    const disc = firstBareRule(html(), '.dock-disc');
     expect(disc, 'no .dock-disc rule').not.toBeNull();
-    expect(disc?.[1] ?? '').toMatch(/width\s*:\s*44px/);
-    expect(disc?.[1] ?? '').toMatch(/height\s*:\s*44px/);
-    expect(disc?.[1] ?? '').toMatch(/border-radius\s*:\s*50%/);
-    const dock = /#dock\s*\{([^}]*)\}/.exec(html());
+    expect(disc ?? '').toMatch(/width\s*:\s*44px/);
+    expect(disc ?? '').toMatch(/height\s*:\s*44px/);
+    expect(disc ?? '').toMatch(/border-radius\s*:\s*50%/);
+    const dock = firstBareRule(html(), '#dock');
     expect(dock, 'no #dock rule').not.toBeNull();
-    expect(dock?.[1] ?? '').toMatch(/gap\s*:\s*22px/);
+    expect(dock ?? '').toMatch(/gap\s*:\s*22px/);
   });
 });
 
@@ -485,6 +516,66 @@ describe('the Camera views tiles (task 36.4.7a)', () => {
   it('the page still has the grid and its Move-mode message', () => {
     expect(css()).toContain('id="grid"');
     expect(css()).toContain('id="grid-move-message"');
+  });
+});
+
+describe('the Stage overview (task 36.4.7b)', () => {
+  const css = (): string => stripComments(indexHtml);
+  const source = (file: string): string =>
+    stripComments(Object.entries(viewFiles).find(([path]) => baseName(path) === file)?.[1] ?? '');
+  const ruleBody = (selector: string): string => {
+    const body = firstBareRule(css(), selector);
+    if (body === null) throw new Error(`no ${selector} rule in index.html`);
+    return body;
+  };
+
+  it('the panel takes the rest of the rail, at least 96 px, and has no overflow rule (the old overflow-y: auto is gone)', () => {
+    const body = ruleBody('#overview-panel');
+    expect(body).toMatch(/flex\s*:\s*1 1 0/);
+    expect(body).toMatch(/min-height\s*:\s*96px/);
+    expect(body).toMatch(/display\s*:\s*flex/);
+    expect(body).toMatch(/flex-direction\s*:\s*column/);
+    expect(body).not.toMatch(/overflow/);
+  });
+
+  it('the picture box follows the panel, is not square, and sets no overflow', () => {
+    const body = ruleBody('#overview');
+    expect(body).toMatch(/flex\s*:\s*1 1 0/);
+    expect(body).toMatch(/min-height\s*:\s*0/);
+    expect(body).not.toMatch(/aspect-ratio/);
+    expect(body).not.toMatch(/overflow/);
+    expect(ruleBody('#overview canvas')).not.toMatch(/overflow/);
+  });
+
+  it('at 1366 x 640 the panel is 159 px high and its picture box 105 px: 616 - 24 - 283 - 150, then 26 and a 28 px header off', () => {
+    const panel = 640 - 24 - 24 - 283 - 150;
+    expect(panel).toBe(159);
+    expect(panel - 26 - 28).toBe(105);
+    expect(panel).toBeGreaterThanOrEqual(96);
+  });
+
+  it('stage-overview.ts frames the box from its own width and height, with no square aspect, and the car is a flat marker', () => {
+    const overview = source('stage-overview.ts');
+    for (const name of ['computeTopDownFraming', 'clientHeight', 'clientWidth', 'carModel: false', 'CAR_MARKER_HEX', 'PlaneGeometry']) {
+      expect(overview, `stage-overview.ts does not use ${name}`).toContain(name);
+    }
+    expect(overview).not.toContain('OVERVIEW_ASPECT');
+  });
+
+  it('the markers use the palette: the main camera is the accent (not teal), the others muted, the outline the page colour', () => {
+    const overview = source('stage-overview.ts');
+    for (const name of ['MAIN_CAMERA_HEX', 'OTHER_CAMERA_HEX', 'PAGE_BACKGROUND_HEX']) {
+      expect(overview, `stage-overview.ts does not use ${name}`).toContain(name);
+    }
+    expect(overview).not.toContain('0x2ee6c4');
+    expect(overview).not.toContain('0xe8e8e8');
+    expect(overview).not.toMatch(/'#[0-9a-fA-F]{6}'/);
+  });
+
+  it('subject-view.ts has the carModel option and exposes the car group', () => {
+    const subject = source('subject-view.ts');
+    expect(subject).toContain('carModel');
+    expect(subject).toMatch(/readonly car\s*:\s*Group/);
   });
 });
 

@@ -62,9 +62,19 @@ const FRONT_BAR_HEIGHT_M = 0.15;
 const FRONT_BAR_DEPTH_M = 0.1;
 const FRONT_BAR_Y_M = 0.55;
 
+export interface SubjectViewOptions {
+  /**
+   * Whether to build the car model. Default true. false builds no car mesh (the Stage_Overview, which puts a flat marker
+   * on the car group instead): the group still exists and still follows the baked pose.
+   */
+  readonly carModel?: boolean;
+}
+
 export interface SubjectView {
   /** Add this to the stage scene. It holds the car and the road. */
   readonly object: Object3D;
+  /** The car group: its origin is the centre of the car's box and showFrame poses it. Empty when carModel is false. */
+  readonly car: Group;
   /**
    * Draw the road through `points` (a closed loop). Does nothing when the points are the same as the
    * last call. Throws (and keeps the old road) when the points cannot make a curve.
@@ -195,14 +205,17 @@ function buildRoadGeometry(points: readonly Vec3[]): RoadGeometry {
   return { ribbon: ribbonGeometry, line: lineGeometry };
 }
 
-/** Builds the car and the road for `roadPoints`. Throws when the points cannot make a curve. */
-export function createSubjectView(roadPoints: readonly Vec3[]): SubjectView {
+/**
+ * Builds the car and the road for `roadPoints`. Throws when the points cannot make a curve.
+ * `options.carModel` false builds no car mesh (see SubjectViewOptions).
+ */
+export function createSubjectView(roadPoints: readonly Vec3[], options: SubjectViewOptions = {}): SubjectView {
   const root = new Group();
 
   const carGeometries: BufferGeometry[] = [];
   const carMaterials: MeshBasicMaterial[] = [];
   const car = new Group(); // origin = centre of the car's box; the baked pose goes here
-  car.add(buildCar(carGeometries, carMaterials));
+  if (options.carModel !== false) car.add(buildCar(carGeometries, carMaterials));
   root.add(car);
 
   const ribbonMaterial = new MeshBasicMaterial({ color: ROAD_COLOUR, side: DoubleSide });
@@ -218,6 +231,7 @@ export function createSubjectView(roadPoints: readonly Vec3[]): SubjectView {
 
   return {
     object: root,
+    car,
     setRoad(points: readonly Vec3[]): void {
       const key = JSON.stringify(points);
       if (key === roadKey) return;

@@ -477,10 +477,17 @@
         border: 1px dashed var(--border);
         border-radius: 8px;
       }
+      /* The Stage overview (task 36.4.7b, design R7): takes the rest of the rail, at least 96 px (159 px at 640 high, so
+         a 105 px picture box under its 28 px header). A flex column, so the picture box takes what is left. No overflow
+         rule: the old overflow-y: auto is gone, and nothing here is focusable to need one. */
       #overview-panel {
         flex: 1 1 0;
         min-height: 96px;
-        overflow-y: auto;
+        display: flex;
+        flex-direction: column;
+      }
+      #overview-panel h2 {
+        line-height: 20px;
       }
       /* The Readout (task 36.4.6c, design R7): 150 px high, four rows, no overflow rule at all, so nothing can clip
          the focus ring of a value. 150 - 26 (padding and borders) - 28 (the header and its margin) leaves 96 px for
@@ -812,11 +819,24 @@
       #mode-hint[hidden] {
         display: none;
       }
-      /* The Stage_Overview box is square until task 36.4.7b makes it follow its panel. */
+      /* The Stage_Overview box follows its panel and is not square (task 36.4.7b): the canvas fills it and
+         stage-overview.ts sets the canvas size and the framing from the box's own width and height. */
       #overview {
+        position: relative;
+        flex: 1 1 0;
+        min-height: 0;
         width: 100%;
-        aspect-ratio: 1;
+        border-radius: 8px;
         background: var(--view-bg);
+      }
+      #overview canvas {
+        position: absolute;
+        top: 0;
+        left: 0;
+        display: block;
+        width: 100%;
+        height: 100%;
+        border-radius: 8px;
       }
       /* The Timeline (task 36.4.5b, design R5): the transport (132 px) and the track, 12 px apart. */
       #timeline {

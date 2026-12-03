@@ -70,6 +70,30 @@ describe('computeTopDownFraming', () => {
   });
 });
 
+// Task 36.4.7b: the overview box is no longer square (about 254 x 105 px at 1366 x 640, aspect 2.4), so the framing is
+// worked out again with the box's own aspect on every size change. The cases above stay as they were; these three
+// add a wide box. Values by hand: aspect 2.4, no margin, minimum half height 1.
+describe('computeTopDownFraming for a wide, non-square box (task 36.4.7b)', () => {
+  it('a tall spread: z from 0 to 20 needs half height 10, so half width 24', () => {
+    const f = computeTopDownFraming([{ x: 0, z: 0 }, { x: 0, z: 20 }], 2.4, 0, 1);
+    expect(f.halfHeight).toBeCloseTo(10, 9);
+    expect(f.halfWidth).toBeCloseTo(24, 9);
+  });
+
+  it('a wide spread: x from -30 to 30 needs half width 30, so half height 12.5 (the 2 m of depth fit easily)', () => {
+    const f = computeTopDownFraming([{ x: -30, z: -2 }, { x: 30, z: 2 }], 2.4, 0, 1);
+    expect(f.halfWidth).toBeCloseTo(30, 9);
+    expect(f.halfHeight).toBeCloseTo(12.5, 9);
+  });
+
+  it('the framed rectangle always has the box aspect, whatever the aspect is', () => {
+    for (const aspect of [1, 1.6, 2.4, 3]) {
+      const f = computeTopDownFraming([{ x: -7, z: 4 }, { x: 9, z: -3 }], aspect, 0.1, 1);
+      expect(f.halfWidth / f.halfHeight).toBeCloseTo(aspect, 9);
+    }
+  });
+});
+
 describe('extendRailEnd', () => {
   const zero = (): Vec3 => ({ x: 0, y: 0, z: 0 });
 
