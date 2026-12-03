@@ -2,8 +2,11 @@
 // Inspector on the right, Control_Bar at the bottom, Motion_Check as a small region.
 // DOM only. All text is set with textContent (no HTML parsing). Not unit tested (no browser in the tests).
 import type { Catalogue, MachineId, PartEntry } from '../data/catalogue-types.js';
-import { TOUR_LOCKED_LABEL } from '../logic/tour-playback.js';
+import { lookSwitchView } from '../logic/look-switch.js';
+import { tourButtonStates, tourLockedStatusText } from '../logic/tour-buttons.js';
 import { ABOUT_LINES, ABOUT_TITLE } from './about-text.js';
+import { createIcon } from './icons.js';
+import type { IconName } from './icons.js';
 import { EMPTY_INSPECTOR_TEXT, inspectorContent, SAMPLE_DATA_LABEL } from './inspector-text.js';
 import type { Look } from './storage.js';
 import { buildThumbnail } from './thumbnails.js';
@@ -61,7 +64,7 @@ export interface LayoutHandlers {
   /** The 'Spin impeller' toggle button. */
   onSpinToggle(): void;
   onTour(): void;
-  /** The Pause button; it reads Resume while the Tour is paused. */
+  /** The Pause button, and the Play button while the Tour is paused (it resumes). */
   onTourPause(): void;
   onTourStop(): void;
   onLookToggle(): void;
@@ -70,18 +73,20 @@ export interface LayoutHandlers {
 /** Visible label text with the key hint beside it (Requirements 10.6, 21.2). */
 export const CONTROL_LABELS = {
   mode: 'Mode (key M)',
-  orbit: 'Orbit (drag, or keys \u2190 \u2192)',
-  zoom: 'Zoom (wheel, or keys + \u2212)',
+  orbit: 'Orbit (drag, \u2190 \u2192)',
+  zoom: 'Zoom (wheel, + \u2212)',
   explode: 'Explode (key E)',
   explodeToggle: 'Explode or assemble (key E)',
   reset: 'Reset position (key R)',
   spin: 'Spin impeller (key S)',
   spinReducedMotion: 'Off: your system asks for less motion',
+  /** Visible label above the three Tour icon buttons. Their names come from tourButtonStates. */
   tour: 'Tour',
-  tourPause: 'Pause tour',
-  tourResume: 'Resume tour',
-  tourStop: 'Stop tour',
+  /** Visible label above the Look switch, and its fixed aria-label. */
   look: 'Look',
+  lookTitle: 'Switch between Clean engineering and X-ray skeleton',
+  lookClean: 'Clean',
+  lookSkeleton: 'Skeleton',
   about: 'About',
 } as const;
 
@@ -144,7 +149,13 @@ export function createLayout(doc: Document, root: HTMLElement, catalogue: Catalo
   // Control_Bar (bottom): Rotate / Move toggle, orbit scrub, zoom slider, explode slider, Explode button,
   // Reset position, Spin impeller, Tour controls, Look toggle and About button.
   const controlBar = make(doc, 'footer', { id: 'control-bar', className: 'control-bar', label: 'Control bar' });
-  const controlRow = make(doc, 'div', { className: 'control-row' });
+  // Two rows and two columns (Requirement 20.2). The DOM order is the keyboard order: left row 1, left row 2,
+  // right row 1, right row 2. The grid places each cell by row and column in index.html.
+  const barGrid = make(doc, 'div', { className: 'bar-grid' });
+  const controlRow = make(doc, 'div', { className: 'bar-cell bar-left-1' });
+  const controlRow2 = make(doc, 'div', { className: 'bar-cell bar-left-2' });
+  const tourCell = make(doc, 'div', { className: 'bar-cell bar-right-1' });
+  const lookCell = make(doc, 'div', { className: 'bar-cell bar-right-2' });
 
   const modeButton = make(doc, 'button', { id: 'mode-toggle', className: 'control-button' });
   modeButton.type = 'button';
@@ -162,7 +173,9 @@ export function createLayout(doc: Document, root: HTMLElement, catalogue: Catalo
     step: number,
     onInput: (value: number) => void,
   ): { input: HTMLInputElement; readout: HTMLSpanElement } {
-    const group = make(doc, 'div', { className: 'control' });
+    const group = make(doc, 'div', { className: 'control slider-control' });
+    // The label and the value share one line: the label on the left, the value at the right end.
+    const head = make(doc, 'div', { className: 'slider-head' });
     const label = doc.createElement('label');
     label.htmlFor = id;
     label.className = 'control-label';
@@ -178,9 +191,10 @@ export function createLayout(doc: Document, root: HTMLElement, catalogue: Catalo
       if (Number.isFinite(value)) onInput(value);
     });
     const readout = make(doc, 'span', { className: 'control-readout' });
-    group.appendChild(label);
+    head.appendChild(label);
+    head.appendChild(readout);
+    group.appendChild(head);
     group.appendChild(input);
-    group.appendChild(readout);
     controlRow.appendChild(group);
     return { input, readout };
   }
@@ -192,12 +206,10 @@ export function createLayout(doc: Document, root: HTMLElement, catalogue: Catalo
   const explodeButton = make(doc, 'button', { id: 'explode-toggle', className: 'control-button', text: CONTROL_LABELS.explodeToggle });
   explodeButton.type = 'button';
   explodeButton.addEventListener('click', () => handlers.onExplodeToggle());
-  controlRow.appendChild(explodeButton);
 
   const resetButton = make(doc, 'button', { id: 'reset-position', className: 'control-button', text: CONTROL_LABELS.reset });
   resetButton.type = 'button';
   resetButton.addEventListener('click', () => handlers.onResetPosition());
-  controlRow.appendChild(resetButton);
 
   // Spin impeller toggle (Requirements 13.5, 22.5): shown only while the Pump is the current Machine.
   const spinGroup = make(doc, 'div', { className: 'control spin-group' });
@@ -210,46 +222,77 @@ export function createLayout(doc: Document, root: HTMLElement, catalogue: Catalo
   spinGroup.appendChild(spinButton);
   spinGroup.appendChild(spinNote);
   spinGroup.hidden = true;
-  controlRow.appendChild(spinGroup);
 
-  // Tour controls (Requirement 16.1, 16.4): Tour is always shown; Pause and Stop show while a Tour is not idle.
+  // Tour group (Requirements 16.1, 16.4): the label "Tour" above three round icon-only buttons. All three are
+  // always in the page and visible. Their names and enabled states come from tourButtonStates (setControls).
+  let tourStatus: 'idle' | 'playing' | 'paused' = 'idle';
   const tourGroup = make(doc, 'div', { className: 'control tour-group' });
   tourGroup.setAttribute('role', 'group');
-  tourGroup.setAttribute('aria-label', 'Tour');
-  const tourButtons = make(doc, 'div', { className: 'control-row-inline' });
-  const tourButton = make(doc, 'button', { id: 'tour-button', className: 'control-button', text: CONTROL_LABELS.tour });
-  tourButton.type = 'button';
-  tourButton.addEventListener('click', () => handlers.onTour());
-  const pauseButton = make(doc, 'button', { id: 'tour-pause', className: 'control-button', text: CONTROL_LABELS.tourPause });
-  pauseButton.type = 'button';
-  pauseButton.hidden = true;
+  tourGroup.setAttribute('aria-label', CONTROL_LABELS.tour);
+  const tourLabel = make(doc, 'span', { className: 'control-label', text: CONTROL_LABELS.tour });
+  tourLabel.setAttribute('aria-hidden', 'true');
+  const tourButtons = make(doc, 'div', { className: 'tour-buttons' });
+  function makeTourButton(id: string, className: string, icon: IconName, name: string): HTMLButtonElement {
+    const button = make(doc, 'button', { id, className: `tour-button ${className}` });
+    button.type = 'button';
+    button.setAttribute('aria-label', name);
+    button.title = name;
+    button.appendChild(createIcon(doc, icon));
+    return button;
+  }
+  const initialTour = tourButtonStates('idle');
+  const tourButton = makeTourButton('tour-button', 'tour-play', 'play', initialTour.play.name);
+  // Play starts the Tour when idle and resumes it when paused (it is disabled while the Tour plays).
+  tourButton.addEventListener('click', () => {
+    if (tourStatus === 'idle') handlers.onTour();
+    else if (tourStatus === 'paused') handlers.onTourPause();
+  });
+  const pauseButton = makeTourButton('tour-pause', 'tour-pause', 'pause', initialTour.pause.name);
   pauseButton.addEventListener('click', () => handlers.onTourPause());
-  const stopButton = make(doc, 'button', { id: 'tour-stop', className: 'control-button', text: CONTROL_LABELS.tourStop });
-  stopButton.type = 'button';
-  stopButton.hidden = true;
+  const stopButton = makeTourButton('tour-stop', 'tour-stop', 'stop', initialTour.stop.name);
   stopButton.addEventListener('click', () => handlers.onTourStop());
+  tourButton.disabled = !initialTour.play.enabled;
+  pauseButton.disabled = !initialTour.pause.enabled;
+  stopButton.disabled = !initialTour.stop.enabled;
   tourButtons.appendChild(tourButton);
   tourButtons.appendChild(pauseButton);
   tourButtons.appendChild(stopButton);
+  tourGroup.appendChild(tourLabel);
   tourGroup.appendChild(tourButtons);
-  // Visible label while the Tour plays (Requirement 16.11). It is text, so it does not rely on colour.
-  const lockedLabel = make(doc, 'span', { id: 'tour-locked-label', className: 'control-readout', text: TOUR_LOCKED_LABEL });
-  lockedLabel.hidden = true;
-  tourGroup.appendChild(lockedLabel);
-  controlRow.appendChild(tourGroup);
+  tourCell.appendChild(tourGroup);
 
-  // Look toggle (Requirement 17.1): the button names the current Look and says what a press does.
-  const lookButton = make(doc, 'button', { id: 'look-toggle', className: 'control-button' });
+  // Look switch (Requirement 17.1): one button shaped as a pill with two non-interactive segments. A click,
+  // Enter or Space anywhere on it flips the Look. The segments have pointer-events: none (index.html), so a
+  // click on the active segment reaches the button too.
+  const lookGroup = make(doc, 'div', { className: 'control look-group' });
+  const lookLabel = make(doc, 'span', { className: 'control-label', text: CONTROL_LABELS.look });
+  lookLabel.setAttribute('aria-hidden', 'true');
+  const lookButton = make(doc, 'button', { id: 'look-toggle', className: 'look-switch' });
   lookButton.type = 'button';
+  lookButton.setAttribute('role', 'switch');
+  lookButton.setAttribute('aria-label', CONTROL_LABELS.look);
+  lookButton.setAttribute('aria-checked', 'true');
+  lookButton.title = CONTROL_LABELS.lookTitle;
+  const lookCleanSegment = make(doc, 'span', { className: 'look-segment', text: CONTROL_LABELS.lookClean });
+  const lookSkeletonSegment = make(doc, 'span', { className: 'look-segment', text: CONTROL_LABELS.lookSkeleton });
+  lookButton.appendChild(lookCleanSegment);
+  lookButton.appendChild(lookSkeletonSegment);
   lookButton.addEventListener('click', () => handlers.onLookToggle());
-  controlRow.appendChild(lookButton);
+  lookGroup.appendChild(lookLabel);
+  lookGroup.appendChild(lookButton);
+  lookCell.appendChild(lookGroup);
+
+  // Row 2, left, in this order: Spin impeller (Pump only), Explode or assemble, Reset position, About.
+  controlRow2.appendChild(spinGroup);
+  controlRow2.appendChild(explodeButton);
+  controlRow2.appendChild(resetButton);
 
   // About button (Requirement 24.10) and the About_Panel it opens.
   const aboutButton = make(doc, 'button', { id: 'about-button', className: 'control-button', text: CONTROL_LABELS.about });
   aboutButton.type = 'button';
   aboutButton.setAttribute('aria-expanded', 'false');
   aboutButton.setAttribute('aria-controls', 'about-panel');
-  controlRow.appendChild(aboutButton);
+  controlRow2.appendChild(aboutButton);
 
   const aboutPanel = make(doc, 'section', { id: 'about-panel', className: 'about-panel', label: ABOUT_TITLE });
   aboutPanel.hidden = true;
@@ -273,9 +316,17 @@ export function createLayout(doc: Document, root: HTMLElement, catalogue: Catalo
   const messageLine = make(doc, 'p', { id: 'control-message', className: 'control-message' });
   messageLine.setAttribute('role', 'alert');
   messageLine.hidden = true;
-  controlBar.appendChild(controlRow);
+  // One visually hidden status element (Requirement 16.11): the lock is also told to screen readers in words.
+  const tourStatusLine = make(doc, 'p', { id: 'tour-status', className: 'visually-hidden' });
+  tourStatusLine.setAttribute('role', 'status');
+  barGrid.appendChild(controlRow);
+  barGrid.appendChild(controlRow2);
+  barGrid.appendChild(tourCell);
+  barGrid.appendChild(lookCell);
+  controlBar.appendChild(barGrid);
   controlBar.appendChild(hintLine);
   controlBar.appendChild(messageLine);
+  controlBar.appendChild(tourStatusLine);
 
   shell.appendChild(left);
   shell.appendChild(stageHost);
@@ -390,18 +441,20 @@ export function createLayout(doc: Document, root: HTMLElement, catalogue: Catalo
     const reducedMotion = doc.defaultView?.matchMedia('(prefers-reduced-motion: reduce)').matches === true;
     spinGroup.hidden = view.machine !== 'pump';
     spinButton.setAttribute('aria-pressed', view.impellerSpin && !reducedMotion ? 'true' : 'false');
-    // Disabled under reduced motion, and while the Tour plays or is paused (the locked label then shows).
+    // Disabled under reduced motion, and while the Tour plays or is paused.
     spinButton.disabled = reducedMotion || view.tour.status !== 'idle';
     spinNote.hidden = !reducedMotion;
 
-    // Look button: names the current Look and what a press does.
-    const xray = view.look === 'X_Ray_Skeleton';
-    lookButton.textContent = `${CONTROL_LABELS.look}: ${xray ? 'X-ray skeleton' : 'Clean engineering'} (press for ${xray ? 'Clean engineering' : 'X-ray skeleton'})`;
-    lookButton.setAttribute('aria-pressed', xray ? 'false' : 'true');
+    // Look switch: aria-checked is true for X_Ray_Skeleton (Skeleton). The active segment changes fill and weight.
+    const lookView = lookSwitchView(view.look);
+    lookButton.setAttribute('aria-checked', lookView.checked ? 'true' : 'false');
+    lookCleanSegment.classList.toggle('is-active', lookView.activeSegment === 'clean');
+    lookSkeletonSegment.classList.toggle('is-active', lookView.activeSegment === 'skeleton');
 
-    // Tour controls. The orbit, zoom, explode and move controls are disabled while the Tour plays and also
-    // while it is paused: the state accepts them when paused, but the Stage still shows the Tour camera,
-    // so a change would not be visible. The locked label shows with them.
+    // Tour controls. The orbit, zoom, explode, Explode or assemble, Reset and Spin controls are disabled while
+    // the Tour plays and also while it is paused: the state accepts them when paused, but the Stage still shows
+    // the Tour camera, so a change would not be visible. They show the disabled look; a hidden status line
+    // says why (Requirement 16.11).
     const status = view.tour.status;
     const locked = status !== 'idle';
     orbitControl.input.disabled = locked;
@@ -409,18 +462,26 @@ export function createLayout(doc: Document, root: HTMLElement, catalogue: Catalo
     explodeControl.input.disabled = locked;
     explodeButton.disabled = locked;
     resetButton.disabled = locked;
-    lockedLabel.hidden = !locked;
-    tourButton.disabled = status !== 'idle';
-    pauseButton.hidden = status === 'idle';
-    stopButton.hidden = status === 'idle';
-    pauseButton.textContent = status === 'paused' ? CONTROL_LABELS.tourResume : CONTROL_LABELS.tourPause;
-    // A disabled or hidden button loses focus, so hand it to the button that takes over.
+    tourStatusLine.textContent = tourLockedStatusText(status);
+    tourStatus = status;
+    const states = tourButtonStates(status);
+    tourButton.disabled = !states.play.enabled;
+    tourButton.setAttribute('aria-label', states.play.name);
+    tourButton.title = states.play.name;
+    pauseButton.disabled = !states.pause.enabled;
+    pauseButton.setAttribute('aria-label', states.pause.name);
+    pauseButton.title = states.pause.name;
+    stopButton.disabled = !states.stop.enabled;
+    stopButton.setAttribute('aria-label', states.stop.name);
+    stopButton.title = states.stop.name;
+    // A button that becomes disabled loses focus, so hand it to the button that takes over:
+    // Pause after a start or a resume, Play after a pause, a stop or the end of the Tour.
     if (status !== lastTourStatus) {
       const active = doc.activeElement;
       const onTourControl = active === tourButton || active === pauseButton || active === stopButton || active === doc.body;
       if (onTourControl) {
-        if (status !== 'idle' && lastTourStatus === 'idle') pauseButton.focus();
-        else if (status === 'idle') tourButton.focus();
+        if (status === 'playing') pauseButton.focus();
+        else tourButton.focus();
       }
       lastTourStatus = status;
     }

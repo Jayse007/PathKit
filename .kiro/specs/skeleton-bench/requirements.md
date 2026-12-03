@@ -248,7 +248,7 @@ Each item states the issue, the assumption used in this document, and who must d
 3. WHEN the User presses the left or right arrow key, THE Skeleton_Bench_App SHALL move the orbit angle by a fixed whole number of frames given by a named constant.
 4. THE Skeleton_Bench_App SHALL build each Orbit_Lap with `orbitAround` and `aimAt`, with `orbitAround` having a lower `order` than `aimAt`.
 5. THE Skeleton_Bench_App SHALL bake one or more Orbit_Laps per Machine at load, the number depending on the Camera_Mechanism, and SHALL NOT bake during dragging.
-6. THE Skeleton_Bench_App SHALL show each key beside its control.
+6. THE Skeleton_Bench_App SHALL show each key beside its control. The label texts SHALL be "Mode (key M)", "Orbit (drag, ← →)", "Zoom (wheel, + −)" and "Explode (key E)". Each label SHALL fit on one line, and the current value (for example 30°, 60%, 0%) SHALL show at the right end of the label line of the Orbit, Zoom and Explode controls.
 
 ### Requirement 11: Zoom and the View_Pair
 
@@ -294,7 +294,7 @@ Each item states the issue, the assumption used in this document, and who must d
 2. WHEN the Explode_Amount changes, THE Skeleton_Bench_App SHALL show the frame that the Explode_Easing returns for every Part_Path.
 3. THE Skeleton_Bench_App SHALL build one PathKit scene per Part, and each scene SHALL give that Part a short, curved path. Every Part SHALL move at least 0.1 m (PART_MIN_EXPLODE_M), because the curve needs two distinct points.
 4. THE Skeleton_Bench_App SHALL bake all Part_Paths at load and SHALL NOT bake while the slider moves.
-5. THE Skeleton_Bench_App SHALL spin the impeller of the Pump with ordinary Three.js code and SHALL NOT use PathKit for the spin. THE Control_Bar SHALL show a 'Spin impeller' toggle button (key S) while the Pump is the current Machine. It is on by default. It has a visible text label and aria-pressed. It is not saved between visits. WHILE the Tour plays or is paused, the toggle SHALL be disabled with the label 'Stop the tour to use this' and key S SHALL do nothing; the impeller keeps its current spin state.
+5. THE Skeleton_Bench_App SHALL spin the impeller of the Pump with ordinary Three.js code and SHALL NOT use PathKit for the spin. THE Control_Bar SHALL show a 'Spin impeller' toggle button (key S) while the Pump is the current Machine. It is on by default. It has a visible text label and aria-pressed. It is not saved between visits. WHILE the Tour plays or is paused, the toggle SHALL be disabled (Requirement 22.9, Requirement 16.11) and key S SHALL do nothing; the impeller keeps its current spin state.
 6. WHEN the Explode_Amount changes, THE Skeleton_Bench_App SHALL apply the Drag_Range clamp of Requirement 7.9.
 7. WHERE the User has asked for reduced motion, THE Skeleton_Bench_App SHALL jump to the new explode state without animation (decision 19).
 8. WHEN the Explode_Amount is 100, every two Parts of the same Machine SHALL be at least 0.08 m apart (PART_MIN_CLEARANCE_M). The gap between two Parts is the largest, over the x, y and z axes, of the distance between their centres minus half the sum of their extents on that axis, where each centre is the rest position plus the explode vector.
@@ -336,17 +336,17 @@ Each item states the issue, the assumption used in this document, and who must d
 
 #### Acceptance Criteria
 
-1. THE Control_Bar SHALL show a Tour button.
-2. WHEN the User activates the Tour button, THE Skeleton_Bench_App SHALL first set the Explode_Amount to 0 and the position to the zero offset, then jump (a cut) to the first Tour pose, and then play a camera path that visits every Part of the current Machine in keyboard order (decision 16).
+1. THE Control_Bar SHALL show a Tour group: the label "Tour" above three round icon-only buttons (Play, Pause, Stop). The three buttons SHALL always be in the page and visible, SHALL show no text, and SHALL each have an accessible name (aria-label) and a tooltip (title) with the same text.
+2. WHEN the User activates the Play button while the Tour is idle, THE Skeleton_Bench_App SHALL first set the Explode_Amount to 0 and the position to the zero offset, then jump (a cut) to the first Tour pose, and then play a camera path that visits every Part of the current Machine in keyboard order (decision 16).
 3. THE Skeleton_Bench_App SHALL build the Tour with `followPath` and `aimAt`.
-4. THE Control_Bar SHALL show Pause and Stop controls while the Tour plays.
+4. THE Tour buttons SHALL be enabled as follows. Play: enabled when the Tour is idle (name "Start tour") or paused (name "Resume tour", and activating it resumes the Tour); disabled while it plays. Pause (name "Pause tour"): enabled only while the Tour plays. Stop (name "Stop tour"): enabled while the Tour plays or is paused. WHEN a Tour button becomes disabled while it has focus, THE Skeleton_Bench_App SHALL move focus to the button that takes over.
 5. THE Skeleton_Bench_App SHALL keep the Tour camera outside the Exploded_Box on every frame (decision 23).
 6. WHEN the Tour stops or ends, THE Skeleton_Bench_App SHALL jump (a cut) back to the orbit angle and Zoom_Value that the User had before the Tour started (decision 23), and the Skeleton_Bench_App SHALL use no blend at the start or the end of the Tour, because a straight blend between two bearings can pass through the Exploded_Box.
 7. WHEN the Tour is baked, THE Skeleton_Bench_App SHALL run `motionLinter` on it and SHALL show the Findings in the Motion_Check in plain words.
 8. WHILE the linter returns no Findings, THE Motion_Check SHALL state that no findings were reported.
 9. IF the baking or the linting fails, THEN THE Skeleton_Bench_App SHALL show a message that states what failed and what the User can do next.
 10. WHERE the User has asked for reduced motion, THE Skeleton_Bench_App SHALL replace the Tour animation with a jump from one Part to the next (decision 19).
-11. WHILE the Tour plays, THE Skeleton_Bench_App SHALL disable the orbit, zoom, explode and move controls and SHALL show a visible label that says the Tour must be stopped to use them.
+11. WHILE the Tour plays or is paused, THE Skeleton_Bench_App SHALL disable the orbit, zoom, explode, Explode or assemble, Reset position and Spin impeller controls (the Mode toggle, the About button and the Look switch stay enabled), SHALL show them with the disabled look of Requirement 22.9, and SHALL keep one visually hidden status element (role="status") whose text is "Tour is playing: the other controls are locked." and which is empty while the Tour is idle. The information is given by the disabled look plus this hidden text. The Control_Bar SHALL show no visible text about the lock.
 12. WHILE the Tour plays or is paused, THE Skeleton_Bench_App SHALL select the Part the camera is aiming at: the Part whose slot holds the current Tour frame, which is Part number floor(frame / TOUR_FRAMES_PER_PART) counting from 0 in keyboard order. Its selection shell and its Inspector details SHALL show.
 13. WHILE the Tour plays or is paused, the Part buttons, clicks on the Stage and the Escape key SHALL NOT change the selection.
 14. WHEN the Tour stops or ends, THE Skeleton_Bench_App SHALL clear the selection.
@@ -358,13 +358,14 @@ Each item states the issue, the assumption used in this document, and who must d
 
 #### Acceptance Criteria
 
-1. THE Skeleton_Bench_App SHALL offer the Looks X_Ray_Skeleton and Clean_Engineering with the same layout and two sets of colour settings and two sets of materials.
+1. THE Skeleton_Bench_App SHALL offer the Looks X_Ray_Skeleton and Clean_Engineering with the same layout and two sets of colour settings and two sets of materials. The Control_Bar SHALL offer them as one switch: the label "Look" above one button (id `look-toggle`, role "switch") shaped as a pill with two non-interactive segments, "Clean" (Clean_Engineering) and "Skeleton" (X_Ray_Skeleton). A click, or the Enter or Space key, anywhere on the pill SHALL flip the Look, including a click on the segment that is already active. The button SHALL have aria-checked "true" for X_Ray_Skeleton and "false" for Clean_Engineering, the fixed aria-label "Look" and the title "Switch between Clean engineering and X-ray skeleton". The active segment SHALL differ from the inactive one by fill and by font weight, not by colour alone.
 2. THE Skeleton_Bench_App SHALL start in X_Ray_Skeleton.
 3. THE X_Ray_Skeleton Look SHALL use a near-black background, bone-ivory translucent fills, thin cyan edges made with `EdgesGeometry` and one orange accent for the selected Part, and SHALL use no bats, cobwebs or stock horror imagery.
 4. THE Clean_Engineering Look SHALL use a light neutral background, solid matte Parts and one blue accent.
 5. WHEN the User switches the Look, THE Skeleton_Bench_App SHALL store the choice as a Stored_Setting inside try/catch.
 6. IF reading or writing the Stored_Setting fails, THEN THE Skeleton_Bench_App SHALL continue with the default Look and SHALL show no error.
 7. WHEN the app starts and a stored Look exists, THE Skeleton_Bench_App SHALL use the stored Look.
+8. THE page chrome SHALL use the indigo palette of the design ("Chrome colours"), identical in both Looks. The accent colour SHALL be used only for active controls (the active Look segment, the enabled Play button, the slider thumb and filled track). The pick colour (orange) SHALL be used only for the thing the User picked: the border of the selected Machine card (2 px), the border of the opened Part's button (2 px), the left border of its panel (3 px) and the selected Part in the 3D view. The warning colour SHALL be used only for the border of the control message. The 3D Looks and their colours do not change.
 
 ### Requirement 18: Machines and parts
 
@@ -398,7 +399,7 @@ Each item states the issue, the assumption used in this document, and who must d
 #### Acceptance Criteria
 
 1. THE Skeleton_Bench_App SHALL show the Stage in the centre, the Inventory on the left, the Inspector on the right, the Control_Bar at the bottom and the Motion_Check as a small region.
-2. THE Control_Bar SHALL hold the Rotate / Move toggle, the explode slider, the orbit scrub, the zoom control, the Tour button, the `Reset position` button, the Theme toggle and the 'Spin impeller' toggle (shown only while the Pump is the current Machine).
+2. THE Control_Bar SHALL be a grid of two rows and two columns. The left column (flexible) SHALL hold in row 1 the Rotate / Move toggle, the orbit scrub, the zoom slider and the explode slider (the three sliders 181 to 201 px wide, spread across the row), and in row 2, in this order, the 'Spin impeller' toggle (shown only while the Pump is the current Machine), the 'Explode or assemble' button, the `Reset position` button and the About button. The right column (325 px wide, a 1 px line on its left and 32 px padding after the line) SHALL hold the Tour group in row 1 and the Look switch in row 2. The hint line SHALL sit under both columns. The keyboard order SHALL be Mode, Orbit, Zoom, Explode, Spin impeller, Explode or assemble, Reset position, About, Tour (Play, Pause, Stop), Look. At 1366 x 640 and 1280 x 640 the Control_Bar SHALL show no scroll, no clipping and no wrapped label (its height, about 195 px, was accepted by the User).
 4. THE Stage SHALL show the Machine on a faint bench grid.
 5. THE Skeleton_Bench_App SHALL use left-drag to rotate in Rotate_Mode, left-drag to move in Move_Mode, the wheel to zoom and a click to select.
 
@@ -409,7 +410,7 @@ Each item states the issue, the assumption used in this document, and who must d
 #### Acceptance Criteria
 
 1. THE Skeleton_Bench_App SHALL load the Pump at start so that the Stage is not empty.
-2. THE Skeleton_Bench_App SHALL show a visible label and a key hint on every control.
+2. THE Skeleton_Bench_App SHALL show a visible label and a key hint on every control, with these label texts: "Mode (key M)", "Orbit (drag, ← →)", "Zoom (wheel, + −)", "Explode (key E)", "Explode or assemble (key E)", "Reset position (key R)" and "Spin impeller (key S)". The Tour buttons and the Look switch SHALL have the visible labels "Tour" and "Look" above them, and the Tour buttons SHALL have an accessible name and a tooltip instead of text (Requirement 16.1).
 3. WHEN a new user opens the app, THE Skeleton_Bench_App SHALL let the user perform a first action, such as turning the Machine, within about ten seconds.
 4. WHERE a hint is shown the first time a mode opens, THE Skeleton_Bench_App SHALL store a "hint seen" flag as a Stored_Setting inside try/catch.
 5. IF an error occurs, THEN THE Skeleton_Bench_App SHALL show a message that states what went wrong and what the User can do next.
@@ -420,14 +421,16 @@ Each item states the issue, the assumption used in this document, and who must d
 
 #### Acceptance Criteria
 
-1. THE Skeleton_Bench_App SHALL show text and interface parts with a contrast ratio of at least 4.5 to 1 in both Looks. Solid Part fills and the accent that are drawn on the Stage are graphical objects and SHALL have a contrast ratio of at least 3 to 1 (WCAG 2.2 criterion 1.4.11).
+1. THE Skeleton_Bench_App SHALL show text with a contrast ratio of at least 4.5 to 1 in both Looks, and control boundaries and other interface graphics with at least 3 to 1 (WCAG 2.2 criterion 1.4.11), as listed in Requirement 22.10. Solid Part fills and the accent that are drawn on the Stage are graphical objects and SHALL have a contrast ratio of at least 3 to 1 (WCAG 2.2 criterion 1.4.11).
 2. THE Contrast_Function SHALL be pure, and the Test_Suite SHALL check it with hand-computed expected values and SHALL check every text and background pair of both Looks.
-3. THE Skeleton_Bench_App SHALL show a visible focus ring on every focusable control.
+3. THE Skeleton_Bench_App SHALL show a visible focus ring on every focusable control: 3 px solid in the focusRing colour with an offset of 2 px, not clipped by any parent (no `overflow: hidden` on a parent of a focusable control). The focusRing colour SHALL have a contrast of at least 3 to 1 against the panel colour.
 4. THE Skeleton_Bench_App SHALL convey no meaning by colour alone.
 5. WHILE the User has set `prefers-reduced-motion`, THE Skeleton_Bench_App SHALL stop the impeller spin and replace the Tour and explode animation with jumps (decision 19). WHERE reduced motion is set, the toggle SHALL show off and disabled, with the words 'Off: your system asks for less motion'.
 6. THE Skeleton_Bench_App SHALL provide a keyboard path for every mouse action.
 7. THE Skeleton_Bench_App SHALL provide a non-drag alternative for every drag action, to meet WCAG 2.2 Dragging Movements.
 8. THE Skeleton_Bench_App SHALL give each single-letter shortcut a visible button (decision 17).
+9. A disabled control SHALL be drawn at 40% opacity with a dashed border and the cursor "not-allowed", so that it still looks like a control. Disabled controls are exempt from the contrast rules of Requirement 22.1.
+10. THE chrome palette SHALL meet these contrast minimums (design "Chrome colours"): text on panel 4.5; muted on panel, control and hover 4.5; text on hover 4.5; controlBorder on panel 3; accent on panel 3; onAccent on accent 4.5; pick on panel 3; warning on panel 3; focusRing on panel 3.
 
 ### Requirement 23: Stored settings and privacy
 

@@ -6,9 +6,6 @@ import { evaluateEntity, type BakedData, type OutBuffer } from '../pathkit-api.j
 import { TOUR_ENTITY_ID, tourSlotMiddleFrame } from '../pathkit/tour.js';
 import { isTourPlaying, type AppState } from '../state.js';
 
-/** Visible label shown beside the disabled controls while the Tour plays (Requirement 16.11). */
-export const TOUR_LOCKED_LABEL = 'Stop the tour to use this';
-
 function requireNonNegative(value: number, fn: string, name: string): void {
   if (!Number.isFinite(value) || value < 0) {
     throw new Error(`${fn}: ${name} must be a finite number of 0 or more, got ${String(value)}`);
@@ -62,7 +59,7 @@ export function readTourPose(tour: BakedData, frame: number, out: OutBuffer): Ou
   return out;
 }
 
-/** True while the orbit, zoom, explode and move controls must be disabled and the locked label shown. */
+/** True while the orbit, zoom, explode and move controls must be disabled (Requirement 16.11). */
 export function tourControlsLocked(state: AppState): boolean {
   return isTourPlaying(state);
 }

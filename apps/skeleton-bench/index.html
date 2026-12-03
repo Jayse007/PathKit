@@ -6,16 +6,20 @@
     <title>Skeleton Bench</title>
     <style>
       :root {
-        --bg: #10151b;
-        --panel: #18202a;
-        --line: #3a4757;
-        --control-border: #8b98a6;
-        --panel-open: #1f2a37;
-        --hover: #222c38;
-        --focus: #5cc8ff;
-        --text: #e6edf3;
-        --muted: #b4c0cc;
-        --accent: #ff8a1f;
+        --bg: #0e1120;
+        --panel: #151a2d;
+        --panel-open: #1b2136;
+        --control: #232a44;
+        --hover: #2c3558;
+        --line: #303958;
+        --control-border: #5f6c98;
+        --text: #eceffa;
+        --muted: #a8b2d0;
+        --accent: #5cc8f0;
+        --on-accent: #04202e;
+        --pick: #ff8a1f;
+        --warning: #f4b53c;
+        --focus: #eceffa;
       }
       * { box-sizing: border-box; }
       html, body { height: 100%; margin: 0; }
@@ -34,10 +38,11 @@
         grid-template-rows: minmax(0, 1fr) auto;
         grid-template-areas: "left stage inspector" "controls controls controls";
       }
+      /* The two scroll containers use overflow-y: auto and 12px side padding, which is more than the 5px the focus ring reaches, so the ring is not clipped. */
       .left-column { grid-area: left; display: flex; flex-direction: column; min-height: 0; overflow-y: auto; border-right: 1px solid var(--line); background: var(--panel); }
       .stage { grid-area: stage; min-width: 0; min-height: 0; position: relative; }
       #inspector { grid-area: inspector; position: relative; overflow-y: auto; border-left: 1px solid var(--line); background: var(--panel); }
-      .control-bar { grid-area: controls; border-top: 1px solid var(--line); background: var(--panel); padding: 10px 12px; min-height: 56px; }
+      .control-bar { grid-area: controls; position: relative; border-top: 1px solid var(--line); background: var(--panel); padding: 12px 16px; min-height: 56px; }
       .region { padding: 10px 12px; }
       .region.small { border-top: 1px solid var(--line); font-size: 13px; }
       h2 { font-size: 16px; margin: 0 0 8px; }
@@ -50,16 +55,18 @@
         margin: 0 0 8px;
         padding: 8px;
         color: var(--text);
-        background: var(--bg);
+        background: var(--control);
         border: 1px solid var(--control-border);
         border-radius: 6px;
         font: inherit;
         text-align: left;
         cursor: pointer;
       }
+      .card:hover, .part-button:hover { background: var(--hover); }
       .card svg { display: block; max-width: 100%; height: auto; margin: 0 auto 6px; }
       .card-name { display: block; text-align: center; font-weight: 600; }
-      .card[aria-pressed="true"], .part-button[aria-expanded="true"] { border-color: var(--accent); border-width: 2px; padding: 7px; }
+      /* The pick colour marks the thing the User picked: the selected Machine card and the opened Part. */
+      .card[aria-pressed="true"], .part-button[aria-expanded="true"] { border-color: var(--pick); border-width: 2px; padding: 7px; }
       .part-heading { margin: 0; font-size: inherit; font-weight: inherit; }
       .part-button { position: relative; padding-right: 30px; }
       .part-button[aria-expanded="true"] { font-weight: 700; padding-right: 29px; }
@@ -77,33 +84,63 @@
         transform: rotate(-45deg);
       }
       .part-button[aria-expanded="true"]::after { transform: rotate(45deg); }
-      .part-panel { margin: -4px 0 8px; padding: 8px 10px; border-left: 3px solid var(--accent); background: var(--panel-open); }
+      .part-panel { margin: -4px 0 8px; padding: 8px 10px; border-left: 3px solid var(--pick); background: var(--panel-open); }
       .part-panel:not([hidden]) { min-height: calc(100vh - 160px); } /* approximate: lets the last Part's button reach the top of the Inspector */
       .part-panel p { margin: 0 0 8px; }
-      .control-row { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: flex-end; }
+
+      /* Control_Bar: two rows and two columns. Left column flexible, right column 325px with a 1px line and 32px padding after it. */
+      .bar-grid { display: grid; grid-template-columns: minmax(0, 1fr) 325px; grid-template-rows: auto auto; }
+      .bar-cell { min-width: 0; }
+      .bar-left-1 { grid-column: 1; grid-row: 1; display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; padding-right: 28px; }
+      .bar-left-2 { grid-column: 1; grid-row: 2; display: flex; align-items: flex-end; gap: 32px; padding-top: 12px; }
+      .bar-right-1 { grid-column: 2; grid-row: 1; display: flex; align-items: flex-end; border-left: 1px solid var(--line); padding-left: 32px; }
+      .bar-right-2 { grid-column: 2; grid-row: 2; display: flex; align-items: flex-end; border-left: 1px solid var(--line); padding-left: 32px; padding-top: 12px; }
       .control { display: flex; flex-direction: column; gap: 4px; }
       .control[hidden] { display: none; } /* author display:flex would otherwise override the hidden attribute */
-      .control-label { font-size: 13px; color: var(--muted); }
-      .control-readout { font-size: 13px; color: var(--muted); }
-      .control input[type="range"] { width: 160px; accent-color: var(--accent); }
-      .control-button { padding: 8px 12px; color: var(--text); background: var(--bg); border: 1px solid var(--control-border); border-radius: 6px; font: inherit; cursor: pointer; }
-      .control-button:disabled { color: var(--muted); border-style: dashed; cursor: not-allowed; }
+      .control-label { font-size: 13px; color: var(--muted); white-space: nowrap; }
+      .control-readout { font-size: 13px; color: var(--muted); white-space: nowrap; }
+      .slider-control { flex: 1 1 181px; min-width: 181px; max-width: 201px; }
+      .slider-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+      .control input[type="range"] { width: 100%; height: 24px; margin: 0; accent-color: var(--accent); }
+      .control-button { padding: 8px 12px; color: var(--text); background: var(--control); border: 1px solid var(--control-border); border-radius: 6px; font: inherit; white-space: nowrap; cursor: pointer; }
+      .control-button:hover:not(:disabled) { background: var(--hover); }
       #control-hint { margin-top: 8px; font-size: 13px; }
-      .control-message { margin: 8px 0 0; padding: 8px 10px; font-size: 14px; color: var(--text); background: var(--bg); border: 2px solid var(--accent); border-radius: 6px; }
-      .control-row-inline { display: flex; flex-wrap: wrap; gap: 8px; }
-      .control-button:disabled { opacity: 1; }
-      input[type="range"]:disabled { opacity: 0.5; cursor: not-allowed; }
+      .control-message { margin: 8px 0 0; padding: 8px 10px; font-size: 14px; color: var(--text); background: var(--bg); border: 2px solid var(--warning); border-radius: 6px; }
+
+      /* Tour buttons: three round icon-only buttons, 40px, icons 20px, 16px apart. */
+      .tour-buttons { display: flex; gap: 16px; }
+      .tour-button { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; padding: 0; color: var(--text); background: var(--control); border: 1px solid var(--control-border); border-radius: 50%; cursor: pointer; }
+      .tour-button svg { display: block; width: 20px; height: 20px; }
+      .tour-button:hover:not(:disabled) { background: var(--hover); }
+      .tour-button.tour-play:not(:disabled) { color: var(--on-accent); background: var(--accent); border-color: var(--accent); }
+      .tour-button.tour-play:not(:disabled):hover { background: var(--accent); border-color: var(--text); }
+
+      /* Look switch: one button shaped as a pill. The segments take no pointer events, so a click anywhere lands on the button. */
+      .look-switch { display: inline-flex; gap: 6px; padding: 4px; color: var(--muted); background: var(--bg); border: 1px solid var(--control-border); border-radius: 14px; font: inherit; cursor: pointer; }
+      .look-switch:hover { background: var(--panel-open); }
+      .look-segment { pointer-events: none; display: inline-flex; align-items: center; justify-content: center; height: 32px; min-width: 112px; padding: 0 16px; border-radius: 10px; font-size: 14px; font-weight: 400; color: var(--muted); background: transparent; }
+      .look-segment.is-active { color: var(--on-accent); background: var(--accent); font-weight: 700; }
+
+      /* Disabled controls still look like controls: 40% opacity, dashed border, not-allowed cursor. */
+      .control-button:disabled, .tour-button:disabled { opacity: 0.4; border-style: dashed; cursor: not-allowed; }
+      input[type="range"]:disabled { opacity: 0.4; cursor: not-allowed; }
+
+      /* Read by screen readers, takes no space and shows nothing. */
+      .visually-hidden { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; border: 0; white-space: nowrap; clip: rect(0 0 0 0); clip-path: inset(50%); }
+
       .about-panel { grid-area: stage; align-self: start; justify-self: start; z-index: 2; max-width: 34em; margin: 12px; padding: 12px 16px; color: var(--text); background: var(--panel); border: 1px solid var(--line); border-radius: 6px; }
       .about-panel[hidden] { display: none; }
       .about-panel p { margin: 0 0 8px; }
-      button:hover { background: var(--hover); }
-      button:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
-      /* Every other focusable control (sliders, the scrollable Inspector) gets the same ring (Requirement 22.3). */
-      input:focus-visible, [tabindex]:focus-visible, #inspector:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+      /* Focus ring (Requirement 22.3): 3px solid, offset 2px, on every focusable control. */
+      button:focus-visible, input:focus-visible, [tabindex]:focus-visible, #inspector:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
       .badge { color: var(--muted); font-style: italic; }
       @media (max-width: 800px) {
         .bench { grid-template-columns: 150px minmax(0, 1fr); grid-template-areas: "left stage" "inspector inspector" "controls controls"; grid-template-rows: minmax(240px, 1fr) auto auto; }
         #inspector { border-left: 0; border-top: 1px solid var(--line); }
+        /* Narrow window: one column, the cells wrap. */
+        .bar-grid { grid-template-columns: minmax(0, 1fr); }
+        .bar-cell { grid-column: 1; grid-row: auto; flex-wrap: wrap; border-left: 0; padding: 12px 0 0; }
+        .slider-control { flex: 1 1 181px; }
       }
     </style>
   </head>

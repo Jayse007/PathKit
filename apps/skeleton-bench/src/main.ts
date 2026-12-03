@@ -383,7 +383,7 @@ function start(): void {
     const detail = error instanceof Error ? error.message : String(error);
     endTour();
     layout.setMessage(
-      `The Tour stopped because of an error (${detail}). Your earlier view is back. Press Tour to try again, or reload the page if it keeps happening.`,
+      `The Tour stopped because of an error (${detail}). Your earlier view is back. Press Start tour to try again, or reload the page if it keeps happening.`,
     );
   }
 

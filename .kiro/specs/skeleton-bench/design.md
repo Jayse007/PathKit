@@ -315,7 +315,7 @@ There are 21 scenes (Pump 8, Heat_Exchanger 6, Desk_Lamp 7). Each is 5,280 B (tr
 - **Start.** Set Explode_Amount 0 and offset 0 (decision 16). Save the User's orbit angle and Zoom_Value. Cut (jump) to the tour pose. A lerp between two arbitrary bearings could pass through the box, so no blend is used.
 - **Stop or end.** Jump back to the saved angle and Zoom_Value (decision 23).
 - **Playback** uses whole frames from elapsed time at 30 fps.
-- **While the Tour plays**, the orbit, zoom, explode and move controls are disabled with a visible label: "Stop the tour to use this".
+- **While the Tour plays or is paused**, the orbit, zoom, explode, Explode or assemble, Reset position and Spin impeller controls are disabled and shown with the disabled look. A visually hidden status element says "Tour is playing: the other controls are locked." (see "Control_Bar arrangement").
 - **Reduced motion.** Jump to the middle frame of each Part's slot and hold `TOUR_REDUCED_MOTION_HOLD_MS` = 3000.
 - **Selection during the Tour.** While the Tour plays or is paused, the app selects the Part whose slot holds the current frame, Part number floor(frame / `TOUR_FRAMES_PER_PART`) counting from 0 in keyboard order, so its selection shell and Inspector details show. Under reduced motion each jump selects the Part it shows. The selection changes only when the Part number changes. The Part buttons, Stage clicks and the selection-clearing Escape press are ignored while the Tour is locked. When the Tour stops or ends, the selection is cleared.
 - **Clearance.** Every baked tour frame must satisfy `CAMERA_MIN_CLEARANCE_M` against the envelope. The ring keeps at least 3.6 * cos(15 degrees) = 3.477 m horizontal radius, so it passes by a wide margin. The test checks all frames anyway.
@@ -347,7 +347,43 @@ THE Skeleton_Bench_App SHALL draw each Part so that a person can recognise the r
 
 ### Looks and theme
 
-Two palette objects and two material sets share one layout. X_Ray_Skeleton uses a near-black background, bone-ivory translucent fills, thin cyan `EdgesGeometry` lines and one orange accent. Clean_Engineering uses a light neutral background, solid matte Parts and one blue accent. The exact hex values are chosen when the Looks are built. They must pass the Contrast_Function tests (at least 4.5 to 1 for every text and background pair). No hex values are fixed in this design. The Look is stored with `STORAGE_KEY_LOOK` inside try/catch (Requirements 17.5 to 17.7). Hint flags use `STORAGE_KEY_HINT_PREFIX`.
+Two palette objects and two material sets share one layout. X_Ray_Skeleton uses a near-black background, bone-ivory translucent fills, thin cyan `EdgesGeometry` lines and one orange accent. Clean_Engineering uses a light neutral background, solid matte Parts and one blue accent. The exact hex values are chosen when the Looks are built. They must pass the Contrast_Function tests (at least 4.5 to 1 for every text and background pair). No hex values of the two Looks are fixed in this design (the page chrome colours are fixed in "Chrome colours" below). The Look is stored with `STORAGE_KEY_LOOK` inside try/catch (Requirements 17.5 to 17.7). Hint flags use `STORAGE_KEY_HINT_PREFIX`.
+
+### Chrome colours
+
+The page chrome (panels, text, buttons) is the same in both Looks. `src/render/chrome-palette.ts` and the `:root` variables of `index.html` hold the same values (`test/palette-contrast.test.ts` checks this, and checks that `index.html` has no hex colour outside `:root`). Icons use `currentColor` only.
+
+| Entry | CSS variable | Value | Use |
+| --- | --- | --- | --- |
+| bg | `--bg` | #0e1120 | Page, fill of the Look switch pill |
+| panel | `--panel` | #151a2d | Side panels, Control_Bar |
+| panelOpen | `--panel-open` | #1b2136 | Opened Part panel, hovered Look switch |
+| control | `--control` | #232a44 | Fill of buttons, cards and Part buttons |
+| hover | `--hover` | #2c3558 | Hovered button |
+| line | `--line` | #303958 | Dividers |
+| controlBorder | `--control-border` | #5f6c98 | Border of every control |
+| text | `--text` | #eceffa | Main text |
+| muted | `--muted` | #a8b2d0 | Labels, secondary text |
+| accent | `--accent` | #5cc8f0 | Active controls only: active Look segment, enabled Play, slider thumb and filled track |
+| onAccent | `--on-accent` | #04202e | Text and icon on accent |
+| pick | `--pick` | #ff8a1f | The picked thing only: selected Machine card border (2 px), opened Part button border (2 px), its panel's left border (3 px) |
+| warning | `--warning` | #f4b53c | Border of the control message only |
+| focusRing | `--focus` | #eceffa | Focus ring: 3 px solid, offset 2 px |
+
+The selected Part in the 3D view keeps the `LOOK_PALETTES` accent of each Look. Disabled controls: opacity 0.4, dashed border, cursor not-allowed. The scroll containers (Inventory column, Inspector) use `overflow-y: auto` with 12 px padding, which is more than the 5 px the focus ring reaches, so the ring is not clipped; nothing uses `overflow: hidden` on a parent of a focusable control.
+
+Contrast pairs tested (minimum): text/panel 4.5, muted/panel 4.5, muted/control 4.5, muted/hover 4.5, text/hover 4.5, controlBorder/panel 3, accent/panel 3, onAccent/accent 4.5, pick/panel 3, warning/panel 3, focusRing/panel 3. Checked by hand while writing (not by the code under test): text/panel about 15, muted/panel about 8.2, muted/control about 6.7, muted/hover about 5.7, controlBorder/panel about 3.35.
+
+### Control_Bar arrangement
+
+- The Control_Bar is a grid of two rows and two columns: a flexible left column and a right column of 325 px. A 1 px line (the `line` colour) runs on the left edge of the right column, which has 32 px padding after it. Bar padding is 12 px 16 px. The hint line sits under both columns with 8 px above it.
+- Row 1, left: Mode, then Orbit, Zoom and Explode as sliders, 181 to 201 px wide each, `justify-content: space-between`, 24 px minimum gap, 28 px padding on the right of the left column. Each slider has its label on top (13 px, muted, `white-space: nowrap`) and its value at the right end of that line; the slider is 24 px high, 4 px below the label. Row 2, left: Spin impeller (Pump only), Explode or assemble, Reset position, About, 32 px apart, 12 px under row 1, aligned to the bottom of the row.
+- Row 1, right: the Tour group: the label "Tour" (13 px, muted) above three round 40 px buttons with 20 px icons and 16 px between them. Row 2, right: the Look group: the label "Look" above the switch pill (padding 4 px, 6 px between segments, 1 px control border, `bg` fill, radius 14 px; segments 32 px high, at least 112 px wide, 16 px side padding, radius 10 px, 14 px text).
+- DOM order is the keyboard order: left row 1, left row 2, right row 1, right row 2 (placed in the grid by `grid-row` and `grid-column`).
+- The height is about 195 px at 1366 x 640 and 1280 x 640 (about 163 px before), so the Stage is about 30 px shorter. The User accepted this. These sizes are estimates until the User looks.
+- **Tour buttons** come from the pure `tourButtonStates(status)`: idle gives Play enabled "Start tour", Pause and Stop disabled; playing gives Play disabled (name "Start tour"), Pause enabled "Pause tour", Stop enabled "Stop tour"; paused gives Play enabled "Resume tour", Pause disabled, Stop enabled. Play calls `onTour` when idle and `onTourPause` (which resumes) when paused. Icons are drawn in `src/ui/icons.ts` in a 24 x 24 box: play `M8 5L19 12L8 19Z`, pause `M7 5h3.5v14H7z M13.5 5H17v14h-3.5z`, stop `M6 6h12v12H6z`. When a button becomes disabled while focused, focus goes to Pause after a start or resume, and to Play after a pause or stop.
+- **Locked state.** While the Tour plays or is paused, orbit, zoom, explode, Explode or assemble, Reset position and Spin impeller are disabled (disabled look). No visible lock text. One visually hidden element with `role="status"` holds "Tour is playing: the other controls are locked." (empty when idle), from the pure `tourLockedStatusText(status)`.
+- **Look switch** comes from the pure `lookSwitchView(look)`: X_Ray_Skeleton gives `{checked: true, activeSegment: 'skeleton'}`, Clean_Engineering gives `{checked: false, activeSegment: 'clean'}`. The segments are `<span>` elements with `pointer-events: none`, so every click lands on the button.
 
 ### UI regions
 
@@ -356,7 +392,7 @@ Two palette objects and two material sets share one layout. X_Ray_Skeleton uses 
 | Stage | Machine on a faint bench grid at y = -0.6 |
 | Inventory | Three cards with project-drawn SVG thumbnails |
 | Inspector | Name, job, material, position text, "sample data" label; the Parts list; empty state "Pick a part to read about it" |
-| Control_Bar | Rotate / Move toggle, explode slider, orbit scrub, zoom slider, Tour, Pause, Stop, Reset position, Spin impeller toggle (Pump only), Look toggle, About button |
+| Control_Bar | Two rows and two columns (see "Control_Bar arrangement"): Rotate / Move toggle, orbit scrub, zoom slider, explode slider, Spin impeller toggle (Pump only), Explode or assemble, Reset position, About button; Tour group (Play, Pause, Stop icon buttons); Look switch |
 | Motion_Check | Linter findings in plain words |
 | About_Panel | Honest limits (Requirement 24), including "machines are not to scale with each other". It also states that PathKit bakes its paths ahead of time and cannot follow live input (24.4). |
 
@@ -565,7 +601,7 @@ For any pointer path, a maximum distance of 5 px or less is a click and more tha
 
 ### Property 17: Contrast
 
-For any text and background pair of either Look, the contrast ratio is at least 4.5. **Validates: Requirements 22.1, 22.2**
+For any text and background pair of either Look, the contrast ratio is at least 4.5, and for the chrome interface pairs of "Chrome colours" at least their listed minimum (3 or 4.5). **Validates: Requirements 22.1, 22.2, 22.10**
 
 ### Property 18: Catalogue checks
 
