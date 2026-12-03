@@ -299,7 +299,7 @@ describe('index.html and the view files agree with the palette', () => {
 // bring them back: not a view file, not the page, and not a palette export. The stray-colour test above is not changed.
 //
 // Source lines these tests should catch: put 0x20242a back in main-view.ts; leave the old road colour in
-// subject-view.ts; keep a LEGACY_* export in palette.ts; delete a CAR_* export before task 36.4.9c.
+// subject-view.ts; keep a LEGACY_* export in palette.ts; keep an old boxes car colour (task 36.4.9c).
 describe('the stage colours (task 36.4.8)', () => {
   const OLD_COLOURS = ['20242a', '8a93a0', '4a515c', '2ee6c4', '14171b', 'f2f2f2', 'e8e8e8', '3a3f47', 'd8d8d8'] as const;
 
@@ -314,11 +314,25 @@ describe('the stage colours (task 36.4.8)', () => {
     expect(legacy, `still exported: ${legacy.join(', ')}`).toEqual([]);
   });
 
-  it('the car exports stay until task 36.4.9c', () => {
-    expect(palette.CAR_BODY).toBe('#c0392b');
-    expect(palette.CAR_CABIN).toBe('#34495e');
-    expect(palette.CAR_WHEEL).toBe('#111111');
-    expect(palette.CAR_FRONT_BAR).toBe('#f1c40f');
+  it('the old boxes car exports are gone (task 36.4.9c); the overview marker colours and the Spark colours stay', () => {
+    const names = Object.keys(palette);
+    for (const gone of ['CAR_BODY', 'CAR_CABIN', 'CAR_WHEEL', 'CAR_FRONT_BAR']) {
+      expect(names, `${gone} is still exported`).not.toContain(gone);
+    }
+    expect(palette.CAR_MARKER).toBe('#f2f2f1');
+    expect(palette.SPARK_BODY).toBe('#ff8a4d');
+  });
+
+  it('none of the old boxes car colours (c0392b, 34495e, 111111, f1c40f) is written in index.html or any view file', () => {
+    const found: string[] = [];
+    const sources: Array<readonly [string, string]> = [['index.html', indexHtml]];
+    for (const [path, text] of Object.entries(viewFiles)) sources.push([path.split('/').pop() ?? path, text]);
+    for (const [name, text] of sources) {
+      for (const colour of ['c0392b', '34495e', '111111', 'f1c40f']) {
+        if (new RegExp(`(?:#|0x)${colour}(?![0-9a-zA-Z_-])`, 'i').test(text)) found.push(`${name}: ${colour}`);
+      }
+    }
+    expect(found, `old car colours still written: ${found.join(', ')}`).toEqual([]);
   });
 
   it('none of the old stage colours is written in index.html or in any view file', () => {

@@ -1,8 +1,11 @@
-// Subject view (task 30.1): the car and the road, drawn with Three.js. Loads Three.js, so no test imports this file.
+// Subject view (task 30.1, the Spark car since task 36.4.9c): the car and the road, drawn with Three.js. Loads Three.js, so
+// no test imports this file. The car's data and its tests are in car-profile.ts, car-shading.ts and car-mesh.ts.
 //
-// The car is boxes and cylinders only (no brand, logo or plate text). Its parts sit inside an inner group
-// that is lowered by SUBJECT_CENTRE_HEIGHT, so the outer group's origin is the centre of the car's box and
-// the baked pose can be copied onto the outer group as it is.
+// The car is the Spark hatchback, drawn from simple shapes made in code (no brand, logo or plate text, no model file or
+// image). car-mesh.ts builds one list of triangles with a colour for each vertex: the shading is baked into those colours,
+// so the scene has no light and the material is a MeshBasicMaterial with vertexColors. The car is one mesh, built once.
+// Its parts sit inside an inner group that is lowered by SUBJECT_CENTRE_HEIGHT, so the outer group's origin is the centre
+// of the car's box and the baked pose can be copied onto the outer group as it is.
 //
 // The road is a flat ribbon plus a centre line. Both are built from ROAD_DRAW_SAMPLES samples along the
 // curve, once at setup and again only when the Road points change.
@@ -10,10 +13,8 @@
 // Per-frame path (showFrame): no objects, arrays or closures are created. The OutBuffer is made once.
 
 import {
-  BoxGeometry,
   BufferAttribute,
   BufferGeometry,
-  CylinderGeometry,
   DoubleSide,
   Group,
   LineBasicMaterial,
@@ -24,14 +25,10 @@ import {
 import type { Object3D } from 'three';
 import { createArcLengthTable, createCurve } from '../logic/pathkit.js';
 import type { OutBuffer, Vec3 } from '../logic/pathkit.js';
-import {
-  CAR_HALF_EXTENT_X,
-  CAR_HALF_EXTENT_Y,
-  CAR_HALF_EXTENT_Z,
-  ROAD_DRAW_SAMPLES,
-  SUBJECT_CENTRE_HEIGHT,
-} from '../logic/constants.js';
+import { ROAD_DRAW_SAMPLES, SUBJECT_CENTRE_HEIGHT } from '../logic/constants.js';
 import type { CameraRig } from './camera-rig.js';
+import { buildSparkCarData } from './car-mesh.js';
+import type { CarMeshData } from './car-mesh.js';
 import { ROAD_CENTRE_LINE_HEX, ROAD_HEX } from './palette.js';
 
 // View-only values (not in the design's Named constants table).
@@ -40,27 +37,7 @@ const ROAD_WIDTH_M = 6;
 const ROAD_LIFT_M = 0.02;
 /** The centre line sits this far above the road mesh, for the same reason. */
 const ROAD_LINE_LIFT_M = 0.02;
-// The road colours are the stage tokens of palette.ts (task 36.4.8). The car's own colours stay here until the Spark car.
-const CAR_BODY_COLOUR = 0xc0392b;
-const CAR_CABIN_COLOUR = 0x34495e;
-const CAR_WHEEL_COLOUR = 0x111111;
-const CAR_FRONT_COLOUR = 0xf1c40f; // a plain yellow bar: shows which end is the front
-
-// Car parts, in metres, in the inner group where y = 0 is the ground under the car.
-const WHEEL_RADIUS_M = 0.35;
-const WHEEL_WIDTH_M = 0.25;
-const WHEEL_X_M = CAR_HALF_EXTENT_X - WHEEL_WIDTH_M / 2;
-const WHEEL_Z_M = 1.4;
-const BODY_BOTTOM_M = 0.3;
-const BODY_HEIGHT_M = 0.6;
-const CABIN_HEIGHT_M = 2 * CAR_HALF_EXTENT_Y - BODY_BOTTOM_M - BODY_HEIGHT_M; // the roof is the top of the box
-const CABIN_WIDTH_M = 1.5;
-const CABIN_LENGTH_M = 2.2;
-const CABIN_Z_M = -0.2;
-const FRONT_BAR_WIDTH_M = 1.4;
-const FRONT_BAR_HEIGHT_M = 0.15;
-const FRONT_BAR_DEPTH_M = 0.1;
-const FRONT_BAR_Y_M = 0.55;
+// The road colours are the stage tokens of palette.ts (task 36.4.8); the car's colours are in car-profile.ts.
 
 export interface SubjectViewOptions {
   /**
@@ -86,65 +63,27 @@ export interface SubjectView {
   dispose(): void;
 }
 
-function addBox(
-  parent: Group,
-  colour: number,
-  size: Vec3,
-  centre: Vec3,
-  geometries: BufferGeometry[],
-  materials: MeshBasicMaterial[],
-): void {
-  const geometry = new BoxGeometry(size.x, size.y, size.z);
-  const material = new MeshBasicMaterial({ color: colour });
-  const mesh = new Mesh(geometry, material);
-  mesh.position.set(centre.x, centre.y, centre.z);
-  parent.add(mesh);
-  geometries.push(geometry);
-  materials.push(material);
-}
+let sparkCarData: CarMeshData | null = null;
 
-/** The car parts in a group lowered by SUBJECT_CENTRE_HEIGHT. Front is +Z, up is +Y. */
-function buildCar(geometries: BufferGeometry[], materials: MeshBasicMaterial[]): Group {
+/**
+ * The Spark car as one mesh in a group lowered by SUBJECT_CENTRE_HEIGHT (so y = 0 is the ground under the car). The
+ * geometry is non-indexed, with a position and a colour for each vertex, both from buildSparkCarData (car-mesh.ts). The
+ * material has no lighting of its own and reads the vertex colours. Front is +Z, up is +Y. Built once.
+ */
+function buildSparkCar(geometries: BufferGeometry[], materials: MeshBasicMaterial[]): Group {
   const parts = new Group();
   parts.position.y = -SUBJECT_CENTRE_HEIGHT;
 
-  addBox(
-    parts,
-    CAR_BODY_COLOUR,
-    { x: 2 * CAR_HALF_EXTENT_X, y: BODY_HEIGHT_M, z: 2 * CAR_HALF_EXTENT_Z },
-    { x: 0, y: BODY_BOTTOM_M + BODY_HEIGHT_M / 2, z: 0 },
-    geometries,
-    materials,
-  );
-  addBox(
-    parts,
-    CAR_CABIN_COLOUR,
-    { x: CABIN_WIDTH_M, y: CABIN_HEIGHT_M, z: CABIN_LENGTH_M },
-    { x: 0, y: BODY_BOTTOM_M + BODY_HEIGHT_M + CABIN_HEIGHT_M / 2, z: CABIN_Z_M },
-    geometries,
-    materials,
-  );
-  addBox(
-    parts,
-    CAR_FRONT_COLOUR,
-    { x: FRONT_BAR_WIDTH_M, y: FRONT_BAR_HEIGHT_M, z: FRONT_BAR_DEPTH_M },
-    { x: 0, y: FRONT_BAR_Y_M, z: CAR_HALF_EXTENT_Z + FRONT_BAR_DEPTH_M / 2 },
-    geometries,
-    materials,
-  );
-
-  const wheelGeometry = new CylinderGeometry(WHEEL_RADIUS_M, WHEEL_RADIUS_M, WHEEL_WIDTH_M, 16);
-  const wheelMaterial = new MeshBasicMaterial({ color: CAR_WHEEL_COLOUR });
-  geometries.push(wheelGeometry);
-  materials.push(wheelMaterial);
-  for (const sx of [-1, 1]) {
-    for (const sz of [-1, 1]) {
-      const wheel = new Mesh(wheelGeometry, wheelMaterial);
-      wheel.rotation.z = Math.PI / 2; // a cylinder stands along Y; turn it to lie along X
-      wheel.position.set(sx * WHEEL_X_M, WHEEL_RADIUS_M, sz * WHEEL_Z_M);
-      parts.add(wheel);
-    }
-  }
+  // The numbers are the same for every view (main view, tiles, strip), so they are built once and the arrays are shared.
+  if (sparkCarData === null) sparkCarData = buildSparkCarData();
+  const data = sparkCarData;
+  const geometry = new BufferGeometry();
+  geometry.setAttribute('position', new BufferAttribute(data.positions, 3));
+  geometry.setAttribute('color', new BufferAttribute(data.colours, 3));
+  const material = new MeshBasicMaterial({ vertexColors: true });
+  parts.add(new Mesh(geometry, material));
+  geometries.push(geometry);
+  materials.push(material);
   return parts;
 }
 
@@ -215,7 +154,7 @@ export function createSubjectView(roadPoints: readonly Vec3[], options: SubjectV
   const carGeometries: BufferGeometry[] = [];
   const carMaterials: MeshBasicMaterial[] = [];
   const car = new Group(); // origin = centre of the car's box; the baked pose goes here
-  if (options.carModel !== false) car.add(buildCar(carGeometries, carMaterials));
+  if (options.carModel !== false) car.add(buildSparkCar(carGeometries, carMaterials));
   root.add(car);
 
   const ribbonMaterial = new MeshBasicMaterial({ color: ROAD_HEX, side: DoubleSide });

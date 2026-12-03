@@ -3,7 +3,7 @@
 // The shading is painted into the vertex colours; the scene has no light. Every expected number is worked out by hand
 // from the brief's recipe and written here as a literal:
 //
-//   light direction L = (-0.35, 0.85, 0.40), unit length 1.002498, so L = (-0.349127, 0.847881, 0.398998)
+//   light direction L = (-0.35, 0.85, 0.40), length sqrt(1.005) = 1.0024969, so L = (-0.349128, 0.847883, 0.399004)
 //   t        = clamp(0.5 + 0.5 x dot(n, L), 0, 1) ^ 1.15
 //   shadow   = (base x 0.58) mixed 30 percent toward the shadow tint
 //   highlight = (base x 1.06) mixed toward warm white by 12 percent x the base brightness
@@ -53,8 +53,8 @@ const TOLERANCE = 2e-3; // the hand-worked numbers carry about four digits
 const UP = { x: 0, y: 1, z: 0 };
 const DOWN = { x: 0, y: -1, z: 0 };
 const SIDE = { x: 1, y: 0, z: 0 };
-const TOWARDS_LIGHT = { x: -0.349127, y: 0.847881, z: 0.398998 };
-const AWAY_FROM_LIGHT = { x: 0.349127, y: -0.847881, z: -0.398998 };
+const TOWARDS_LIGHT = { x: -0.349128, y: 0.847883, z: 0.399004 };
+const AWAY_FROM_LIGHT = { x: 0.349128, y: -0.847883, z: -0.399004 };
 
 const expectNear = (actual: Rgb, expected: readonly [number, number, number], tolerance: number = TOLERANCE): void => {
   expect(Math.abs(actual.r - expected[0]), `r ${actual.r} against ${expected[0]}`).toBeLessThan(tolerance);
@@ -106,9 +106,16 @@ describe('mix, relativeLuminance and the light', () => {
   });
 
   it('the light direction is (-0.35, 0.85, 0.40) made unit length, with a negative x (catches a swapped sign)', () => {
-    expect(LIGHT_DIRECTION.x).toBeCloseTo(-0.349127, 5);
-    expect(LIGHT_DIRECTION.y).toBeCloseTo(0.847881, 5);
-    expect(LIGHT_DIRECTION.z).toBeCloseTo(0.398998, 5);
+    // Length sqrt(0.1225 + 0.7225 + 0.16) = sqrt(1.005) = 1.0024969, so each component is the raw value divided by it.
+    const length = Math.sqrt(1.005);
+    expect(LIGHT_DIRECTION.x).toBeCloseTo(-0.35 / length, 12);
+    expect(LIGHT_DIRECTION.y).toBeCloseTo(0.85 / length, 12);
+    expect(LIGHT_DIRECTION.z).toBeCloseTo(0.4 / length, 12);
+    // The same numbers to six digits, worked out by hand: 0.35 / 1.0024969 = 0.349128, 0.85 / 1.0024969 = 0.847883.
+    expect(LIGHT_DIRECTION.x).toBeCloseTo(-0.349128, 5);
+    expect(LIGHT_DIRECTION.y).toBeCloseTo(0.847883, 5);
+    expect(LIGHT_DIRECTION.z).toBeCloseTo(0.399004, 5);
+    expect(LIGHT_DIRECTION.x).toBeLessThan(0);
     expect(Math.hypot(LIGHT_DIRECTION.x, LIGHT_DIRECTION.y, LIGHT_DIRECTION.z)).toBeCloseTo(1, 12);
   });
 });
@@ -150,18 +157,18 @@ describe('shadeFace on a white base: an up-facing, a down-facing and a side-faci
   // face = (shadow + t x (highlight - shadow)) x factor, with t 0.91305 (up), 0.05168 (down) and 0.27500 (side).
   // At 0.55 m the factor is 1: up (0.99684, 0.98376, 0.96637), down (0.44255, 0.44301, 0.44816), side (0.58625, 0.58322, 0.58251).
   it.each([
-    ['up', UP, 0, [0.71773, 0.70831, 0.69579]],
-    ['up', UP, 0.275, [0.85729, 0.84604, 0.83108]],
-    ['up', UP, 0.55, [0.99684, 0.98376, 0.96637]],
-    ['down', DOWN, 0, [0.31863, 0.31897, 0.32267]],
-    ['down', DOWN, 0.275, [0.38059, 0.38099, 0.38542]],
-    ['down', DOWN, 0.55, [0.44255, 0.44301, 0.44816]],
-    ['side', SIDE, 0, [0.4221, 0.41992, 0.41941]],
-    ['side', SIDE, 0.275, [0.50417, 0.50157, 0.50096]],
-    ['side', SIDE, 0.55, [0.58625, 0.58322, 0.58251]],
-  ] as Array<[string, { x: number; y: number; z: number }, number, [number, number, number]]>)(
+    ['up', 0, UP, [0.71773, 0.70831, 0.69579]],
+    ['up', 0.275, UP, [0.85729, 0.84604, 0.83108]],
+    ['up', 0.55, UP, [0.99684, 0.98376, 0.96637]],
+    ['down', 0, DOWN, [0.31863, 0.31897, 0.32267]],
+    ['down', 0.275, DOWN, [0.38059, 0.38099, 0.38542]],
+    ['down', 0.55, DOWN, [0.44255, 0.44301, 0.44816]],
+    ['side', 0, SIDE, [0.4221, 0.41992, 0.41941]],
+    ['side', 0.275, SIDE, [0.50417, 0.50157, 0.50096]],
+    ['side', 0.55, SIDE, [0.58625, 0.58322, 0.58251]],
+  ] as Array<[string, number, { x: number; y: number; z: number }, [number, number, number]]>)(
     '%s face at height %f',
-    (_name, normal, height, expected) => {
+    (_name, height, normal, expected) => {
       expectNear(shadeFace(WHITE, normal, height), expected);
     },
   );

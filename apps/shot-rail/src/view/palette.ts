@@ -5,8 +5,8 @@
 // same value there. three.js colours written as numbers (0x1d1f21) are the same colours as the strings below:
 // the *_HEX exports give them, so a view never needs its own copy.
 //
-// The LEGACY_* exports of the first restyle tasks are gone (task 36.4.8): every 3D view takes its stage colours from
-// this file. The CAR_* exports below stay until the Spark car (task 36.4.9c).
+// The LEGACY_* exports of the first restyle tasks are gone (task 36.4.8) and so are the colours of the old boxes car (task
+// 36.4.9c): every 3D view takes its colours from this file. CAR_MARKER is the flat car marker of the Stage_Overview.
 
 // ---- helpers ------------------------------------------------------------------------------------------
 
@@ -123,14 +123,6 @@ export const SPARK_TAIL_LIGHT = '#ff4b4b';
 // The two colours of the baked shading (task 36.4.9b): the shadow is mixed toward the tint, the highlight toward warm white.
 export const SPARK_SHADOW_TINT = '#1b2136';
 export const SPARK_WARM_WHITE = '#fff1dc';
-
-// ---- still used by subject-view.ts until the Spark car is built there (task 36.4.9c) -------------------
-
-// The old car (subject-view.ts). Removed in task 36.4.9c with the Spark car.
-export const CAR_BODY = '#c0392b';
-export const CAR_CABIN = '#34495e';
-export const CAR_WHEEL = '#111111';
-export const CAR_FRONT_BAR = '#f1c40f';
 
 // ---- contrast pairs -----------------------------------------------------------------------------------
 

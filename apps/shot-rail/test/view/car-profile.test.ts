@@ -40,6 +40,7 @@ import {
   carExtents,
   clamp01,
   distanceToPolygon,
+  outlineSegmentFrame,
   outlineSegmentLength,
   outlineSlopeAt,
   outlineYAt,
@@ -295,6 +296,36 @@ describe('outlineYAt: the height of the top edge of the body', () => {
     expect(() => outlineYAt(-2.2)).toThrowError('-2.2');
     expect(() => outlineYAt(Number.NaN)).toThrowError('NaN');
     expect(() => outlineSlopeAt(3)).toThrowError('3');
+  });
+});
+
+describe('outlineSegmentFrame: the direction along a segment and its outward normal (task 36.4.9c)', () => {
+  // The body outline is clockwise (z right, y up), so the outside is on the left of the direction of travel.
+  it.each([
+    // [segment, dz, dy, nz, ny]: segment 4 is the roof line, 1 the tail going up, 10 the bottom going back, 6 the nose.
+    [4, 1, 0, 0, 1],
+    [1, 0, 1, -1, 0],
+    [10, -1, 0, 0, -1],
+    [6, 0.48 / Math.hypot(0.48, 0.1), -0.1 / Math.hypot(0.48, 0.1), 0.1 / Math.hypot(0.48, 0.1), 0.48 / Math.hypot(0.48, 0.1)],
+  ])('segment %i', (segment, dz, dy, nz, ny) => {
+    const frame = outlineSegmentFrame(segment);
+    expect(frame.dz).toBeCloseTo(dz, 12);
+    expect(frame.dy).toBeCloseTo(dy, 12);
+    expect(frame.nz).toBeCloseTo(nz, 12);
+    expect(frame.ny).toBeCloseTo(ny, 12);
+  });
+
+  it('the nose segment is (0.97898, -0.20395) with the normal (0.20395, 0.97898), worked out by hand', () => {
+    const frame = outlineSegmentFrame(6);
+    expect(frame.dz).toBeCloseTo(0.97898, 4);
+    expect(frame.dy).toBeCloseTo(-0.20395, 4);
+    expect(frame.nz).toBeCloseTo(0.20395, 4);
+    expect(frame.ny).toBeCloseTo(0.97898, 4);
+  });
+
+  it('throws an Error that names a segment that does not exist', () => {
+    expect(() => outlineSegmentFrame(11)).toThrowError('11');
+    expect(() => outlineSegmentFrame(-1)).toThrowError('-1');
   });
 });
 

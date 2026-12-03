@@ -1,0 +1,322 @@
+/// <reference types="vite/client" />
+// The Spark car's mesh data (task 36.4.9c: design R10, restyle-brief.md section 7, Requirements 3.1, 3.19, 3.20).
+// car-mesh.ts turns the shape data of car-profile.ts and the shading of car-shading.ts into triangles with one colour per
+// vertex. It needs no WebGL and no page: it builds plain number arrays (it uses Three.js only to extrude the two outlines,
+// and that works in Node), so this test file builds the whole car and measures it. Every expected value is worked out by hand.
+//
+// Hand-worked values used below:
+//   - a box 2 x 2 x 3 has surface area 2 (4 + 6 + 6) = 32 and volume 12; a box 2 x 1 x 0.5 has area 7 and volume 1;
+//   - a regular octagon with circumradius 0.5 has area (8 / 2) x 0.25 x sin 45 degrees = 0.707107, so a cylinder of length 2
+//     has volume 1.414214, side area 8 x (2 x 0.5 x sin 22.5 degrees) x 2 = 6.122935 and two caps of 0.707107, in all 7.537148;
+//   - a tyre: a regular 24-gon of circumradius 0.34 has area 12 x 0.1156 x sin 15 degrees = 0.359029, times its width 0.22 is
+//     0.078986, and four tyres 0.315945;
+//   - a hub: a regular 12-gon of circumradius 0.05 has area 6 x 0.0025 x sin 30 degrees x 2 = 0.0075, times its length 0.005
+//     is 0.0000375, and four hubs 0.00015;
+//   - triangle counts: a box has 12; a cylinder of n segments has 4 n.
+//
+// Source lines these tests should catch: flip the winding of a part (its volume turns negative), shade a light (its colour
+// is no longer flat), put a wheel at x 0.80 or a part outside the car box, add a scene light, or leave the old boxes car.
+import { describe, expect, it } from 'vitest';
+import { carExtents, CAR_COLOURS } from '../../src/view/car-profile.js';
+import { srgbToLinear } from '../../src/view/car-shading.js';
+import {
+  boxTriangles,
+  buildSparkCarData,
+  cylinderAlongXTriangles,
+  orientedBoxTriangles,
+  rotateY,
+  signedVolume,
+  surfaceArea,
+} from '../../src/view/car-mesh.js';
+import type { CarMeshData, CarPart } from '../../src/view/car-mesh.js';
+
+const viewFiles = import.meta.glob('../../src/view/*.ts', { query: '?raw', import: 'default', eager: true }) as Record<
+  string,
+  string
+>;
+const viewSource = (file: string): string => {
+  const found = Object.entries(viewFiles).find(([path]) => (path.split('/').pop() ?? path) === file);
+  if (found === undefined) throw new Error(`no view file ${file}`);
+  return found[1];
+};
+
+const bounds = (numbers: ArrayLike<number>): { min: number[]; max: number[] } => {
+  const min = [Infinity, Infinity, Infinity];
+  const max = [-Infinity, -Infinity, -Infinity];
+  for (let i = 0; i < numbers.length; i++) {
+    const axis = i % 3;
+    min[axis] = Math.min(min[axis] as number, numbers[i] as number);
+    max[axis] = Math.max(max[axis] as number, numbers[i] as number);
+  }
+  return { min, max };
+};
+
+describe('rotateY', () => {
+  it('a quarter turn takes +x to -z and +z to +x, and keeps y', () => {
+    const a = rotateY({ x: 1, y: 0, z: 0 }, Math.PI / 2);
+    expect(a.x).toBeCloseTo(0, 12);
+    expect(a.y).toBe(0);
+    expect(a.z).toBeCloseTo(-1, 12);
+    const b = rotateY({ x: 0, y: 3, z: 1 }, Math.PI / 2);
+    expect(b.x).toBeCloseTo(1, 12);
+    expect(b.y).toBe(3);
+    expect(b.z).toBeCloseTo(0, 12);
+  });
+
+  it('no turn changes nothing, and any turn keeps the length', () => {
+    expect(rotateY({ x: 1, y: 2, z: 3 }, 0)).toEqual({ x: 1, y: 2, z: 3 });
+    const r = rotateY({ x: 1, y: 2, z: 3 }, 0.13);
+    expect(Math.hypot(r.x, r.z)).toBeCloseTo(Math.hypot(1, 3), 12);
+  });
+});
+
+describe('boxTriangles', () => {
+  const box = boxTriangles(-1, 1, 0, 2, -1.5, 1.5); // 2 x 2 x 3
+
+  it('is twelve triangles (108 numbers)', () => {
+    expect(box.length).toBe(108);
+  });
+
+  it('fills the box exactly', () => {
+    const b = bounds(box);
+    expect(b.min).toEqual([-1, 0, -1.5]);
+    expect(b.max).toEqual([1, 2, 1.5]);
+  });
+
+  it('has the area 32 and the volume 12 (a positive volume means every triangle faces outward)', () => {
+    expect(surfaceArea(box, 0, 12)).toBeCloseTo(32, 9);
+    expect(signedVolume(box, 0, 12)).toBeCloseTo(12, 9);
+  });
+});
+
+describe('orientedBoxTriangles', () => {
+  it('a box 2 x 1 x 0.5 turned a quarter about y has the same area and volume and swapped x and z extents', () => {
+    const ax = rotateY({ x: 1, y: 0, z: 0 }, Math.PI / 2); // (0, 0, -1)
+    const ay = { x: 0, y: 1, z: 0 };
+    const az = rotateY({ x: 0, y: 0, z: 1 }, Math.PI / 2); // (1, 0, 0)
+    const tris = orientedBoxTriangles({ x: 1, y: 2, z: 3 }, ax, ay, az, 1, 0.5, 0.25);
+    expect(tris.length).toBe(108);
+    expect(surfaceArea(tris, 0, 12)).toBeCloseTo(7, 9);
+    expect(signedVolume(tris, 0, 12)).toBeCloseTo(1, 9);
+    const b = bounds(tris);
+    expect(b.min[0]).toBeCloseTo(0.75, 9);
+    expect(b.max[0]).toBeCloseTo(1.25, 9);
+    expect(b.min[1]).toBeCloseTo(1.5, 9);
+    expect(b.max[1]).toBeCloseTo(2.5, 9);
+    expect(b.min[2]).toBeCloseTo(2, 9);
+    expect(b.max[2]).toBeCloseTo(4, 9);
+  });
+
+  it('axes that form a left-handed set still give outward triangles (positive volume)', () => {
+    const tris = orientedBoxTriangles({ x: 0, y: 0, z: 0 }, { x: 1, y: 0, z: 0 }, { x: 0, y: 1, z: 0 }, { x: 0, y: 0, z: -1 }, 1, 1, 1);
+    expect(signedVolume(tris, 0, 12)).toBeCloseTo(8, 9);
+  });
+});
+
+describe('cylinderAlongXTriangles', () => {
+  // Eight segments, radius 0.5, from x 0 to x 2, centre y 1 and z 3.
+  const cylinder = cylinderAlongXTriangles(0, 2, 1, 3, 0.5, 8);
+
+  it('has 4 x 8 = 32 triangles (two for each side quad, one for each cap segment)', () => {
+    expect(cylinder.length).toBe(32 * 9);
+  });
+
+  it('spans x 0 to 2 and the circle of radius 0.5 around (y 1, z 3)', () => {
+    const b = bounds(cylinder);
+    expect(b.min[0]).toBeCloseTo(0, 12);
+    expect(b.max[0]).toBeCloseTo(2, 12);
+    expect(b.min[1]).toBeCloseTo(0.5, 12);
+    expect(b.max[1]).toBeCloseTo(1.5, 12);
+    expect(b.min[2]).toBeCloseTo(2.5, 12);
+    expect(b.max[2]).toBeCloseTo(3.5, 12);
+  });
+
+  it('has the volume 1.414214 and the area 7.537148 of an octagonal prism (positive volume: outward)', () => {
+    expect(signedVolume(cylinder, 0, 32)).toBeCloseTo(1.414214, 5);
+    expect(surfaceArea(cylinder, 0, 32)).toBeCloseTo(7.537148, 4);
+  });
+
+  it('throws an Error that names fewer than 3 segments', () => {
+    expect(() => cylinderAlongXTriangles(0, 1, 0, 0, 1, 2)).toThrowError('2');
+  });
+});
+
+describe('the whole car', () => {
+  const car: CarMeshData = buildSparkCarData();
+  const partNamed = (name: string): CarPart => {
+    const found = car.parts.find((p) => p.name === name);
+    if (found === undefined) throw new Error(`no part ${name}`);
+    return found;
+  };
+
+  it('has as many colours as positions, three numbers for each of three vertices of each triangle', () => {
+    expect(car.positions.length).toBe(car.colours.length);
+    expect(car.positions.length % 9).toBe(0);
+    expect(car.triangleCount).toBe(car.positions.length / 9);
+    expect(car.positions).toBeInstanceOf(Float32Array);
+    expect(car.colours).toBeInstanceOf(Float32Array);
+  });
+
+  it('every number is finite and every colour channel is between 0 and 1', () => {
+    for (let i = 0; i < car.positions.length; i++) expect(Number.isFinite(car.positions[i])).toBe(true);
+    for (let i = 0; i < car.colours.length; i++) {
+      const value = car.colours[i] as number;
+      expect(value).toBeGreaterThanOrEqual(0);
+      expect(value).toBeLessThanOrEqual(1);
+    }
+  });
+
+  it('the parts follow each other without a gap and cover every triangle', () => {
+    let next = 0;
+    for (const part of car.parts) {
+      expect(part.firstTriangle, part.name).toBe(next);
+      expect(part.triangleCount, part.name).toBeGreaterThan(0);
+      next += part.triangleCount;
+    }
+    expect(next).toBe(car.triangleCount);
+  });
+
+  it('the parts are these, in this order', () => {
+    expect(car.parts.map((p) => p.name)).toEqual([
+      'body', 'cabin', 'under-body', 'door-bars', 'mirrors', 'spoiler', 'rear-trim',
+      'headlights', 'fog-lights', 'tail-lights', 'grille', 'hood-line', 'tyres', 'rims', 'hubs', 'spokes',
+    ]);
+  });
+
+  it('the small parts have the triangle counts of their boxes and cylinders', () => {
+    const counts: Array<[string, number]> = [
+      ['under-body', 12], // one box
+      ['door-bars', 48], // two bars on each of two sides
+      ['mirrors', 24],
+      ['spoiler', 12],
+      ['rear-trim', 12],
+      ['headlights', 24], // two plates
+      ['fog-lights', 24],
+      ['tail-lights', 24],
+      ['grille', 12],
+      ['hood-line', 12],
+      ['tyres', 384], // 4 wheels x 4 x 24 segments
+      ['rims', 384],
+      ['hubs', 192], // 4 wheels x 4 x 12 segments
+      ['spokes', 240], // 4 wheels x 5 spokes x 12
+    ];
+    for (const [name, count] of counts) expect(partNamed(name).triangleCount, name).toBe(count);
+  });
+
+  it('the body and the cabin are made of many triangles', () => {
+    expect(partNamed('body').triangleCount).toBeGreaterThan(100);
+    expect(partNamed('cabin').triangleCount).toBeGreaterThan(20);
+  });
+
+  it('fits the car box: |x| <= 0.9, y from 0 to 1.4, |z| <= 2.2 (Requirement 3.19)', () => {
+    const b = bounds(car.positions);
+    expect(Math.max(Math.abs(b.min[0] as number), Math.abs(b.max[0] as number))).toBeLessThanOrEqual(0.9);
+    expect(b.min[1]).toBeGreaterThanOrEqual(-1e-6);
+    expect(b.max[1]).toBeLessThanOrEqual(1.4);
+    expect(Math.max(Math.abs(b.min[2] as number), Math.abs(b.max[2] as number))).toBeLessThanOrEqual(2.2);
+  });
+
+  it('stays inside the extents that car-profile.ts adds up from the data (so the data and the mesh agree)', () => {
+    const e = carExtents();
+    const b = bounds(car.positions);
+    const slack = 1e-5; // float32
+    expect(b.min[0]).toBeGreaterThanOrEqual(e.minX - slack);
+    expect(b.max[0]).toBeLessThanOrEqual(e.maxX + slack);
+    expect(b.min[1]).toBeGreaterThanOrEqual(e.minY - slack);
+    expect(b.max[1]).toBeLessThanOrEqual(e.maxY + slack);
+    expect(b.min[2]).toBeGreaterThanOrEqual(e.minZ - slack);
+    expect(b.max[2]).toBeLessThanOrEqual(e.maxZ + slack);
+  });
+
+  it('the roof is at y 1.395 (the cabin top 1.38 and the 0.015 edge), the tyres touch the ground, and the car is symmetric in x', () => {
+    const b = bounds(car.positions);
+    expect(b.max[1]).toBeCloseTo(1.395, 3);
+    expect(b.min[1]).toBeCloseTo(0, 5);
+    expect(b.min[0]).toBeCloseTo(-(b.max[0] as number), 5);
+  });
+
+  it('every part is a closed solid with outward triangles: its signed volume is positive', () => {
+    for (const part of car.parts) {
+      expect(signedVolume(car.positions, part.firstTriangle, part.triangleCount), part.name).toBeGreaterThan(0);
+    }
+  });
+
+  it('the volumes of the parts: body between 3 and 4.5, cabin between 1.2 and 2.6, four tyres 0.315945, four hubs 0.00015', () => {
+    const volume = (name: string): number => {
+      const part = partNamed(name);
+      return signedVolume(car.positions, part.firstTriangle, part.triangleCount);
+    };
+    expect(volume('body')).toBeGreaterThan(3);
+    expect(volume('body')).toBeLessThan(4.5);
+    expect(volume('cabin')).toBeGreaterThan(1.2);
+    expect(volume('cabin')).toBeLessThan(2.6);
+    expect(volume('tyres')).toBeCloseTo(0.315945, 3);
+    expect(volume('hubs')).toBeCloseTo(0.00015, 6);
+  });
+
+  it('the lights are flat: every triangle of a light has exactly the colour of that light, and a car part is not flat', () => {
+    const lights: Array<[string, string]> = [
+      ['headlights', CAR_COLOURS.headlight],
+      ['fog-lights', CAR_COLOURS.fogLight],
+      ['tail-lights', CAR_COLOURS.tailLight],
+    ];
+    for (const [name, hex] of lights) {
+      const part = partNamed(name);
+      const linear = srgbToLinear(hex);
+      for (let t = part.firstTriangle; t < part.firstTriangle + part.triangleCount; t++) {
+        for (let v = 0; v < 3; v++) {
+          const at = t * 9 + v * 3;
+          expect(car.colours[at], `${name} r`).toBe(Math.fround(linear.r));
+          expect(car.colours[at + 1], `${name} g`).toBe(Math.fround(linear.g));
+          expect(car.colours[at + 2], `${name} b`).toBe(Math.fround(linear.b));
+        }
+      }
+    }
+  });
+
+  it('the body is shaded: its lightest triangle is brighter than its darkest by more than 0.1 (luminance)', () => {
+    const body = partNamed('body');
+    let lightest = -Infinity;
+    let darkest = Infinity;
+    for (let t = body.firstTriangle; t < body.firstTriangle + body.triangleCount; t++) {
+      const at = t * 9;
+      const luminance = 0.2126 * (car.colours[at] as number) + 0.7152 * (car.colours[at + 1] as number) + 0.0722 * (car.colours[at + 2] as number);
+      lightest = Math.max(lightest, luminance);
+      darkest = Math.min(darkest, luminance);
+    }
+    expect(lightest - darkest).toBeGreaterThan(0.1);
+  });
+
+  it('building the car twice gives the same numbers', () => {
+    const again = buildSparkCarData();
+    expect(Array.from(again.positions)).toEqual(Array.from(car.positions));
+    expect(Array.from(again.colours)).toEqual(Array.from(car.colours));
+  });
+});
+
+describe('the sources', () => {
+  it('car-mesh.ts writes no colour of its own, takes no model or image, and uses no random numbers or clock', () => {
+    const source = viewSource('car-mesh.ts');
+    expect(source).not.toMatch(/#[0-9a-fA-F]{6}/);
+    expect(source).not.toMatch(/0x[0-9a-fA-F]{6}/);
+    expect(source).not.toContain('three/examples');
+    expect(source).not.toMatch(/GLTF|OBJLoader|TextureLoader|ImageLoader/);
+    expect(source).not.toContain('Math.random');
+    expect(source).not.toContain('Date.now');
+  });
+
+  it('subject-view.ts builds the car from the mesh data with vertex colours and adds no scene light, and the old boxes car is gone', () => {
+    const source = viewSource('subject-view.ts');
+    expect(source).toContain('buildSparkCarData');
+    expect(source).toContain('vertexColors: true');
+    expect(source).toContain('carModel');
+    expect(source).not.toMatch(/AmbientLight|DirectionalLight|PointLight|HemisphereLight|SpotLight/);
+    expect(source).not.toContain('BoxGeometry');
+    expect(source).not.toContain('CylinderGeometry');
+    expect(source).not.toContain('buildCar(');
+  });
+
+  it('car-mesh.ts adds no scene light either', () => {
+    expect(viewSource('car-mesh.ts')).not.toMatch(/AmbientLight|DirectionalLight|PointLight|HemisphereLight|SpotLight/);
+  });
+});

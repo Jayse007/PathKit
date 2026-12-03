@@ -414,6 +414,14 @@ function segmentFrame(segment: number): { readonly dz: number; readonly dy: numb
 }
 
 /**
+ * The unit direction (dz, dy) along a segment of BODY_OUTLINE and its unit outward normal (nz, ny), for placing a plate
+ * (task 36.4.9c). Throws an Error naming a segment number that does not exist.
+ */
+export function outlineSegmentFrame(segment: number): { readonly dz: number; readonly dy: number; readonly nz: number; readonly ny: number } {
+  return segmentFrame(segment);
+}
+
+/**
  * The centre of a plate in (z, y): the point `t` along its segment, moved PLATE_SINK_M into the body along the normal. So
  * the centre is always 12 mm from the outline, and the plate follows the surface.
  */

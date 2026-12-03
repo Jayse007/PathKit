@@ -1,8 +1,16 @@
 # Build notes
 
-## Task 36.4.9b: the baked shading (`car-shading.ts`) (newest entry, kept at top)
+## Task 36.4.9c: the Spark car mesh (newest entry, kept at top)
 
-- Written, not run. Nothing here has been run by the User yet. Expected: 54 test files, 939 tests. Count: the last run had 904 tests; the one failing arch test of 9a is now two tests (905); the new `car-shading.test.ts` has 34 (905 + 34 = 939). The simple-polygon test now loops over 7 detail levels but is still one test.
+- Written, not run. Nothing here has been run by the User yet. Expected: 55 test files, 974 tests (the last run had 939; the 9b fix changes no count; `car-profile.test.ts` +6 for `outlineSegmentFrame`; `palette.test.ts` +1 (one test replaced by two); the new `car-mesh.test.ts` has 28).
+- Changed: new `src/view/car-mesh.ts` (the car as triangles with a colour for each vertex), `src/view/subject-view.ts` (the old boxes car removed; one mesh with `vertexColors`, no scene light; `carModel: false` and the exposed `car` group kept), `src/view/palette.ts` (`CAR_BODY`, `CAR_CABIN`, `CAR_WHEEL`, `CAR_FRONT_BAR` deleted: no file imported them; `subject-view.ts` had the same four values as local constants and `palette.test.ts` checked them), `src/view/car-profile.ts` (`outlineSegmentFrame` exported), tests in new `test/view/car-mesh.test.ts`, `car-profile.test.ts` and `palette.test.ts`.
+- Not tested: how the car looks in a browser (WebGL output, the shading, the lights on the body from every side), and the real mesh in Three.js beyond what Node can build.
+- PathKit not used.
+
+## Task 36.4.9b: the baked shading (`car-shading.ts`)
+
+- Run by the User: `npm.cmd test` (from `apps\shot-rail`): 54 test files (53 passed, 1 failed), 939 tests (938 passed, 1 failed, 0 skipped; `car-profile.test.ts` 48 passed, the 9a fix works); `npm.cmd run build`: built, 77 modules, `dist/index.html` 42.54 kB (the usual chunk-size warning). The one failure was a wrong hand-worked number in my test, not in the code: "the light direction is (-0.35, 0.85, 0.40) made unit length..." expected z 0.398998, but sqrt(1.005) = 1.0024969 gives (-0.349128, 0.847883, 0.399004); the code (0.3990037) was right. The task was closed at the User's instruction before a passing run. An independent run found 54 files, 938 passed and 1 failed (the same test), tsc clean and the build OK. The User accepted the reading of "base brightness" (relative luminance in linear light).
+- Fix (written in the 9c session, not yet run): the test compares each component to the raw value divided by sqrt(1.005) and to the corrected six-digit numbers; the header comment and the two "towards" and "away" normals use the corrected numbers; the nine-row face table put the height in the test names as NaN (the placeholder took the normal), so its rows are now name, height, normal, expected. The code `car-shading.ts` is unchanged.
 - Changed: new `src/view/car-shading.ts` (`srgbToLinear`, `linearToSrgb`, `mix`, `relativeLuminance`, `heightFactor`, `shadeFace`, `faceColour`, `LIGHT_DIRECTION`), new `test/view/car-shading.test.ts`; also the 9a fix: `test/view/car-profile.test.ts` (the arch test rewritten, the simple-polygon test also runs 12 and 24 segments) and the comment above `archPoints` in `car-profile.ts`. No other view file changed, so nothing visible changes.
 - Reading of "base brightness": the relative luminance of the base in linear space.
 - Not tested: how the shading looks on the car.
