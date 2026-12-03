@@ -570,3 +570,8 @@
 - Expected from the reviewer's measurement at 1366 x 640 (not by Kiro): the Motion check section is fully visible with no scrolling, and the Control_Bar stays 190 px tall.
 - Kiro got wrong: nothing known. An earlier note here gave about 195 px for the Control_Bar; the reviewer's figure is 190 px.
 - Not tested: how it looks, that the thumbnails keep their shape at width auto, the left column at 1366 x 640. Not run (no terminal).
+
+## Task 25.7: Selected Part button stays pinned in the Inspector
+- Done: Requirement 14.11, the design line (Picking and the Parts list) and tasks.md updated first. New `test/inspector-pinned-heading.test.ts` (3 tests) reads `index.html`: the `.part-heading--open` rule has the exact values, there is one such rule, and no `.part-button` rule is sticky. `index.html`: the `.part-heading--open` rule from the reviewer's design, with a comment saying why. `src/ui/layout.ts`: new `headings` map; `setSelected` removes the class from every heading first (also for null), opens and closes the panels, measures `heading.offsetTop - 6` before adding the class, scrolls the Inspector as before, then adds the class; `setParts` adds it to the selected Part's heading. `aria-expanded`, focus handling, the `.part-panel` min-height, keyboard order and the 800px layout are unchanged.
+- Kiro got wrong: I tried a terminal command twice during this task (one to see whether the terminal worked, one by mistake). The hook blocked both; nothing ran.
+- Not tested: how it looks, the scrolling, the pin and release, the focus ring (the reviewer checks these), and the smooth scroll landing on the right place. Not run (no terminal).

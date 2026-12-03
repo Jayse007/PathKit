@@ -90,6 +90,11 @@ export const CONTROL_LABELS = {
   about: 'About',
 } as const;
 
+/** Class of the opened Part's heading while it is pinned at the top of the Inspector (index.html has the rule). */
+const PINNED_HEADING_CLASS = 'part-heading--open';
+/** The pinned heading sits 6 px below the Inspector's top edge (sticky top -4px with 10px padding). */
+const PINNED_HEADING_OFFSET_PX = 6;
+
 function make<K extends keyof HTMLElementTagNameMap>(
   doc: Document,
   tag: K,
@@ -337,6 +342,7 @@ export function createLayout(doc: Document, root: HTMLElement, catalogue: Catalo
 
   let lastTourStatus: 'idle' | 'playing' | 'paused' = 'idle';
   const buttons = new Map<string, HTMLButtonElement>();
+  const headings = new Map<string, HTMLElement>();
   const panels = new Map<string, HTMLElement>();
 
   /** Open or close one Part's details and keep aria-expanded in step with the hidden state. */
@@ -383,6 +389,7 @@ export function createLayout(doc: Document, root: HTMLElement, catalogue: Catalo
   function setParts(parts: readonly PartEntry[], selectedId: string | null): void {
     partsList.textContent = '';
     buttons.clear();
+    headings.clear();
     panels.clear();
     for (const part of parts) {
       const buttonId = `part-button-${part.id}`;
@@ -396,8 +403,11 @@ export function createLayout(doc: Document, root: HTMLElement, catalogue: Catalo
       const heading = make(doc, 'h4', { className: 'part-heading' });
       heading.appendChild(button);
       buttons.set(part.id, button);
+      headings.set(part.id, heading);
       panels.set(part.id, buildPanel(part, panelId, buttonId));
       setOpen(part.id, part.id === selectedId);
+      // A list rebuilt with a selection pins that Part's heading (Requirement 14.11).
+      if (part.id === selectedId) heading.classList.add(PINNED_HEADING_CLASS);
       partsList.appendChild(heading);
       const panel = panels.get(part.id);
       if (panel !== undefined) partsList.appendChild(panel);
@@ -405,17 +415,25 @@ export function createLayout(doc: Document, root: HTMLElement, catalogue: Catalo
   }
 
   function setSelected(part: PartEntry | null): void {
+    // 1. Unpin every heading first, also when part is null, so closing a Part clears the pin.
+    for (const heading of headings.values()) heading.classList.remove(PINNED_HEADING_CLASS);
+    // 2. Open only the chosen Part's details.
     for (const id of buttons.keys()) {
       setOpen(id, part !== null && id === part.id);
     }
     emptyLine.hidden = part !== null;
     if (part === null) return;
-    const button = buttons.get(part.id);
-    if (button === undefined) return;
-    // Scroll only the Inspector (not the page), so this Part's button is at its top (Requirement 14.11).
-    // #inspector is position: relative, so offsetTop is measured from the Inspector.
+    const heading = headings.get(part.id);
+    if (heading === undefined) return;
+    // 3. Measure with the heading, before the class is added: a sticky element's offsetTop includes its shift, and
+    //    once the heading is sticky the button's offsetParent changes. #inspector is position: relative, so
+    //    offsetTop is measured from the Inspector. 6 px is where the pinned heading sits below the Inspector's edge.
+    const target = heading.offsetTop - PINNED_HEADING_OFFSET_PX;
+    // 4. Scroll only the Inspector (not the page) so this Part's heading is at its top (Requirement 14.11).
     const reduced = doc.defaultView?.matchMedia('(prefers-reduced-motion: reduce)').matches === true;
-    inspector.scrollTo({ top: button.offsetTop, behavior: reduced ? 'auto' : 'smooth' });
+    inspector.scrollTo({ top: target, behavior: reduced ? 'auto' : 'smooth' });
+    // 5. Then pin it, so it stays at the top while the details scroll.
+    heading.classList.add(PINNED_HEADING_CLASS);
   }
 
   function setMotionCheck(lines: readonly string[]): void {

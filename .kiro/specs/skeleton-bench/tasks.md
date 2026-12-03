@@ -378,6 +378,11 @@ The plan follows the approved design (option A: four baked laps blended with `le
     - Source line it should catch: change `height: 40px` to another value in `index.html`.
     - _Requirements: 15.2_
 
+  - [ ] 25.7 Selected Part button stays pinned in the Inspector
+    - Requirement 14.11 and the design line are updated first. Then `test/inspector-pinned-heading.test.ts` (reads `index.html`), then `index.html` (the `.part-heading--open` rule) and `src/ui/layout.ts` (`setSelected` and `setParts`), as in design "Pinned Part button". No new colour. The `aria-expanded` handling, focus handling, the `.part-panel` min-height rule, the keyboard order and the 800px layout do not change.
+    - Source line it should catch: move the rule from `.part-heading--open` to `.part-button` in `index.html`, or change `top: -4px`.
+    - _Requirements: 14.11_
+
 ## Notes
 
 - Checkpoints marked "User checkpoint" need the User's action or approval.
@@ -453,7 +458,8 @@ The plan follows the approved design (option A: four baked laps blended with `le
     { "id": 61, "tasks": ["25.3"] },
     { "id": 62, "tasks": ["25.4"] },
     { "id": 63, "tasks": ["25.5"] },
-    { "id": 64, "tasks": ["25.6"] }
+    { "id": 64, "tasks": ["25.6"] },
+    { "id": 65, "tasks": ["25.7"] }
   ]
 }
 ```

@@ -68,6 +68,8 @@
       /* The pick colour marks the thing the User picked: the selected Machine card and the opened Part. */
       .card[aria-pressed="true"], .part-button[aria-expanded="true"] { border-color: var(--pick); border-width: 2px; padding: 7px; }
       .part-heading { margin: 0; font-size: inherit; font-weight: inherit; }
+      /* The opened Part's heading stays pinned while its details scroll. It is the heading (the parent of the button) that is sticky, because a sticky element stays only inside its parent's box and the heading's parent, the Parts list, also holds the details panel. #inspector has 10px top padding and sticky offsets are measured from its content edge, so -4px puts the heading 6px below the Inspector's top edge: the 3px focus ring plus 2px offset are not clipped. The box-shadow hides text that scrolls past in the strip above the heading. */
+      .part-heading--open { position: sticky; top: -4px; z-index: 1; background: var(--panel); box-shadow: 0 -6px 0 var(--panel); }
       .part-button { position: relative; padding-right: 30px; }
       .part-button[aria-expanded="true"] { font-weight: 700; padding-right: 29px; }
       /* Arrow drawn with a rotated border corner: points right when closed, down when open. */
