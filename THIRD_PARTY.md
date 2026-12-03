@@ -44,6 +44,15 @@ The `package-lock.json` files list more packages than this: 103 for PathKit and 
 
 None has a copyleft licence. The packages other than the ones in the tables above are the dependencies of the tools. Only `three` ends up inside a built app.
 
+## Build services
+
+The workflow `.github/workflows/deploy-pages.yml` uses four GitHub actions. They run on GitHub's servers at build time. Nothing from them ships inside an app, and none is a dependency of PathKit or of an app.
+
+- `actions/checkout` (v4): MIT, read from the `LICENSE` file on the repository's main branch.
+- `actions/setup-node` (v4): MIT, read from the `LICENSE` file on the repository's main branch.
+- `actions/upload-pages-artifact` (v3): MIT, read from the `LICENSE` file on the repository's main branch.
+- `actions/deploy-pages` (v4): MIT, read from the `LICENSE` file on the repository's main branch.
+
 ## Fonts, images, icons, sounds, models and data
 
 Both apps use the system font stack, so there is no font file. Neither app contains an image file, an icon file, an icon library, a sound, a 3D model file or a dataset. The car, the machines and Shot Rail's small icons are drawn in code. The specifications shown in Skeleton Bench are invented sample data.

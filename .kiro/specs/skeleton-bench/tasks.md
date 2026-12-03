@@ -344,41 +344,41 @@ The plan follows the approved design (option A: four baked laps blended with `le
   - [x] 24.1 Remove the disabled placeholder button from the Control_Bar and tidy the About_Panel and README wording
     - _Requirements: 20.1, 20.2, 24.1, 24.2, 24.4_
 
-- [ ] 25. Interface look: colours, Tour icons, Look switch, Control_Bar arrangement
+- [x] 25. Interface look: colours, Tour icons, Look switch, Control_Bar arrangement
   - Scope: `apps/skeleton-bench` only (`index.html`, `src/render/chrome-palette.ts`, `src/ui`, `src/logic`, `src/main.ts` for one message, `test`, `docs/build-notes.md`). Nothing in `packages/pathkit`, `apps/shot-rail` or the repo root. No new dependency. The 3D Looks and their colours do not change. Order inside the group: update requirements and design first, then the hand-written tests, then the code. All four sub-tasks are done in one go and have one checkpoint (25.5).
-  - [ ] 25.1 A. Chrome colours (indigo)
+  - [x] 25.1 A. Chrome colours (indigo)
     - New `CHROME_PALETTE` entries and matching `:root` variables in `index.html`: bg `#0e1120`, panel `#151a2d`, panelOpen `#1b2136`, control `#232a44`, hover `#2c3558`, line `#303958`, controlBorder `#5f6c98`, text `#eceffa`, muted `#a8b2d0`, accent `#5cc8f0`, onAccent `#04202e`, pick `#ff8a1f`, warning `#f4b53c`, focusRing `#eceffa`.
     - accent (cyan) only for active controls (active Look segment, enabled Play, slider thumb and filled track). pick (orange) only for the thing picked (selected Machine card border 2px, opened Part button border 2px, its panel's left border 3px; the selected Part in 3D keeps `LOOK_PALETTES` accent). warning only for the border of the control message.
     - Disabled controls: 40% opacity, dashed border, `cursor: not-allowed`. Focus ring: 3px solid focusRing, offset 2px, on every focusable control, no `overflow: hidden` on a parent of a focusable control.
     - Tests: `test/palette-contrast.test.ts` (the 14 values typed in, `:root` equals the palette, no hex outside `:root`, the 11 chrome contrast pairs of design "Chrome colours", the Stage pairs as before).
     - Source line it should catch: change `pick` in `chrome-palette.ts` without changing `--pick` in `index.html` (the `:root` test fails), or darken `muted` until muted on hover drops below 4.5 (the contrast test fails).
     - _Requirements: 17.3, 17.8 (new), 22.1, 22.3, 22.9 (new)_
-  - [ ] 25.2 B. Tour section (three icon buttons)
+  - [x] 25.2 B. Tour section (three icon buttons)
     - New `src/ui/icons.ts` (`ICON_PATHS` play, pause, stop; `createIcon(doc, name)`; `currentColor` only) and pure `src/logic/tour-buttons.ts` (`tourButtonStates(status)`, `tourLockedStatusText(status)`). `layout.ts` shows a "Tour" label above three round 40px icon-only buttons (always in the DOM and visible, `aria-label` and `title` equal). Focus hand-off kept.
     - Tests: `test/tour-buttons.test.ts` (idle, playing, paused, unknown value), `test/icons.test.ts`.
     - Source line it should catch: in `tourButtonStates`, make the paused Play name `'Start tour'` (the paused row fails), or enable Pause when idle.
     - _Requirements: 16.1, 16.4, 16.11_
-  - [ ] 25.3 C. Look switch
+  - [x] 25.3 C. Look switch
     - New pure `src/logic/look-switch.ts` (`lookSwitchView(look)`). One `<button type="button" id="look-toggle" role="switch">` pill with two non-interactive segments "Clean" and "Skeleton" under a "Look" label. A click, Enter or Space anywhere on the pill flips the Look. The Look is still stored in try/catch and the scene background still changes.
     - Tests: `test/look-switch.test.ts` (both Looks, unknown value).
     - Source line it should catch: swap `checked` for the two Looks in `lookSwitchView`.
     - _Requirements: 17.1, 17.5_
-  - [ ] 25.4 D. Control_Bar arrangement
+  - [x] 25.4 D. Control_Bar arrangement
     - Two-row, two-column grid (left flexible, right 325px with a 1px line and 32px padding), new Orbit and Zoom label texts with the value at the right end of the label line, row 2 order Spin impeller, Explode or assemble, Reset position, About, Tour group top right, Look group below it, visible "Tour is playing" text removed and replaced by one visually hidden `role="status"` element, keyboard order Mode, Orbit, Zoom, Explode, Spin, Explode or assemble, Reset, About, Tour (Play, Pause, Stop), Look.
     - Tests: `test/control-labels.test.ts` (label texts) and the `tourLockedStatusText` rows in `test/tour-buttons.test.ts`.
     - Source line it should catch: restore `'Orbit (drag, or keys \u2190 \u2192)'` in `CONTROL_LABELS`.
     - _Requirements: 10.6, 16.11, 20.2, 21.2, 13.5_
-  - [ ] 25.5 User checkpoint: run the tests, the build and the type check
+  - [x] 25.5 User checkpoint: run the tests, the build and the type check
     - The User runs, one at a time from `apps/skeleton-bench`: `npm.cmd test`, `npm.cmd run build`, `npx.cmd tsc --noEmit`, and pastes each output under its own heading. Kiro reports counts only from that output. Kiro did not see how the app looks, the focus ring, the click behaviour or the 1280 x 640 and 1366 x 640 fit.
     - _Requirements: 37.1, 37.3_
 
-  - [ ] 25.6 Inventory thumbnails 40 px high
+  - [x] 25.6 Inventory thumbnails 40 px high
     - In `index.html` only, the `.card svg` rule becomes `display: block; height: 40px; width: auto; max-width: 100%; margin: 0 auto 6px;`. `THUMBNAIL_WIDTH`, `THUMBNAIL_HEIGHT`, the shapes, the Control_Bar and the palette do not change. Expected, as measured by the reviewer at 1366 x 640: the Motion check section is fully visible in the left column with no scrolling, and the Control_Bar stays 190 px tall. Kiro did not check this.
     - Test: `test/inventory-thumbnail-style.test.ts` reads `index.html` and checks the rule.
     - Source line it should catch: change `height: 40px` to another value in `index.html`.
     - _Requirements: 15.2_
 
-  - [ ] 25.7 Selected Part button stays pinned in the Inspector
+  - [x] 25.7 Selected Part button stays pinned in the Inspector
     - Requirement 14.11 and the design line are updated first. Then `test/inspector-pinned-heading.test.ts` (reads `index.html`), then `index.html` (the `.part-heading--open` rule) and `src/ui/layout.ts` (`setSelected` and `setParts`), as in design "Pinned Part button". No new colour. The `aria-expanded` handling, focus handling, the `.part-panel` min-height rule, the keyboard order and the 800px layout do not change.
     - Source line it should catch: move the rule from `.part-heading--open` to `.part-button` in `index.html`, or change `top: -4px`.
     - _Requirements: 14.11_

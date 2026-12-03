@@ -1,0 +1,67 @@
+# This workflow only builds and publishes; it runs no tests and no type check (the User runs them locally), so a failing cloud test cannot block the deploy.
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: |
+            apps/shot-rail/package-lock.json
+            apps/skeleton-bench/package-lock.json
+
+      - name: Install Shot Rail
+        working-directory: apps/shot-rail
+        run: npm ci
+
+      - name: Build Shot Rail
+        working-directory: apps/shot-rail
+        run: npm run build
+
+      - name: Install Skeleton Bench
+        working-directory: apps/skeleton-bench
+        run: npm ci
+
+      - name: Build Skeleton Bench
+        working-directory: apps/skeleton-bench
+        run: npm run build
+
+      - name: Assemble the site folder
+        run: |
+          mkdir -p _site
+          cp -R apps/shot-rail/dist _site/shot-rail
+          cp -R apps/skeleton-bench/dist _site/skeleton-bench
+          cp deploy/index.html _site/index.html
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
