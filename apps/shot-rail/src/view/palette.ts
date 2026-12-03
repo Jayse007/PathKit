@@ -106,7 +106,25 @@ export const OTHER_CAMERA_HEX = hexNumber(OTHER_CAMERA);
 export const CAR_MARKER_HEX = hexNumber(CAR_MARKER);
 export const RAIL_HEX = hexNumber(RAIL);
 
-// ---- still used by subject-view.ts until the Spark car (deleted there) ---------------------------------
+// ---- the Spark car (task 36.4.9a, restyle-brief.md section 7) -------------------------------------------------
+// The car's colours, each written once, here. car-profile.ts takes them from this file and writes none of its own, so
+// the stray-colour test needs no exception for it. The body colour is not to be darkened: it reaches 5.35 against the
+// road on the lit surfaces and about 3.56 on the shaded side.
+export const SPARK_BODY = '#ff8a4d';
+export const SPARK_ROOF = '#232733'; // the roof faces of the cabin (normal pointing mostly up)
+export const SPARK_WINDOW = '#1b2434'; // every other face of the cabin
+export const SPARK_TYRE = '#15171d'; // also the dark trim: the under-body block, door bars, mirrors, grille, hood line
+export const SPARK_SIDE_WALL = '#232731';
+export const SPARK_RIM_DISC = '#20232c';
+export const SPARK_SPOKE = '#d5d9e2';
+export const SPARK_HEADLIGHT = '#eaf7ff';
+export const SPARK_FOG_LIGHT = '#ffd9a8';
+export const SPARK_TAIL_LIGHT = '#ff4b4b';
+// The two colours of the baked shading (task 36.4.9b): the shadow is mixed toward the tint, the highlight toward warm white.
+export const SPARK_SHADOW_TINT = '#1b2136';
+export const SPARK_WARM_WHITE = '#fff1dc';
+
+// ---- still used by subject-view.ts until the Spark car is built there (task 36.4.9c) -------------------
 
 // The old car (subject-view.ts). Removed in task 36.4.9c with the Spark car.
 export const CAR_BODY = '#c0392b';

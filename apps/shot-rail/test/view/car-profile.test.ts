@@ -1,0 +1,434 @@
+/// <reference types="vite/client" />
+// The Spark car's shape data and its pure rules (task 36.4.9a: design R10, restyle-brief.md section 7, Requirements
+// 3.1, 3.19, 3.20). Every expected value is written by hand from the brief: the outlines, the arch circle, the sizes,
+// the colours and the scale numbers. Nothing here is read from the code under test except through its own functions.
+//
+// Reading used for the rounded edge (the brief says "a 0.035 rounded edge" and also that the prototype measured |x| 0.89,
+// y up to 1.395 and z from -2.17 to 2.171): the 0.035 is the bevel along the width (x), and the bevel in the side view
+// (y and z) is 0.015. With 0.035 everywhere the roof, 1.38 + 0.035 = 1.415, would be above the 1.4 limit. The extents
+// tests below check the brief's measured values to within 0.01, so a wrong reading shows.
+//
+// Source lines these tests should catch:
+//   - raise the spoiler lip so its top is 1.41, or move a wheel to x 0.80;
+//   - put a headlight where outlineYAt is 0.1 m lower, or any light further than 12 mm from the outline;
+//   - a body or cabin outline with a crossing edge, or an arch that reaches the top edge;
+//   - a colour literal in car-profile.ts, or the body colour written in a second place.
+import { describe, expect, it } from 'vitest';
+import {
+  CAR_HALF_EXTENT_X,
+  CAR_HALF_EXTENT_Y,
+  CAR_HALF_EXTENT_Z,
+} from '../../src/logic/constants.js';
+import { contrastRatio } from '../../src/logic/contrast.js';
+import {
+  ARCH_CENTRE_Z_M,
+  BODY_OUTLINE,
+  CABIN_OUTLINE,
+  CAR_COLOURS,
+  DOOR_BARS,
+  GRILLE_WIDTH_M,
+  MIRRORS,
+  PLATES,
+  REAR_TRIM,
+  SPOILER_LIP,
+  UNDER_BODY,
+  WHEELS,
+  archPoints,
+  bodyHalfWidthScale,
+  bodyOutlineWithArches,
+  cabinWidthScale,
+  carExtents,
+  clamp01,
+  distanceToPolygon,
+  outlineSegmentLength,
+  outlineSlopeAt,
+  outlineYAt,
+  plateCentre,
+  pointInPolygon,
+  polygonIsSimple,
+  polygonSignedArea,
+  segmentsCross,
+  smoothstep,
+} from '../../src/view/car-profile.js';
+import { ROAD } from '../../src/view/palette.js';
+import type { Point2 } from '../../src/view/car-profile.js';
+
+const viewFiles = import.meta.glob('../../src/view/*.ts', { query: '?raw', import: 'default', eager: true }) as Record<
+  string,
+  string
+>;
+const viewSource = (file: string): string => {
+  const found = Object.entries(viewFiles).find(([path]) => (path.split('/').pop() ?? path) === file);
+  if (found === undefined) throw new Error(`no view file ${file}`);
+  return found[1];
+};
+const P = (z: number, y: number): Point2 => ({ z, y });
+
+describe('the car box', () => {
+  it('the constants are the half sizes of the box 1.8 x 1.4 x 4.4 (Requirement 3.19)', () => {
+    expect(CAR_HALF_EXTENT_X).toBe(0.9);
+    expect(CAR_HALF_EXTENT_Y).toBe(0.7);
+    expect(CAR_HALF_EXTENT_Z).toBe(2.2);
+  });
+
+  it('every part is inside the box: |x| <= 0.9, y from 0 to 1.4 and |z| <= 2.2', () => {
+    const e = carExtents();
+    expect(Math.max(Math.abs(e.minX), Math.abs(e.maxX))).toBeLessThanOrEqual(0.9);
+    expect(e.minY).toBeGreaterThanOrEqual(0);
+    expect(e.maxY).toBeLessThanOrEqual(1.4);
+    expect(Math.max(Math.abs(e.minZ), Math.abs(e.maxZ))).toBeLessThanOrEqual(2.2);
+  });
+
+  it('the extents reproduce the prototype of the brief (|x| 0.89, y up to 1.395, z about -2.17 to 2.17), each within 0.01', () => {
+    const e = carExtents();
+    expect(Math.abs(Math.max(Math.abs(e.minX), Math.abs(e.maxX)) - 0.89)).toBeLessThan(0.01);
+    expect(e.maxY).toBeCloseTo(1.395, 9);
+    expect(Math.abs(e.minZ - -2.17)).toBeLessThan(0.01);
+    expect(Math.abs(e.maxZ - 2.17)).toBeLessThan(0.01);
+  });
+
+  it('the car stands on the ground: the lowest point is y 0 (the tyres)', () => {
+    expect(carExtents().minY).toBeCloseTo(0, 9);
+  });
+
+  it('the car is symmetric left to right', () => {
+    const e = carExtents();
+    expect(e.minX).toBeCloseTo(-e.maxX, 9);
+  });
+});
+
+describe('the outlines (restyle-brief.md section 7)', () => {
+  it('the body outline is the eleven points of the brief, in order', () => {
+    expect(BODY_OUTLINE).toEqual([
+      P(-2.12, 0.27), P(-2.15, 0.4), P(-2.15, 0.74), P(-2.08, 0.9), P(-1.0, 0.92), P(0.9, 0.92),
+      P(1.5, 0.88), P(1.98, 0.78), P(2.14, 0.64), P(2.15, 0.42), P(2.09, 0.27),
+    ]);
+  });
+
+  it('the cabin outline is the five points of the brief, in order', () => {
+    expect(CABIN_OUTLINE).toEqual([P(0.95, 0.89), P(0.3, 1.38), P(-1.6, 1.38), P(-2.05, 1.05), P(-2.08, 0.89)]);
+  });
+
+  it('polygonSignedArea: a unit square is +1 turned counter-clockwise and -1 turned clockwise', () => {
+    expect(polygonSignedArea([P(0, 0), P(1, 0), P(1, 1), P(0, 1)])).toBeCloseTo(1, 12);
+    expect(polygonSignedArea([P(0, 0), P(0, 1), P(1, 1), P(1, 0)])).toBeCloseTo(-1, 12);
+  });
+
+  it('segmentsCross is true for an X, false for a T-touch and for parallel segments', () => {
+    expect(segmentsCross(P(0, 0), P(2, 2), P(0, 2), P(2, 0))).toBe(true);
+    expect(segmentsCross(P(0, 0), P(2, 0), P(1, 0), P(1, 1))).toBe(false);
+    expect(segmentsCross(P(0, 0), P(2, 0), P(0, 1), P(2, 1))).toBe(false);
+  });
+
+  it('polygonIsSimple: a square is simple and a bow-tie is not', () => {
+    expect(polygonIsSimple([P(0, 0), P(1, 0), P(1, 1), P(0, 1)])).toBe(true);
+    expect(polygonIsSimple([P(0, 0), P(1, 1), P(1, 0), P(0, 1)])).toBe(false);
+  });
+
+  it('the body outline has no crossing edge and one winding (clockwise: the area is negative)', () => {
+    expect(polygonIsSimple(BODY_OUTLINE)).toBe(true);
+    expect(polygonSignedArea(BODY_OUTLINE)).toBeLessThan(0);
+  });
+
+  it('the cabin outline has no crossing edge and one winding (counter-clockwise: the area is positive)', () => {
+    expect(polygonIsSimple(CABIN_OUTLINE)).toBe(true);
+    expect(polygonSignedArea(CABIN_OUTLINE)).toBeGreaterThan(0);
+  });
+
+  it('the body with its arches is a simple polygon with the same winding, for several arc detail levels', () => {
+    for (const segments of [2, 4, 8, 16, 32]) {
+      const outline = bodyOutlineWithArches(segments);
+      expect(polygonIsSimple(outline), `${segments} segments`).toBe(true);
+      expect(polygonSignedArea(outline)).toBeLessThan(0);
+      // 11 outline points and, for each of the two arches, segments + 1 points.
+      expect(outline.length).toBe(11 + 2 * (segments + 1));
+    }
+  });
+
+  it('the arches take area out of the body: the area shrinks, but by less than the area of the two full circles', () => {
+    const plain = Math.abs(polygonSignedArea(BODY_OUTLINE));
+    const cut = Math.abs(polygonSignedArea(bodyOutlineWithArches(32)));
+    const circle = Math.PI * 0.42 * 0.42;
+    expect(cut).toBeLessThan(plain);
+    expect(plain - cut).toBeLessThan(2 * circle);
+    expect(plain - cut).toBeGreaterThan(0.5 * 2 * circle); // most of each circle (the part above y 0.27) is cut
+  });
+});
+
+describe('the wheel arches', () => {
+  // The circle of radius 0.42 centred at y 0.34 meets y 0.27 at z = centre +- sqrt(0.42^2 - 0.07^2) = +- 0.41413.
+  it('an arch of eight segments runs from (centre - 0.41413, 0.27) over the top (centre, 0.76) to (centre + 0.41413, 0.27)', () => {
+    const arc = archPoints(1.3, 8);
+    expect(arc.length).toBe(9);
+    expect(arc[0]?.z).toBeCloseTo(1.3 - 0.41413, 4);
+    expect(arc[0]?.y).toBeCloseTo(0.27, 9);
+    expect(arc[4]?.z).toBeCloseTo(1.3, 9);
+    expect(arc[4]?.y).toBeCloseTo(0.76, 9);
+    expect(arc[8]?.z).toBeCloseTo(1.3 + 0.41413, 4);
+    expect(arc[8]?.y).toBeCloseTo(0.27, 9);
+  });
+
+  it('the points go front to back in increasing z, and the rear arch is the same shape at -1.3', () => {
+    const front = archPoints(1.3, 12);
+    const rear = archPoints(-1.3, 12);
+    for (let i = 1; i < front.length; i++) expect(front[i]?.z).toBeGreaterThan(front[i - 1]?.z ?? 0);
+    expect(rear[6]?.z).toBeCloseTo(-1.3, 9);
+    expect(rear[6]?.y).toBeCloseTo(0.76, 9);
+  });
+
+  it('throws an Error that names a number of segments that is not a whole number of 2 or more', () => {
+    expect(() => archPoints(1.3, 1)).toThrowError('1');
+    expect(() => archPoints(1.3, 2.5)).toThrowError('2.5');
+    expect(() => archPoints(1.3, Number.NaN)).toThrowError('NaN');
+  });
+
+  it('the arches are at z +1.3 and -1.3, between the rear and the front of the outline and apart from each other', () => {
+    expect(ARCH_CENTRE_Z_M).toBe(1.3);
+    const front = archPoints(ARCH_CENTRE_Z_M, 16);
+    const rear = archPoints(-ARCH_CENTRE_Z_M, 16);
+    const frontMin = Math.min(...front.map((p) => p.z));
+    const frontMax = Math.max(...front.map((p) => p.z));
+    const rearMin = Math.min(...rear.map((p) => p.z));
+    const rearMax = Math.max(...rear.map((p) => p.z));
+    expect(frontMax).toBeLessThan(2.09); // the front end of the bottom edge
+    expect(rearMin).toBeGreaterThan(-2.12); // the rear end of the bottom edge
+    expect(rearMax).toBeLessThan(frontMin);
+  });
+
+  it('every arch point is inside the original outline and at least 0.1 m below the top edge at its z', () => {
+    for (const centre of [1.3, -1.3]) {
+      for (const point of archPoints(centre, 32)) {
+        expect(point.y).toBeGreaterThanOrEqual(0.27 - 1e-9);
+        if (point.y > 0.27 + 1e-6) expect(pointInPolygon(point, BODY_OUTLINE), `(${point.z}, ${point.y})`).toBe(true);
+        expect(outlineYAt(point.z) - point.y, `top edge at z ${point.z}`).toBeGreaterThanOrEqual(0.1);
+      }
+    }
+  });
+});
+
+describe('the scale functions', () => {
+  it('smoothstep: 0 below the first edge, 1 above the second, 0.5 half way', () => {
+    expect(smoothstep(1.0, 1.3, 2.15)).toBe(0);
+    expect(smoothstep(1.3, 1.3, 2.15)).toBe(0);
+    expect(smoothstep(1.725, 1.3, 2.15)).toBeCloseTo(0.5, 12);
+    expect(smoothstep(2.15, 1.3, 2.15)).toBe(1);
+    expect(smoothstep(2.2, 1.3, 2.15)).toBe(1);
+  });
+
+  it('smoothstep throws for equal edges, naming them', () => {
+    expect(() => smoothstep(1, 2, 2)).toThrowError('2');
+  });
+
+  it('clamp01 holds a number in 0 to 1', () => {
+    expect(clamp01(-3)).toBe(0);
+    expect(clamp01(0.25)).toBe(0.25);
+    expect(clamp01(7)).toBe(1);
+  });
+
+  it('the body narrows toward both ends: 1 at |z| 1.3, 0.955 half way, 0.91 at |z| 2.15', () => {
+    expect(bodyHalfWidthScale(0)).toBe(1);
+    expect(bodyHalfWidthScale(1.3)).toBe(1);
+    expect(bodyHalfWidthScale(1.725)).toBeCloseTo(0.955, 12);
+    expect(bodyHalfWidthScale(2.15)).toBeCloseTo(0.91, 12);
+    expect(bodyHalfWidthScale(-2.15)).toBeCloseTo(0.91, 12);
+  });
+
+  it('the cabin narrows upward: 1 at y 0.89, 0.9 at y 1.14, 0.8 at y 1.39 and no further above', () => {
+    expect(cabinWidthScale(0.89)).toBe(1);
+    expect(cabinWidthScale(0.5)).toBe(1);
+    expect(cabinWidthScale(1.14)).toBeCloseTo(0.9, 12);
+    expect(cabinWidthScale(1.39)).toBeCloseTo(0.8, 12);
+    expect(cabinWidthScale(2)).toBeCloseTo(0.8, 12);
+  });
+});
+
+describe('outlineYAt: the height of the top edge of the body', () => {
+  it('values worked out by hand along the top edge', () => {
+    expect(outlineYAt(-2.15)).toBeCloseTo(0.74, 12); // the rear top corner
+    expect(outlineYAt(-2.115)).toBeCloseTo(0.82, 12); // half way up the rear slope (0.74 to 0.90 over 0.07)
+    expect(outlineYAt(-2.08)).toBeCloseTo(0.9, 12);
+    expect(outlineYAt(-1.0)).toBeCloseTo(0.92, 12);
+    expect(outlineYAt(0)).toBeCloseTo(0.92, 12);
+    expect(outlineYAt(0.9)).toBeCloseTo(0.92, 12);
+    expect(outlineYAt(1.2)).toBeCloseTo(0.9, 12); // 0.92 - 0.04 x 0.3 / 0.6
+    expect(outlineYAt(1.5)).toBeCloseTo(0.88, 12);
+    expect(outlineYAt(1.74)).toBeCloseTo(0.83, 12); // 0.88 - 0.10 x 0.24 / 0.48
+    expect(outlineYAt(2.14)).toBeCloseTo(0.64, 12); // the front top corner
+  });
+
+  it('outlineSlopeAt is the slope of the segment: 0 on the roof line, -0.0667 on the hood, -0.2083 on the nose', () => {
+    expect(outlineSlopeAt(0)).toBeCloseTo(0, 12);
+    expect(outlineSlopeAt(1.2)).toBeCloseTo(-0.04 / 0.6, 9);
+    expect(outlineSlopeAt(1.74)).toBeCloseTo(-0.1 / 0.48, 9);
+    expect(outlineSlopeAt(-2.115)).toBeCloseTo(0.16 / 0.07, 9);
+  });
+
+  it('throws an Error that names a z outside the top edge (-2.15 to 2.14) or not a number', () => {
+    expect(() => outlineYAt(2.15)).toThrowError('2.15');
+    expect(() => outlineYAt(-2.2)).toThrowError('-2.2');
+    expect(() => outlineYAt(Number.NaN)).toThrowError('NaN');
+    expect(() => outlineSlopeAt(3)).toThrowError('3');
+  });
+});
+
+describe('the small parts (sizes from the brief; the rest chosen and fitted here)', () => {
+  it('the under-body block is 1.1 wide and 0.26 high from z -1.8 to 1.85', () => {
+    expect(UNDER_BODY.width).toBe(1.1);
+    expect(UNDER_BODY.yMax - UNDER_BODY.yMin).toBeCloseTo(0.26, 12);
+    expect(UNDER_BODY.zMin).toBe(-1.8);
+    expect(UNDER_BODY.zMax).toBe(1.85);
+  });
+
+  it('there are door bars at z 0.6 and -0.4, and none is over a wheel arch', () => {
+    expect([...DOOR_BARS.zs].sort((a, b) => a - b)).toEqual([-0.4, 0.6]);
+    // The arches cover |z| 0.886 to 1.714 (1.3 +- 0.41413).
+    for (const z of DOOR_BARS.zs) {
+      const lowest = Math.abs(z) - DOOR_BARS.depth / 2;
+      const highest = Math.abs(z) + DOOR_BARS.depth / 2;
+      expect(highest < 0.886 || lowest > 1.714, `a bar at z ${z} is over an arch`).toBe(true);
+    }
+  });
+
+  it('there are two mirrors, one on each side, with a positive size', () => {
+    expect(MIRRORS.length).toBe(2);
+    expect(MIRRORS.map((m) => Math.sign(m.x)).sort()).toEqual([-1, 1]);
+    for (const m of MIRRORS) {
+      expect(m.sizeX).toBeGreaterThan(0);
+      expect(m.sizeY).toBeGreaterThan(0);
+      expect(m.sizeZ).toBeGreaterThan(0);
+    }
+  });
+
+  it('the spoiler lip is 1.25 x 0.05 x 0.14 with its top below y 1.4 (catches a lip raised to 1.41)', () => {
+    expect(SPOILER_LIP.width).toBe(1.25);
+    expect(SPOILER_LIP.height).toBe(0.05);
+    expect(SPOILER_LIP.depth).toBe(0.14);
+    expect(SPOILER_LIP.centreY + SPOILER_LIP.height / 2).toBeLessThan(1.4);
+  });
+
+  it('the rear lower trim is behind the body, inside the box', () => {
+    expect(REAR_TRIM.zMin).toBeGreaterThanOrEqual(-2.2);
+    expect(REAR_TRIM.zMin).toBeLessThan(REAR_TRIM.zMax);
+  });
+
+  it('the grille is 1.0 wide and 0.17 high', () => {
+    expect(GRILLE_WIDTH_M).toBe(1.0);
+    const grille = PLATES.find((p) => p.name === 'grille');
+    expect(grille?.width).toBe(1.0);
+    expect(grille?.height).toBe(0.17);
+  });
+});
+
+describe('the wheels', () => {
+  it('radius 0.34, width 0.22, centres at x +-0.76 and z +-1.3, y 0.34 (so the tyre touches the ground)', () => {
+    expect(WHEELS.radius).toBe(0.34);
+    expect(WHEELS.width).toBe(0.22);
+    expect(WHEELS.centreX).toBe(0.76);
+    expect(WHEELS.centreZ).toBe(1.3);
+    expect(WHEELS.centreY).toBe(0.34);
+    expect(WHEELS.centreY - WHEELS.radius).toBeCloseTo(0, 12);
+  });
+
+  it('the rim disc is 0.25, the hub 0.05, with five spokes', () => {
+    expect(WHEELS.rimRadius).toBe(0.25);
+    expect(WHEELS.hubRadius).toBe(0.05);
+    expect(WHEELS.spokes).toBe(5);
+  });
+
+  it('the outer face of the rim is at x 0.88, inside 0.9 (catches a wheel moved to x 0.80)', () => {
+    expect(WHEELS.centreX + WHEELS.width / 2 + WHEELS.rimProud).toBeCloseTo(0.88, 12);
+    expect(WHEELS.centreX + WHEELS.width / 2 + WHEELS.rimProud).toBeLessThanOrEqual(0.9);
+  });
+});
+
+describe('the lights and the grille lie on the body surface', () => {
+  const lights = PLATES.filter((p) => p.name === 'headlight' || p.name === 'fog-light' || p.name === 'tail-light');
+
+  it('the brief gives three kinds of light: headlights, fog lights and tail lights', () => {
+    expect(lights.map((l) => l.name)).toEqual(['headlight', 'fog-light', 'tail-light']);
+  });
+
+  it('sizes and positions from the brief', () => {
+    const [head, fog, tail] = lights;
+    expect([head?.width, head?.height, head?.centreX]).toEqual([0.4, 0.06, 0.5]);
+    expect([fog?.width, fog?.height, fog?.centreX]).toEqual([0.14, 0.07, 0.58]);
+    expect([tail?.width, tail?.height, tail?.centreX]).toEqual([0.4, 0.1, 0.48]);
+    expect(head?.turnBackRad).toBe(0.13); // the outer end turned back about 0.13 rad
+    expect(head?.mirrored && fog?.mirrored && tail?.mirrored).toBe(true);
+  });
+
+  it('every light centre is within 12 mm of the outline (catches a light in the air)', () => {
+    for (const plate of PLATES) {
+      const centre = plateCentre(plate);
+      expect(distanceToPolygon(centre, BODY_OUTLINE), plate.name).toBeLessThanOrEqual(0.012 + 1e-9);
+    }
+  });
+
+  it('every plate stays on its own segment of the outline, so it does not hang past a corner', () => {
+    for (const plate of PLATES) {
+      const halfSpan = plate.height / 2 / outlineSegmentLength(plate.segment);
+      expect(plate.t - halfSpan, plate.name).toBeGreaterThanOrEqual(0);
+      expect(plate.t + halfSpan, plate.name).toBeLessThanOrEqual(1);
+    }
+  });
+
+  it('a headlight sits on the sloping nose: its centre is within 0.02 m of the top edge at its z (catches 0.1 m lower)', () => {
+    const head = lights[0];
+    if (head === undefined) throw new Error('no headlight');
+    const centre = plateCentre(head);
+    expect(Math.abs(centre.y - outlineYAt(centre.z))).toBeLessThan(0.02);
+    expect(centre.z).toBeGreaterThan(1.5); // on the nose, in front of the hood
+  });
+
+  it('the fog lights are on the bumper face (z above 2.1) and the tail lights on the tail (z below -2.1)', () => {
+    expect(plateCentre(lights[1] as (typeof lights)[number]).z).toBeGreaterThan(2.1);
+    expect(plateCentre(lights[2] as (typeof lights)[number]).z).toBeLessThan(-2.1);
+  });
+
+  it('a plate rotated about the vertical axis still keeps x inside the body (outer end of a headlight 0.5 + 0.2)', () => {
+    const e = carExtents();
+    expect(e.maxX).toBeLessThanOrEqual(0.9);
+  });
+});
+
+describe('the colours', () => {
+  it('the body colour is #ff8a4d and the other car colours are those of the brief', () => {
+    expect(CAR_COLOURS).toEqual({
+      body: '#ff8a4d',
+      roof: '#232733',
+      window: '#1b2434',
+      tyre: '#15171d',
+      sideWall: '#232731',
+      rimDisc: '#20232c',
+      spoke: '#d5d9e2',
+      headlight: '#eaf7ff',
+      fogLight: '#ffd9a8',
+      tailLight: '#ff4b4b',
+      trim: '#15171d',
+      shadowTint: '#1b2136',
+      warmWhite: '#fff1dc',
+    });
+  });
+
+  it('the body colour reaches 5.35 against the road, as the brief says (do not darken it)', () => {
+    expect(contrastRatio(CAR_COLOURS.body, ROAD)).toBeGreaterThan(5.3);
+    expect(contrastRatio(CAR_COLOURS.body, ROAD)).toBeLessThan(5.4);
+  });
+
+  it('car-profile.ts writes no colour of its own and imports no Three.js', () => {
+    const source = viewSource('car-profile.ts');
+    expect(source).not.toMatch(/#[0-9a-fA-F]{6}/);
+    expect(source).not.toMatch(/0x[0-9a-fA-F]{6}/);
+    expect(source).not.toMatch(/from\s+'three'/);
+    expect(source).toContain("from './palette.js'");
+  });
+
+  it('the Spark body colour is written once, in palette.ts, and nowhere else in the views', () => {
+    const matches = (text: string): number => (text.match(/#ff8a4d/gi) ?? []).length;
+    expect(matches(viewSource('palette.ts'))).toBe(1);
+    for (const [path, text] of Object.entries(viewFiles)) {
+      const name = path.split('/').pop() ?? path;
+      if (name !== 'palette.ts') expect(matches(text), `${name} writes the body colour`).toBe(0);
+    }
+  });
+});

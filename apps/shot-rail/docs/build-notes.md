@@ -1,8 +1,16 @@
 # Build notes
 
-## Task 36.4.8: stage colours in the five 3D views (newest entry, kept at top)
+## Task 36.4.9a: the Spark car's pure rules (`car-profile.ts`) (newest entry, kept at top)
 
-- Written, not run. Nothing here has been run by the User yet. Expected: 52 test files, 857 tests (849 + 8 new tests in `palette.test.ts`).
+- Written, not run. Nothing here has been run by the User yet. Expected: 53 test files, 904 tests (857 + 47 in the new `car-profile.test.ts`). No view file other than `palette.ts` changed, so nothing visible changes.
+- Changed: new `src/view/car-profile.ts` (the outlines, arches, scale functions, polygon helpers, `outlineYAt`, the plates on the body surface, `carExtents`), `src/view/palette.ts` (the `SPARK_*` colours, each written once; the old `CAR_*` stay for the old car), new `test/view/car-profile.test.ts`.
+- Reading of the rounded edge (0.035 along the width, 0.015 in the side view) and the other decisions: see `tasks.md`, 36.4.9a.
+- Not tested: the look of the car; the extents of the built mesh (only the data is tested).
+- PathKit not used.
+
+## Task 36.4.8: stage colours in the five 3D views
+
+- Done and checked by the User: `npm.cmd test` (from `apps\shot-rail`): 52 test files passed, 857 tests passed, 0 failed, 0 skipped (849 + 8 new tests in `palette.test.ts`; `palette.test.ts` now has 40); `npm.cmd run build`: built, 77 modules, `dist/index.html` 42.54 kB (the usual chunk-size warning). An independent run found 52 files, 857 tests, tsc clean and the build OK; in a browser the five 3D views share one dark family, there are no `LEGACY_*` exports left and there is no console error. The User accepted that the grid line (`#303235`) is very close to the road colour (`#323436`) and left it for the 36.5 look check.
 - Changed: `src/view/main-view.ts`, `coverage-grid.ts`, `shot-strip.ts` and `stage-overview.ts` (background, grid and centre-line colours from the palette numbers; the local colour constants are gone), `src/view/subject-view.ts` (the road from `ROAD_HEX` and `ROAD_CENTRE_LINE_HEX`; the car colours unchanged), `src/view/palette.ts` (the nine `LEGACY_*` exports deleted; `CAR_*` kept), the `showMessage` colour in `main-view.ts` and `stage-overview.ts` is `var(--text)`, and 8 tests in `test/view/palette.test.ts`.
 - Files that were the last users of the legacy colours: `main-view.ts`, `coverage-grid.ts`, `shot-strip.ts`, `stage-overview.ts`, `subject-view.ts`.
 - Not measured: how the five views look together in a browser.
