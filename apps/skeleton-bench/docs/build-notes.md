@@ -564,3 +564,9 @@
 - Added without being asked: a small `max-width: 800px` rule that turns the Control_Bar into one wrapping column, because the 325px column would not fit there.
 - Expected effect: the Control_Bar is about 195px tall at 1366 x 640 and 1280 x 640 (about 163px before), so the Stage is about 30px shorter. Accepted by the User. These sizes are estimates, not measured.
 - Not tested: the fit at 1280 x 640 and 1366 x 640 (no scroll, no clipping, no wrapped label; at 1280 the Mode button text and three 201px sliders leave little spare room), how it looks. Not run (no terminal).
+
+## Task 25.6: Inventory thumbnails 40 px high
+- Done: the `.card svg` rule in `index.html` now reads `display: block; height: 40px; width: auto; max-width: 100%; margin: 0 auto 6px;`. Nothing else changed: `thumbnails.ts`, the Control_Bar and the palette are untouched. Requirement 15.2 and the Inventory line of the design table name the size. New `test/inventory-thumbnail-style.test.ts` (2 tests) reads `index.html` and checks the rule.
+- Expected from the reviewer's measurement at 1366 x 640 (not by Kiro): the Motion check section is fully visible with no scrolling, and the Control_Bar stays 190 px tall.
+- Kiro got wrong: nothing known. An earlier note here gave about 195 px for the Control_Bar; the reviewer's figure is 190 px.
+- Not tested: how it looks, that the thumbnails keep their shape at width auto, the left column at 1366 x 640. Not run (no terminal).

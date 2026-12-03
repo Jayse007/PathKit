@@ -372,6 +372,12 @@ The plan follows the approved design (option A: four baked laps blended with `le
     - The User runs, one at a time from `apps/skeleton-bench`: `npm.cmd test`, `npm.cmd run build`, `npx.cmd tsc --noEmit`, and pastes each output under its own heading. Kiro reports counts only from that output. Kiro did not see how the app looks, the focus ring, the click behaviour or the 1280 x 640 and 1366 x 640 fit.
     - _Requirements: 37.1, 37.3_
 
+  - [ ] 25.6 Inventory thumbnails 40 px high
+    - In `index.html` only, the `.card svg` rule becomes `display: block; height: 40px; width: auto; max-width: 100%; margin: 0 auto 6px;`. `THUMBNAIL_WIDTH`, `THUMBNAIL_HEIGHT`, the shapes, the Control_Bar and the palette do not change. Expected, as measured by the reviewer at 1366 x 640: the Motion check section is fully visible in the left column with no scrolling, and the Control_Bar stays 190 px tall. Kiro did not check this.
+    - Test: `test/inventory-thumbnail-style.test.ts` reads `index.html` and checks the rule.
+    - Source line it should catch: change `height: 40px` to another value in `index.html`.
+    - _Requirements: 15.2_
+
 ## Notes
 
 - Checkpoints marked "User checkpoint" need the User's action or approval.
@@ -446,7 +452,8 @@ The plan follows the approved design (option A: four baked laps blended with `le
     { "id": 60, "tasks": ["25.2"] },
     { "id": 61, "tasks": ["25.3"] },
     { "id": 62, "tasks": ["25.4"] },
-    { "id": 63, "tasks": ["25.5"] }
+    { "id": 63, "tasks": ["25.5"] },
+    { "id": 64, "tasks": ["25.6"] }
   ]
 }
 ```

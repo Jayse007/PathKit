@@ -326,7 +326,7 @@ Each item states the issue, the assumption used in this document, and who must d
 #### Acceptance Criteria
 
 1. THE Inventory SHALL show three Machine cards: pump, heat exchanger and desk lamp.
-2. THE Inventory SHALL show on each card a thumbnail drawn in SVG by the project.
+2. THE Inventory SHALL show on each card a thumbnail drawn in SVG by the project, 40 px high with automatic width (the aspect ratio stays), centred, with 6 px under it.
 3. WHEN the User activates a card by click or by Enter, THE Skeleton_Bench_App SHALL show that Machine on the Stage with the Explode_Amount at 0, the zero offset and no selected Part.
 4. THE Skeleton_Bench_App SHALL show the Pump on the Stage at start.
 

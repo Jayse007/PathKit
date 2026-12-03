@@ -390,7 +390,7 @@ Contrast pairs tested (minimum): text/panel 4.5, muted/panel 4.5, muted/control 
 | Region | Content |
 | --- | --- |
 | Stage | Machine on a faint bench grid at y = -0.6 |
-| Inventory | Three cards with project-drawn SVG thumbnails |
+| Inventory | Three cards with project-drawn SVG thumbnails, shown 40 px high with width auto (CSS only; `THUMBNAIL_WIDTH`, `THUMBNAIL_HEIGHT` and the shapes do not change) |
 | Inspector | Name, job, material, position text, "sample data" label; the Parts list; empty state "Pick a part to read about it" |
 | Control_Bar | Two rows and two columns (see "Control_Bar arrangement"): Rotate / Move toggle, orbit scrub, zoom slider, explode slider, Spin impeller toggle (Pump only), Explode or assemble, Reset position, About button; Tour group (Play, Pause, Stop icon buttons); Look switch |
 | Motion_Check | Linter findings in plain words |
