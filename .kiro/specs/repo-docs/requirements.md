@@ -1,60 +1,124 @@
-# Requirements Document
+# Requirements Document: repo-docs
 
 ## Introduction
 
-repo-docs brings the two files at the root of the repository, `README.md` and `THIRD_PARTY.md`, in line with the project as it is now. A judge opens these files first, so every statement in them must be true and checkable. The PathKit library is finished. Two demo apps, `apps/shot-rail` and `apps/skeleton-bench`, use it. Nothing is deployed.
+A stranger who opens the repository should see a true and complete picture of it, and no licence or third-party term should be missing. Today the root `README.md` is stale (it says the demo apps are not built), the root `THIRD_PARTY.md` lists only the PathKit library's test tools, and a temporary preview page is left in Skeleton Bench.
 
-This spec changes documents only. It follows the steering files in `.kiro/steering` and the workflow rules for this project.
+This is a separate spec because Shot Rail Requirements 1.6 and 1.7 forbid the Shot Rail spec from changing files at the root of the repository. It follows the same workflow as the other specs (requirements, design, tasks) and is kept small. It writes documents and one check. It adds no feature to PathKit or to either app.
+
+Decided by the User on 3 December 2026: the content below; that the Shot Rail README task (Shot Rail task 51.2) is approved and is done here; that the check extends `scripts/check-constraints.mjs`; that the Live demo links stay as marked placeholders until the deploy task fills them in.
 
 ## Glossary
 
-- **Root_Readme**: `README.md` at the repository root.
-- **Root_Third_Party**: `THIRD_PARTY.md` at the repository root.
-- **Library**: `packages/pathkit`.
+- **Repository**: the PathKit repository.
+- **PathKit**: the motion library in `packages/pathkit`.
 - **Shot_Rail**: the demo app in `apps/shot-rail`.
 - **Skeleton_Bench**: the demo app in `apps/skeleton-bench`.
-- **App_Readme**: the `README.md` inside an app folder.
-- **App_Third_Party**: the `THIRD_PARTY.md` inside an app folder.
-- **Reviewer_Facts**: the version, licence and package-count facts in Requirement 3, checked by the Reviewer on 29 November 2026. They are used as given and are not re-checked.
-- **Protected_Paths**: `packages/`, `apps/`, `scripts/`, `.kiro/hooks`, `.kiro/steering`, every `package.json`, every `package-lock.json`, and `LICENSE`.
+- **Root_README**: `README.md` at the root of the Repository.
+- **Root_Third_Party**: `THIRD_PARTY.md` at the root of the Repository.
+- **App_READMEs**: `apps/shot-rail/README.md` and `apps/skeleton-bench/README.md`.
+- **Lock_Files**: `packages/pathkit/package-lock.json`, `apps/shot-rail/package-lock.json` and `apps/skeleton-bench/package-lock.json`.
+- **Shipped_Package**: a third-party package whose code is inside a built app.
+- **Tool_Package**: a third-party package used only to build, type-check or test, never inside a built app.
+- **Placeholder**: text that marks a value to be filled in later, written so that nobody can mistake it for a real value.
+- **Docs_Check**: the check added by Requirement 6.
+- **Forbidden_Words**: "mediapipe", "webcam", "landmark" and "hand gesture", in any letter case.
+- **Temporary_Files**: the files `apps/skeleton-bench/src/render/stage-preview.*`.
 
 ## Requirements
 
-### Requirement 1: Scope
+### Requirement 1: Scope and safety
 
-**User Story:** As the project owner, I want the work limited to two documents, so that nothing that works is broken.
-
-#### Acceptance Criteria
-
-1. THE work SHALL change only Root_Readme and Root_Third_Party, and SHALL create files only in `.kiro/specs/repo-docs/`.
-2. BEFORE changing anything in the Protected_Paths, Kiro SHALL stop and ask the user.
-3. Kiro SHALL run no command. Kiro SHALL state in its report what it did not check.
-4. WHEN a statement in either document depends on a file Kiro has not read with read_file, Kiro SHALL read that file first or leave the statement out.
-
-### Requirement 2: README.md
-
-**User Story:** As a judge, I want the README to describe what exists today, so that I can trust it and run it.
+**User Story:** As the owner, I want these changes limited to documents and one check, so that nothing in the working code can break.
 
 #### Acceptance Criteria
 
-1. THE Root_Readme first paragraph SHALL keep its meaning: a small, dependency-free TypeScript library; things follow paths and aim at targets; it bakes motion into frames and checks it; built for Kiroween 2026, Skeleton Crew category.
-2. THE Root_Readme SHALL replace the "Status: work in progress" text with a statement that the Library is finished and tested. It SHALL name what the Library does: vector and quaternion maths, curves, constant-speed travel along a path, rotation-minimizing frames, scene validation, baking, evaluation, and a motion linter. It SHALL state that two demo apps use the Library: Shot Rail (`apps/shot-rail`, a camera-planning tool with a car, cameras, a timeline and motion checks) and Skeleton Bench (`apps/skeleton-bench`, a 3D equipment workbench). Each app SHALL have a link to its own App_Readme. THE Root_Readme SHALL contain no test count and no task count.
-3. THE Root_Readme SHALL contain no live-demo link, no deploy claim and no invented URL.
-4. THE Root_Readme run section SHALL keep the PathKit quick start (`.\setup.bat` or `sh setup.sh`) exactly as it is, and SHALL add that setup installs only the Library. For each demo app it SHALL give these steps, run from that app's folder in PowerShell: `npm.cmd ci` (once), `npm.cmd test`, `npm.cmd run build`.
-5. THE Root_Readme layout section SHALL add `apps/shot-rail` and `apps/skeleton-bench`. It SHALL list every folder that exists in `.kiro/specs` with one line each. Each line SHALL be based on the first line of that folder's `requirements.md`, read by Kiro, not guessed.
-6. THE Root_Readme "How it was built" section SHALL be kept, with an added statement that each demo app has its own spec in `.kiro/specs` and was built from it with Kiro.
-7. THE Root_Readme SHALL keep the Originality section, the Licence section and the sentence "Tested with Node.js 24." unchanged.
+1. THE repo-docs spec SHALL change only these files: `README.md`, `THIRD_PARTY.md`, `apps/shot-rail/README.md`, `scripts/check-constraints.mjs`, `scripts/check-constraints.test.mjs`, the Temporary_Files (by deleting them), and the files of `.kiro/specs/repo-docs`.
+2. THE repo-docs spec SHALL NOT change any file under `packages/pathkit`.
+3. THE repo-docs spec SHALL NOT change any source, test, HTML or configuration file of Shot_Rail or Skeleton_Bench, except the deletion in Requirement 5.
+4. THE repo-docs spec SHALL NOT add a dependency to any `package.json` or any Lock_File.
+5. THE repo-docs spec SHALL NOT add a colour value (a hex colour) to any file.
+6. THE repo-docs spec SHALL NOT add a font, an image, an icon file, a sound, a model file or a dataset.
 
-### Requirement 3: THIRD_PARTY.md
+### Requirement 2: The root README
 
-**User Story:** As a judge, I want an accurate list of outside materials and licences, so that I can see nothing is hidden.
+**User Story:** As a stranger who opens the repository, I want a README that tells me what is here and how to run it, so that I can try it in minutes.
 
 #### Acceptance Criteria
 
-1. THE Root_Third_Party SHALL set "Last checked: 2026-11-29".
-2. THE Root_Third_Party Library section SHALL state that the packages are development only and nothing is shipped. It SHALL list fast-check 4.10.2 (MIT), Vitest 3.2.7 (MIT) and Vite 7.3.8 (MIT, installed by Vitest). It SHALL state that `npm ci` installs 52 packages: 48 MIT, 2 ISC, 1 BSD-3-Clause, 1 Apache-2.0, and none copyleft.
-3. THE Root_Third_Party demo-apps section SHALL state that `apps/shot-rail` and `apps/skeleton-bench` use the same packages: three 0.187.0 (MIT, the only package inside the built app), @types/three 0.187.0 (MIT), Vite 7.3.8 (MIT), Vitest 3.2.7 (MIT) and TypeScript 5.9.3 (Apache-2.0, build and test only). It SHALL state that `npm ci` installs 59 packages in each app: 53 MIT, 3 Apache-2.0, 2 ISC, 1 BSD-3-Clause, and none copyleft.
-4. THE Root_Third_Party SHALL state that each app's App_Third_Party has its facts-and-sources list, and SHALL link both files.
-5. THE Root_Third_Party fonts, images, icons, sounds and datasets section SHALL state that both apps use the system font stack (no web font, no outside request) and that no image, icon, sound, model file or dataset is used in either app. It SHALL keep the rule that any addition is listed with its licence before use.
-6. THE Root_Third_Party SHALL keep the Methods section and the Tools and inspiration section unchanged.
-7. THE Root_Third_Party SHALL use the Reviewer_Facts as given and SHALL NOT claim that Kiro checked them.
+1. THE Root_README SHALL NOT contain the stale status text (the "work in progress" paragraph and the sentence that the demo apps are not built).
+2. THE Root_README SHALL say that the Repository holds PathKit, Shot_Rail and Skeleton_Bench, that it was built for Kiroween 2026 in the Skeleton Crew category, and that the licence is MIT.
+3. THE Root_README SHALL say in plain words what PathKit does, what Shot_Rail does and what Skeleton_Bench does, and SHALL claim only what is built.
+4. THE Root_README SHALL give, for each demo app, the commands `npm.cmd ci`, `npm.cmd test`, `npm.cmd run dev` and `npm.cmd run build`, and SHALL say that they are run from the app folder.
+5. THE Root_README SHALL say how to run the PathKit checks with `setup.bat` (Windows) and `setup.sh` (macOS and Linux).
+6. THE Root_README SHALL say that Shot_Rail works best in a desktop window of 1280 x 640 or larger.
+7. THE Root_README SHALL have a "Live demo" section with one Placeholder for the Shot_Rail address and one for the Skeleton_Bench address, each clearly marked as to be filled in by the deploy task.
+8. THE Root_README SHALL have a short "Built with Kiro" section that points to the `.kiro` folder and names its specs, steering and hooks.
+9. THE Root_README SHALL contain no count of tests.
+10. THE Root_README SHALL contain none of the Forbidden_Words.
+11. THE Root_README SHALL be shown to the User as plain text and approved by the User before it is final.
+
+### Requirement 3: The root THIRD_PARTY file
+
+**User Story:** As a reviewer, I want one list of every third-party term, so that I can check the licences without opening each folder.
+
+#### Acceptance Criteria
+
+1. THE Root_Third_Party SHALL list the Shipped_Packages in one table, separate from the Tool_Packages, each with its name, version, licence and use.
+2. THE Root_Third_Party SHALL list `three` 0.187.0 (MIT) as the only Shipped_Package.
+3. THE Root_Third_Party SHALL list the Tool_Packages in a second table with name, version, licence and use: `vite` 7.3.8, `vitest` 3.2.7, `typescript` 5.9.3, `fast-check`, and `@types/three` 0.187.0.
+4. THE Root_Third_Party SHALL write each version exactly as the Lock_Files give it, and SHALL say where a `package.json` gives a range instead of an exact version.
+5. THE Root_Third_Party SHALL state the totals of the User's clean install of 29 November 2026: PathKit 52 packages (48 MIT, 2 ISC, 1 BSD-3-Clause, 1 Apache-2.0), and each demo app 59 packages (53 MIT, 3 Apache-2.0, 2 ISC, 1 BSD-3-Clause), none with a copyleft licence, and only `three` inside a built app.
+6. THE Root_Third_Party SHALL state that the apps use the system font stack and contain no font file, image file, icon file, sound, model file or dataset.
+7. THE Root_Third_Party SHALL state that the built files keep the Three.js licence notice at their end.
+8. THE Root_Third_Party SHALL keep the sections that already exist for published methods, Kiro and the studied project, and SHALL add a section on the facts and sources of the apps with a pointer to the `THIRD_PARTY.md` of each app and to each app's `docs/sources.md`.
+9. THE Root_Third_Party SHALL be shown to the User as plain text and approved by the User before it is final.
+
+### Requirement 4: The Shot_Rail README
+
+**User Story:** As a first-time reader of the Shot_Rail folder, I want true run instructions and the right window size, so that the app works on the first try.
+
+#### Acceptance Criteria
+
+1. THE Shot_Rail README SHALL list `npm.cmd ci` as the first step of "Run it".
+2. THE Shot_Rail README SHALL state that the development server was tested by the Reviewer and works, and SHALL NOT contain the sentence "Kiro did not test the dev server".
+3. THE Shot_Rail README SHALL say that Shot_Rail is part of the PathKit repository, built for Kiroween 2026 (Skeleton Crew), MIT licence.
+4. THE Shot_Rail README SHALL say that the app works best in a desktop window of 1280 x 640 or larger.
+5. THE Shot_Rail README SHALL say in one sentence that the car is drawn in code with its shading baked into the colours and no scene light.
+6. THE Shot_Rail README SHALL contain no count of tests and none of the Forbidden_Words.
+
+### Requirement 5: The temporary files
+
+**User Story:** As the owner, I want leftover preview files gone, so that the repository holds only what the app uses.
+
+#### Acceptance Criteria
+
+1. BEFORE the Temporary_Files are deleted, THE repo-docs spec SHALL check that no file of Skeleton_Bench imports or names them, including `vite.config.ts`, every test, every HTML file and every script.
+2. IF anything imports or names a Temporary_File, THEN THE repo-docs spec SHALL stop and tell the User what does, and SHALL NOT delete it.
+3. WHEN nothing imports or names the Temporary_Files, THE repo-docs spec SHALL delete `apps/skeleton-bench/src/render/stage-preview.*`.
+
+### Requirement 6: The documents check
+
+**User Story:** As the owner, I want a check that fails when the documents drift from the lock files, so that the third-party list stays true.
+
+#### Acceptance Criteria
+
+1. THE Docs_Check SHALL be added to `scripts/check-constraints.mjs`, with its tests in `scripts/check-constraints.test.mjs`, written by hand before the code.
+2. THE Docs_Check SHALL read the Root_Third_Party, the Root_README, the App_READMEs and the Lock_Files as text.
+3. IF the Root_Third_Party lists a package and version that no Lock_File contains, THEN THE Docs_Check SHALL fail and name the package and the version.
+4. IF the Root_Third_Party lists a Shipped_Package whose entry in a Lock_File is marked as a development package, THEN THE Docs_Check SHALL fail and name the package.
+5. IF the Root_README or an App_README contains a Forbidden_Word, THEN THE Docs_Check SHALL fail and name the file and the word.
+6. IF the Root_README or an App_README contains the text "tests passed" or a number followed by the word "tests", THEN THE Docs_Check SHALL fail and name the file.
+7. THE Docs_Check SHALL leave the existing constraint-checklist output and the existing tests of `scripts/check-constraints.mjs` unchanged in meaning, and SHALL add no dependency.
+8. THE Docs_Check SHALL only read files; it SHALL NOT change any file and SHALL NOT use the network.
+
+### Requirement 7: Truth
+
+**User Story:** As a judge, I want every claim in the documents to be true, so that I can trust them.
+
+#### Acceptance Criteria
+
+1. THE documents written by this spec SHALL state only what is built and what was checked.
+2. THE documents written by this spec SHALL say "not checked" for anything the author could not check.
+3. WHERE a version, a count or a licence is given, THE documents SHALL take it from a Lock_File or from the User's recorded clean install, and SHALL say which.
+4. THE documents SHALL use plain words and short sentences.
