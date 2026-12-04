@@ -874,17 +874,17 @@ Requirement and property numbers refer to `requirements.md` and to the Correctne
 
 ### Guide check mark (added after task 56; not optional)
 
-- [ ] 57. Draw the check mark of Thirds and Safe area only when the box is ticked
+- [x] 57. Draw the check mark of Thirds and Safe area only when the box is ticked
   - This reverses part of 36.4.3c on purpose. 36.4.3c drew the check mark in both states (stroke 2.4 on, 1.75 off), so an unticked box looked ticked and on and off differed only by the orange fill and glow. A state must not depend on colour alone (Requirements 17.15 and 19.4). The unticked box is now an empty rounded square with the control fill and the strong border.
   - Rule for every sub-task: change only `apps/shot-rail` and this spec. Do not touch `packages/pathkit`, `apps/skeleton-bench`, `deploy/`, `.github/` or `scripts/`. No colour or hex value changes (`palette.test.ts` checks them).
-  - [ ] 57.1 Write the test first
+  - [x] 57.1 Write the test first
     - Files it may touch: new `test/view/guide-check-mark.test.ts`. It reads the `<style>` text of `index.html` (the same `?raw` import as `focus-ring.test.ts`) and checks: (a) a rule with the selector `.check-box input:not(:checked) + svg` sets `opacity: 0` or `visibility: hidden`; (b) the rule `.check-box input:checked + svg` is still there and does not hide the icon; (c) the rule `.check-box svg` still has `pointer-events: none`. Two small tests check the rule finder itself.
     - Source line it should catch: delete the hide rule, or change its selector to `:checked` (test a fails).
     - _Requirements: 17.15, 19.4_
-  - [ ] 57.2 Implement it
+  - [x] 57.2 Implement it
     - Files it may touch: `index.html` only (the rule `.check-box input:not(:checked) + svg { opacity: 0; }` next to the other `.check-box` rules, and the comment above `#guides`). `guides-view.ts` is not changed.
     - _Requirements: 17.15, 19.4_
-  - [ ] 57.3 User checkpoint: run the tests and look at the boxes
+  - [x] 57.3 User checkpoint: run the tests and look at the boxes
     - The User runs `npm.cmd test`, then `npm.cmd run build`, one at a time from `apps/shot-rail`, and pastes both outputs. The User checks by eye: an unticked Thirds or Safe area box is an empty rounded square with a border and no check mark; a ticked box has the orange fill and the dark check mark; the T and G keys and a click still toggle them; the focus ring still shows.
     - Not tested: how the boxes look in a browser.
     - _Requirements: 17.15, 19.4_

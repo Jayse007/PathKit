@@ -1,5 +1,13 @@
 # Build notes
 
+## Task 57: check mark only when ticked (newest entry, kept at top)
+
+- Run by the User from `apps\shot-rail`: `npm.cmd test`: 60 test files passed, 1057 tests passed, 0 failed, 0 skipped (1052 + 5 new); `npm.cmd run build`: built, 81 modules, JS 677.22 kB (the usual chunk-size warning); `npx.cmd tsc --noEmit`: no output. The User checked in a browser: the boxes start empty, and a ticked box shows the expected fill and check mark.
+- Why: task 36.4.3c drew the check mark in both states, so an unticked box looked ticked and the two states differed by the orange fill alone. This reverses part of 36.4.3c on purpose: a state must not depend on colour alone.
+- Changed: `index.html` (the rule `.check-box input:not(:checked) + svg { opacity: 0; }` and the comment above `#guides`), new `test/view/guide-check-mark.test.ts` (5 tests), spec wording in `tasks.md` (36.4.3c and the new task 57) and `design.md` (R3). `guides-view.ts` not changed. No colour changed.
+- Not tested: the look in other browsers, the focus ring on the boxes by eye.
+- PathKit not used.
+
 ## Task 56: ask before a sample replaces several cameras (newest entry, kept at top)
 
 - Run by the User from `apps\shot-rail`: `npm.cmd test`: 59 test files passed, 1052 tests passed, 0 failed, 0 skipped (1048 + 4 new); `npm.cmd run build`: built, 81 modules, `dist/index.html` 44.55 kB, JS 677.22 kB (the usual chunk-size warning). Tasks 56.1, 56.2 and 56.3 are marked done; 56.3 was closed at the User's instruction, and the browser check of the prompt was not reported to Kiro.
