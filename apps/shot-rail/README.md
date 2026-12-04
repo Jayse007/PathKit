@@ -6,6 +6,10 @@ Part of the PathKit repository, built for the Kiroween 2026 hackathon (Skeleton 
 
 "Shot Rail" is a working name. It has not been checked for trademarks.
 
+Live demo: https://jayse007.github.io/PathKit/shot-rail/
+
+New here? Read the [user guide](../../docs/user-guide.md).
+
 ## What it does
 
 - The subject is the car only. It is drawn from simple shapes. The car is drawn in code, with its shading baked into the colours and no scene light.

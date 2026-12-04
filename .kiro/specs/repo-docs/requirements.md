@@ -143,3 +143,31 @@ Decided by the owner on 3 December 2026: the content below; that the Shot Rail R
 1. THE Root_README SHALL replace the two Live demo Placeholders with the two addresses `https://jayse007.github.io/PathKit/shot-rail/` and `https://jayse007.github.io/PathKit/skeleton-bench/`, and SHALL say that a landing page with both apps is at `https://jayse007.github.io/PathKit/` and that the apps need a desktop browser. This replaces Requirement 2.7 for the addresses.
 2. THE Layout list of the Root_README SHALL name `docs/building-an-app-on-pathkit.md` and `docs/adding-a-constraint.md` under `docs`.
 3. THE Root_README SHALL change in no other way.
+
+### Requirement 10: The user guide (added 5 December 2026)
+
+**User Story:** As a judge or a visitor who has never seen either app and has three minutes, I want one short guide that shows what to do first and what I will see, so that I can try both apps without guessing.
+
+#### Acceptance Criteria
+
+1. THE repo-docs spec SHALL add the new file `docs/user-guide.md`, about 120 lines, with these sections in this order: before you start; Shot Rail in about two minutes; Skeleton Bench in about two minutes; keyboard keys; if something looks wrong; what the two apps are for. Requirement 1.1 is extended by this file.
+2. EVERY statement in the guide about what a control does or what a screen shows SHALL be checked in the code of the app (the source files, `index.html`, the hint texts and the About texts). A statement that cannot be checked SHALL be left out and reported.
+3. THE guide SHALL use the words that are on the screen for each control, not the names used in the code.
+4. THE keyboard tables SHALL be taken from `apps/shot-rail/src/logic/key-map.ts` and `apps/skeleton-bench/src/ui/input.ts`.
+5. THE guide SHALL describe only what is in the Repository today, in plain English and short sentences, and SHALL NOT use the words "easy", "simply" or "just". It SHALL define each technical word the first time it appears, in one line.
+6. THE guide SHALL link to `docs/building-an-app-on-pathkit.md` for how PathKit drives the apps.
+7. THE guide SHALL NOT change any source, test, `package.json`, lock file, file in `scripts/` or file in `.github/`.
+
+### Requirement 11: README refresh and links to the guide (added 5 December 2026)
+
+**User Story:** As a stranger, I want each app README to be true and to point to the live app and the guide, so that I can trust it and find the guide.
+
+#### Acceptance Criteria
+
+1. THE Skeleton Bench README SHALL be compared with the current code and screen texts, and SHALL change only where it is proved wrong or out of date. Every change SHALL be listed in the report.
+2. THE Skeleton Bench README SHALL give the names that are on the screen for the two Looks ("Clean" and "Skeleton"), and SHALL keep the code names only where it explains the stored value.
+3. THE Skeleton Bench README SHALL add a "Live demo" line with `https://jayse007.github.io/PathKit/skeleton-bench/` and a link to `docs/user-guide.md`.
+4. THE Skeleton Bench README SHALL keep the content of "Honest limits" unless a line is no longer true. A limit SHALL NOT be deleted to make the README look better.
+5. THE Shot Rail README SHALL get only a "Live demo" line with `https://jayse007.github.io/PathKit/shot-rail/` and a link to `docs/user-guide.md`, and SHALL change in no other way.
+6. THE Root_README SHALL name `docs/user-guide.md` in the `docs` list of "Layout" and SHALL add under "Live demo" the sentence "New here? Read docs/user-guide.md." as a link, and SHALL change in no other way.
+7. Requirement 1.1 is extended by the three README edits of this requirement.

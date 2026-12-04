@@ -65,6 +65,16 @@ Rules: the code sample keeps the scene the owner gave and uses the import form o
 
 `docs/adding-a-constraint.md`: one new section, "What this guide does not cover", before "Checklist for the next constraint". `README.md`: the Live demo section and two lines under `docs` in the Layout list. Nothing else changes in either file.
 
+### 8. `docs/user-guide.md` (added 5 December 2026)
+
+Sections in this order: "Before you start" (desktop browser, window size from `layout-rules.ts` in Shot Rail, WebGL, no sign-in, what is stored, the live addresses from `README.md`); "Shot Rail in about two minutes" (numbered steps, each with what to do and what you will see); "Skeleton Bench in about two minutes" (the same style); "Keyboard keys" (one table per app); "If something looks wrong" (only problems the code deals with); "What the two apps are for" (two or three sentences each and a link to `docs/building-an-app-on-pathkit.md`).
+
+Rules: each statement is checked in the app files (Shot Rail: `index.html`, `src/main.ts`, `src/view/*.ts`, `src/logic/key-map.ts`, `src/logic/storage.ts`; Skeleton Bench: `index.html`, `src/main.ts`, `src/state.ts`, `src/ui/*.ts`, `src/logic/*.ts`). The words are the ones on the screen. What cannot be checked in code is left out and reported. No count of tests, no timing, no colour value, no claim about real footage or real machines.
+
+### 9. README edits (added 5 December 2026)
+
+`apps/skeleton-bench/README.md`: changed only where the code or the screen texts prove it wrong or out of date (Look names, the install command, the Tour, the Inspector, Move mode, the stored keys), plus a "Live demo" line and a link to the guide. "Honest limits" keeps its lines unless one is untrue. `apps/shot-rail/README.md`: a "Live demo" line and a link to the guide, nothing else. `README.md`: `docs/user-guide.md` in the Layout list and one sentence under "Live demo".
+
 ## Out of scope
 
 Deployment and the two live addresses (the deploy task). The `docs` folders of the apps. Any change to a source file. Re-counting the licences of the lock files. A check of the Live demo Placeholders (they are meant to stay until the deploy task).

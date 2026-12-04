@@ -15,6 +15,8 @@ This repository holds PathKit, a small motion library, and two demo apps that us
 
 A landing page with both apps is at https://jayse007.github.io/PathKit/ . The apps need a desktop browser.
 
+New here? Read the [user guide](docs/user-guide.md).
+
 ## Run the demo apps
 
 Each app has its own folder, its own `package.json` and its own `package-lock.json`. Run the commands from the app folder (`apps/shot-rail` or `apps/skeleton-bench`). In Windows PowerShell use `npm.cmd`, because PowerShell blocks `npm.ps1`. On macOS and Linux use `npm`.
@@ -52,6 +54,7 @@ If a step fails, run its command yourself to see the full output. The setup scri
 - `apps/skeleton-bench` demo app 2, with its own README
 - `scripts` the setup and check scripts
 - `docs` guides for working on the library
+  - `docs/user-guide.md` a three-minute guide to both demo apps
   - `docs/building-an-app-on-pathkit.md` how an app uses PathKit, and what PathKit cannot do
   - `docs/adding-a-constraint.md` how a new constraint was added
 - `.kiro` the Kiro files: specs, steering and hooks
