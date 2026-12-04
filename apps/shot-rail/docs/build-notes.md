@@ -1,5 +1,13 @@
 # Build notes
 
+## Task 60: slider value text on one line (newest entry, kept at top)
+
+- Done: in `index.html`, the rule `.placement-row .placement-value` now has `flex: 0 0 54px;` (was `46px`) and `white-space: nowrap;`. Nothing else in that rule or its neighbours changed. New test first, in `test/view/controls-rules.test.ts` (one describe block, two tests, which read the rule text from `index.html`).
+- Why: "-0.3 m", "59.5 m" and "39.9 m" measure 47 px in the 14 px system font (the author's measurement in a real browser), so they did not fit the 46 px box and wrapped onto two lines. That made the Height row taller than 32 px and pushed everything below it down. It showed on the sample "Push-in from a low camera" (height -0.3 m). The font is `system-ui`, so the width differs a little on each computer; the box has 7 px spare.
+- Accepted side effect: the slider (`flex: 1 1 auto`) is 8 px narrower.
+- Run by the User from `apps\shot-rail`: `npm.cmd test`: 60 test files passed, 1079 tests passed, 0 failed (no skipped line in the output; 1077 + 2 new); `npm.cmd run build`: built, 81 modules, `dist/index.html` 45.46 kB, JS 677.72 kB (the usual chunk-size warning). The User checked the page in a browser and reported it works as expected. `npx.cmd tsc --noEmit` was not run for this task.
+- PathKit not used.
+
 ## Task 59: blue stage and slate road (newest entry, kept at top)
 
 - Done: five constants in `src/view/palette.ts` (section "stage colours") have new literal values. `STAGE_BACKGROUND` was `VIEW_BACKGROUND` (#1d1f21) and is now `'#12213a'`. `GRID_LINE` was `BORDER` (#303235) and is now `'#223a5e'`. `GRID_CENTRE_LINE` was `CONTROL_BORDER` (#6b6e73) and is now `'#4a6a9a'`. `ROAD` was `mixHex(VIEW_BACKGROUND, TEXT, 0.1)` (#323436) and is now `'#4a5a7a'`. `ROAD_CENTRE_LINE` was `mixHex(VIEW_BACKGROUND, TEXT, 0.62)` (#a1a2a2) and is now `'#d5dae3'`. The first three are no longer aliases of the interface colours, so a change to the stage cannot change a button or a border. The `*_HEX` lines still derive from the strings. No view file, `index.html`, `TEXT_PAIRS` or `NON_TEXT_PAIRS` changed, and nor did `VIEW_BACKGROUND`, `BORDER`, `CONTROL_BORDER` or any `SPARK_*` colour.

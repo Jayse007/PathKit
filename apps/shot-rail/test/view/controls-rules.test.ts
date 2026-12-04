@@ -1,3 +1,4 @@
+/// <reference types="vite/client" />
 // Controls text rules (task 36.4.3a: design R3, Requirements 8.8, 8.9, 18.1, 18.2). There was no test file for
 // controls-rules.ts before this task, so this file is new and tests only the two functions this task adds.
 // Every expected string is written by hand, not read from the code under test.
@@ -20,6 +21,7 @@ import {
   snapPlacementValue,
   withKeyHint,
 } from '../../src/view/controls-rules.js';
+import indexHtml from '../../index.html?raw';
 
 describe('shotLengthHelpText', () => {
   // frames / 30 seconds, up to two decimals, no trailing zeros: 240 / 30 = 8, 100 / 30 = 3.3333, 61 / 30 = 2.0333,
@@ -258,5 +260,28 @@ describe('snapPlacementValue', () => {
   // Catches: skipping the "+ 0" clean-up, so a tiny negative result prints as -0 (Object.is(-0, 0) is false).
   it('never returns -0', () => {
     expect(snapPlacementValue(HEIGHT, -0.04)).toBe(0);
+  });
+});
+
+// Task 60: "-0.3 m", "59.5 m" and "39.9 m" measure 47 px in the 14 px system font, so the value box must be wider than
+// 46 px and must never wrap. The expected values below are written by hand.
+describe('the slider value text stays on one line', () => {
+  const ruleText = (): string => {
+    const start = indexHtml.indexOf('.placement-row .placement-value');
+    if (start < 0) return '';
+    const end = indexHtml.indexOf('}', start);
+    return end < 0 ? '' : indexHtml.slice(start, end);
+  };
+
+  // Source line it should catch: delete `white-space: nowrap;` from the `.placement-row .placement-value` rule.
+  it('the value rule has white-space: nowrap', () => {
+    expect(ruleText(), 'rule .placement-row .placement-value not found').not.toBe('');
+    expect(ruleText()).toContain('white-space: nowrap');
+  });
+
+  // Source line it should catch: set the `flex` of the `.placement-row .placement-value` rule back to `0 0 46px`.
+  it('the value box is 54 px wide', () => {
+    expect(ruleText(), 'rule .placement-row .placement-value not found').not.toBe('');
+    expect(ruleText()).toContain('flex: 0 0 54px');
   });
 });

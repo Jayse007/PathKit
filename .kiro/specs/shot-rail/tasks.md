@@ -926,6 +926,23 @@ Requirement and property numbers refer to `requirements.md` and to the Correctne
     - The User runs `npm.cmd test`, then `npx.cmd tsc --noEmit`, then `npm.cmd run build`, one at a time from `apps\shot-rail`, and pastes the three outputs. The User looks at: the main view, a camera tile, a timeline thumbnail, the coverage grid and the Stage Overview, and checks the road is clearly separate from the floor and the orange car is clear.
     - Not tested: how the colours look in a browser.
 
+### Slider value text (added after task 59; not optional)
+
+- [x] 60. Keep the slider value text on one line
+  - A negative height ("-0.3 m") wrapped onto two lines in the 46 px value box and made the row taller than 32 px. The value box becomes 54 px wide and never wraps. Rule for every sub-task: change only `apps/shot-rail` and this spec. No colour changes.
+  - [x] 60.1 Write the test first
+    - Files it may touch: `test/view/controls-rules.test.ts` (one new `describe` block at the end; do not edit existing tests).
+    - Source line it should catch: delete `white-space: nowrap;` from the `.placement-value` rule, or set its `flex` back to `0 0 46px`.
+    - _Requirements: 7.2, 19.3_
+  - [x] 60.2 Change the style
+    - Files it may touch: `index.html` (the `.placement-row .placement-value` rule only).
+    - _Requirements: 7.2, 19.3_
+  - [x] 60.3 Update the notes
+    - Files it may touch: `apps/shot-rail/docs/build-notes.md` (one new entry at the top, in the existing format).
+  - [x] 60.4 User checkpoint: run the tests and look at the Height row
+    - The User runs `npm.cmd test`, then `npx.cmd tsc --noEmit`, then `npm.cmd run build`, one at a time from `apps\shot-rail`, and pastes the three outputs. The User loads the sample "Push-in from a low camera" and checks that "-0.3 m" is on one line and the three rows are the same height as before.
+    - Not tested: how the rows look in a browser.
+
 ## Notes
 
 - Tasks marked `*` are optional (P3) and blocked until the User says "go".
