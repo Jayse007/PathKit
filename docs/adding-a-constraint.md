@@ -110,6 +110,14 @@ These are real findings from the `orbitAround` work. Each one would have shipped
 | Two rules in the new tests were never exercised: an orbit must not change the rotation when an earlier constraint has influence below 1, and an orbit placed before a `followPath` must not take over that follow's bookkeeping (`travelled`, `heldFromFrame`). | Mutation check | Task 5.8 adds one test for each. Breaking either line now fails a test. |
 | A suggested break-test ("remove `typeof` alone", or "use the global `isFinite` alone") should fail the tests but does not. | Mutation check | The two guards overlap, so each change alone behaves identically. Only removing both fails. Some mutations are harmless; do not chase them. |
 
+## What this guide does not cover
+
+A new constraint, added by the steps above, does not change these two things. See the Limits section of
+[building-an-app-on-pathkit.md](building-an-app-on-pathkit.md).
+
+- The shape of the baked data: a constraint only writes a position and a rotation into the stack, and `BakedData` and the seven-values-per-frame layout stay as they are (`src/bake.ts`, `src/evaluate.ts`).
+- The one-path-per-scene rule: `Scene.path` is a single path, and every `followPath` in the scene uses it (`src/scene.ts`).
+
 ## Checklist for the next constraint
 
 - [ ] Spec written and approved before any code, with the stack position decided.

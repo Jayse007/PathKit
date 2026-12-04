@@ -10,10 +10,10 @@ This repository holds PathKit, a small motion library, and two demo apps that us
 
 ## Live demo
 
-The two addresses are placeholders. The deploy task fills them in.
+- Shot Rail: https://jayse007.github.io/PathKit/shot-rail/
+- Skeleton Bench: https://jayse007.github.io/PathKit/skeleton-bench/
 
-- Shot Rail: `[TO BE FILLED IN by the deploy task]`
-- Skeleton Bench: `[TO BE FILLED IN by the deploy task]`
+A landing page with both apps is at https://jayse007.github.io/PathKit/ . The apps need a desktop browser.
 
 ## Run the demo apps
 
@@ -52,6 +52,8 @@ If a step fails, run its command yourself to see the full output. The setup scri
 - `apps/skeleton-bench` demo app 2, with its own README
 - `scripts` the setup and check scripts
 - `docs` guides for working on the library
+  - `docs/building-an-app-on-pathkit.md` how an app uses PathKit, and what PathKit cannot do
+  - `docs/adding-a-constraint.md` how a new constraint was added
 - `.kiro` the Kiro files: specs, steering and hooks
 - `.kiro/docs/known-issues.md` problems found during development and how they were fixed
 - `THIRD_PARTY.md` every outside library, method and tool, with its licence

@@ -346,7 +346,7 @@ Requirement and property numbers refer to `requirements.md` and to the Correctne
     - The User views the overview in a browser in their own way. Check the cameras and rails show in the right places. Kiro states what was not tested.
     - _Requirements: 17.2, 25.1, 25.2_
 
-- [ ] 32. Coverage_Grid
+- [x] 32. Coverage_Grid
   - [x] 32.1 Implement the grid rules in `src/view/coverage-grid-rules.ts` (pure)
     - `shouldRenderGrid(mode, changed, playing, msSinceLast)`: false outside Angle mode; true on change; while playing, true at `PLAYBACK_RATE_GRID` (every 100 ms); false when nothing changed and the Timeline is stopped. `addCamera(count)`: refuses a seventh camera with a message that states the limit of 6. `selectMain(id)`: returns the clicked camera as the Main_Camera.
     - _Requirements: 7.1, 7.5, 7.8, 7.9, 7.10, 7.11_
@@ -397,7 +397,7 @@ Requirement and property numbers refer to `requirements.md` and to the Correctne
     - Source line it should catch: map `M` to the same action as `A`, or drop the text-field check.
     - _Requirements: 11.12, 18.1, 18.2 (design Keyboard map; 36.4.5a compares the icon-only button names with these keys)_
 
-- [ ] 36. Interface layout
+- [x] 36. Interface layout
   - [x] 36.1 Implement the layout in `index.html` and `src/view/layout.ts`
     - Regions only: the main camera view (16:9, the largest region), the Stage_Overview, the controls column on the left, the readout column on the right, the Timeline directly below the main camera view. Empty regions show a message that says what the User can do next. Plain labels. One-line explanations on hover and on keyboard focus for terms that need them.
     - _Requirements: 17.1, 17.2, 17.3, 17.4, 17.5, 17.9, 17.10, 18.5_
@@ -858,16 +858,16 @@ Requirement and property numbers refer to `requirements.md` and to the Correctne
 
 ### Sample menu prompt (added after the P3 section; not optional)
 
-- [ ] 56. Ask before a sample replaces several cameras
+- [x] 56. Ask before a sample replaces several cameras
   - Rule for every sub-task: change only `apps/shot-rail`, its README and docs, and this spec. Do not touch `packages/pathkit`, `apps/skeleton-bench`, `deploy/`, `.github/` or `scripts/`.
-  - [ ] 56.1 Write the tests first
+  - [x] 56.1 Write the tests first
     - In `test/view/samples-menu-rules.test.ts` (hand-written literals): `sampleNeedsConfirm(1)` is false, `(2)` and `(6)` are true; `sampleConfirmText(3, 'NAME')` is `Replace your 3 cameras with the sample "NAME"?`, also for 2 and 6 cameras; `sampleKeptMessage(3)` is `Kept your 3 cameras.`; `SAMPLE_REPLACE_LABEL` is `Replace` and `SAMPLE_KEEP_LABEL` is `Keep mine`. Keep the file's "Source line it should catch" comment style. An existing test changes only if the label wording it checks changed (none is expected to).
     - Source line it should catch: change `> 1` to `>= 1` in `sampleNeedsConfirm`, or drop the closing question mark from the confirm text.
     - _Requirements: 10.8, 10.10, 10.11_
-  - [ ] 56.2 Implement the prompt
+  - [x] 56.2 Implement the prompt
     - `src/view/samples-menu-rules.ts`: the three functions and two constants. `src/view/samples-menu.ts`: the new label, the options `getCameraCount` and `onKeep`, and the prompt (design "Sample prompt"). `src/main.ts`: pass `getCameraCount` and `onKeep` (writes `sampleKeptMessage(count)` to the Status line). `index.html`: only the CSS the prompt needs, with existing variables and no new hex colour. Update README text that describes the sample menu if it is now untrue. Add an entry to `docs/build-notes.md`.
     - _Requirements: 10.7 to 10.13_
-  - [ ] 56.3 User checkpoint: run the tests and try the prompt
+  - [x] 56.3 User checkpoint: run the tests and try the prompt (closed at the User's instruction; tests and build passed, the browser check was not reported to Kiro)
     - The User runs `npm.cmd test`, then `npm.cmd run build`, one at a time from `apps/shot-rail`, and pastes both outputs. The User checks by eye: one camera loads a sample at once; with two or more cameras the prompt shows under the menu with focus on "Keep mine"; Replace loads; Keep mine and Escape change nothing and the Status line says "Kept your N cameras."; picking another sample while the prompt is open changes the question; the label fits one line.
     - Not tested: the prompt itself (DOM, needs a browser), the focus movement, the screen-reader announcement, the look.
     - _Requirements: 10.7 to 10.13_

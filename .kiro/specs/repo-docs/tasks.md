@@ -44,3 +44,15 @@ Read this section first. Then read only the current task.
 - [ ] 5. Final check of the documents
   - Do: the owner runs the two commands of task 4 and `npm.cmd test` in each app, and pastes the outputs; Kiro reads the final text of each document once more against the requirements and lists what was not checked.
   - _Requirements: 1.1 to 1.6, 7.1 to 7.4_
+
+- [ ] 6. Write the guide to building an app on PathKit (added 4 December 2026)
+  - Files it may touch: new `docs/building-an-app-on-pathkit.md`.
+  - Do: write the six sections of `design.md` section 6. Check each library claim in `packages/pathkit/src` and name the file. Leave out what cannot be checked and list it.
+  - Checkpoint: the owner reads the file. No command.
+  - _Requirements: 8.1 to 8.6_
+
+- [ ] 7. Edit the guide on adding a constraint and the root README (added 4 December 2026)
+  - Files it may touch: `docs/adding-a-constraint.md` (one new section), `README.md` (Live demo section and the `docs` lines of Layout).
+  - Do: as in `design.md` section 7. Change nothing else in either file.
+  - Checkpoint: the owner reads both files, and may run `node scripts/check-docs.mjs` from the repository root.
+  - _Requirements: 8.1, 9.1 to 9.3_

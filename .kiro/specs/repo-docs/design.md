@@ -55,6 +55,16 @@ The "Where" cell names the places (PathKit, Shot Rail, Skeleton Bench); the matc
 
 The two commands are added to `.kiro/steering/windows-terminal.md` as one line, the way the setup commands are.
 
+### 6. `docs/building-an-app-on-pathkit.md` (added 4 December 2026)
+
+Sections in this order: "What PathKit is and is not" (3 to 5 sentences); "How an app gets PathKit" (the two re-export files, `apps/shot-rail/src/logic/pathkit.ts` and `apps/skeleton-bench/src/pathkit-api.ts`, and `packages/pathkit/src/index.ts`); "The recipe" (five steps, each with a one-line reason, and one code sample); "Patterns the two apps use" (each names an app file); "Limits" (each names a source file in `packages/pathkit/src`); "Where next".
+
+Rules: the code sample keeps the scene the owner gave and uses the import form of the apps. The outputs under it are the ones the owner got by running the library on 4 December 2026. The "car at frame 120" output is left out because the owner's run used a longer scene. No timing is given. The words "plug-in", "drop-in", "one file" and "easy" are not used.
+
+### 7. Small edits (added 4 December 2026)
+
+`docs/adding-a-constraint.md`: one new section, "What this guide does not cover", before "Checklist for the next constraint". `README.md`: the Live demo section and two lines under `docs` in the Layout list. Nothing else changes in either file.
+
 ## Out of scope
 
 Deployment and the two live addresses (the deploy task). The `docs` folders of the apps. Any change to a source file. Re-counting the licences of the lock files. A check of the Live demo Placeholders (they are meant to stay until the deploy task).

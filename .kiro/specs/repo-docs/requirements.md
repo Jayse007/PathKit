@@ -120,3 +120,26 @@ Decided by the owner on 3 December 2026: the content below; that the Shot Rail R
 2. THE documents written by this spec SHALL say "not checked" for anything the author could not check.
 3. WHERE a version, a count or a licence is given, THE documents SHALL take it from a Lock_File or from the User's recorded clean install, and SHALL say which.
 4. THE documents SHALL use plain words and short sentences.
+
+### Requirement 8: The guide to building an app on PathKit (added 4 December 2026)
+
+**User Story:** As a developer who wants to use PathKit in an app, I want one guide that shows the steps and the limits, so that I know what PathKit can and cannot do before I start.
+
+#### Acceptance Criteria
+
+1. THE repo-docs spec SHALL add the new file `docs/building-an-app-on-pathkit.md` and SHALL make one small edit to `docs/adding-a-constraint.md` (a section "What this guide does not cover"). Requirement 1.1 is extended by these two files and by the README edits of Requirement 9.
+2. THE guide SHALL explain what PathKit is and is not, how an app gets it (re-export file, no npm package), a five-step recipe with a code sample, the patterns of the two apps, the limits and where to read next.
+3. EVERY claim about the library in the guide SHALL be checked in `packages/pathkit/src` and SHALL name the file. A claim that cannot be checked SHALL be left out and reported.
+4. THE guide SHALL give a measured figure for how long anything takes only when a build-notes file holds one, and SHALL quote that file. THE guide SHALL define each technical word the first time it appears.
+5. THE guide SHALL show outputs only if they were produced by running the library. A line that was not checked on the exact sample SHALL be left out.
+6. THE guide SHALL NOT change any file under `packages/pathkit`, any test, any `package.json`, `scripts/` or `.github/`.
+
+### Requirement 9: README links (added 4 December 2026)
+
+**User Story:** As a stranger, I want the live links and the guides in the README, so that I can open the apps and find the guides.
+
+#### Acceptance Criteria
+
+1. THE Root_README SHALL replace the two Live demo Placeholders with the two addresses `https://jayse007.github.io/PathKit/shot-rail/` and `https://jayse007.github.io/PathKit/skeleton-bench/`, and SHALL say that a landing page with both apps is at `https://jayse007.github.io/PathKit/` and that the apps need a desktop browser. This replaces Requirement 2.7 for the addresses.
+2. THE Layout list of the Root_README SHALL name `docs/building-an-app-on-pathkit.md` and `docs/adding-a-constraint.md` under `docs`.
+3. THE Root_README SHALL change in no other way.
