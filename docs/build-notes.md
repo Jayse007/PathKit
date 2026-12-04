@@ -17,6 +17,6 @@ What could not be checked:
 - The workflow was never run, and the YAML was not validated by a tool. Whether the Pages source is set to "GitHub Actions" in the repository settings is not known.
 - The built apps were not opened from the real addresses, so the asset paths under `/PathKit/` are unconfirmed.
 - Node 24 on `ubuntu-latest` and the two-file `cache-dependency-path` were not tried.
-- The landing page was not opened in a browser at 320 px width. The colours are the ones given; no contrast ratio was computed.
+- The landing page was restyled on 4 December 2026 (blueprint look). The contrast ratios in Requirement 5 were computed by the reviewer. The reviewer opened the page in a browser at 1440, 1280, 820 and 320 px width and saw no horizontal scrolling. The author checks the live page after the next push.
 - The two live-demo placeholders in `README.md` are not filled in yet. The User confirms the real addresses first.
 - The tests and the type check are not part of the workflow. They are run locally.

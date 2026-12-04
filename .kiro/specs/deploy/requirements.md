@@ -43,14 +43,15 @@ Both demo apps, Shot Rail and Skeleton Bench, are published on GitHub Pages as s
 
 **User Story:** As a visitor, I want a plain page that leads to both apps.
 
-1. THE landing page `deploy/index.html` SHALL be static HTML with inline CSS, and SHALL have no script, no external request, no font file and no image.
-2. THE landing page SHALL have `lang="en"`, the title "PathKit demo apps" and one `h1`.
-3. THE landing page SHALL link to `shot-rail/` and `skeleton-bench/` with relative addresses, each with one plain sentence taken from the root `README.md`, and SHALL link to the repository.
-4. THE landing page SHALL show the line "Built for Kiroween 2026, Skeleton Crew. MIT licence."
-5. THE landing page SHALL use only these colours: background `#0e1120`, text `#eceffa`, muted `#a8b2d0`, link `#92dcf8`, focus outline `#eceffa` at 3px.
-6. WHEN a link has keyboard focus, THE landing page SHALL show a visible outline.
-7. THE landing page SHALL be readable at 320 px width.
-8. THE `deploy` folder SHALL NOT be described as an app.
+1. THE landing page `deploy/index.html` SHALL be static HTML with inline CSS, and SHALL have no script, no external request, no font file and no image file. An inline SVG drawing is allowed as decoration, and it SHALL be hidden from assistive technology (`aria-hidden="true"`).
+2. THE landing page SHALL have `lang="en"`, the title "PathKit demo apps" and one `h1`, "Things that follow the plan."
+3. THE landing page SHALL link to `shot-rail/` and `skeleton-bench/` with relative addresses, SHALL link to the repository, and SHALL give each app one plain sentence that agrees with the root `README.md`.
+4. THE landing page SHALL show the line "Built for Kiroween 2026, Skeleton Crew. MIT licence." followed by "The apps need a desktop browser."
+5. THE landing page SHALL use only these colours: paper `#f3f0e8`, card `#fbf9f3`, ink `#14213d`, muted `#34425f`, rust text `#a8390a`, rust drawing `#c2410c`, blue `#0b6e99`. Text colour pairs SHALL have a contrast ratio of at least 4.5 to 1 (computed by the reviewer: ink on paper 14.0, muted on paper 8.8, rust on paper 5.7, blue on paper 5.0, paper on ink 14.0).
+6. WHEN a link has keyboard focus, THE landing page SHALL show a 3 px outline in the ink colour.
+7. THE landing page SHALL be readable at 320 px width with no horizontal scrolling, and SHALL show the drawing only at 1000 px width and above. WHEN the browser window is 1000 px wide or more and at least 560 px high, THE landing page SHALL fit in the window without vertical scrolling.
+8. THE landing page SHALL have no animation. The only motion is a 2 px lift of a button on hover, and only when the visitor has not asked for reduced motion.
+9. THE `deploy` folder SHALL NOT be described as an app.
 
 ### Requirement 6: Documents
 

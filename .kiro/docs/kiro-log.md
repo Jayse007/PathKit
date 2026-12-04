@@ -66,7 +66,7 @@ Numbers given or read on 4 December 2026:
 | Tasks, `orbit-around` | 26 | this log, entry of 2026-11-22 |
 | Tasks, `constraint-checklist` | 23 numbered sub-tasks in 9 groups | `.kiro/specs/constraint-checklist/tasks.md` |
 | Tasks, `setup-scripts` | 17 numbered sub-tasks in 7 groups | `.kiro/specs/setup-scripts/tasks.md` |
-| Tasks, `deploy` | 4 | `.kiro/specs/deploy/tasks.md` |
+| Tasks, `deploy` | 5 | `.kiro/specs/deploy/tasks.md` |
 | Tasks, `repo-docs` | 7 | `.kiro/specs/repo-docs/tasks.md` |
 | Tasks, `shot-rail` and `skeleton-bench` | not counted | the two files are long and use sub-numbers (for example 36.4.10); no count was made |
 | Known issues logged | 11 (KI-1 to KI-11) | `.kiro/docs/known-issues.md` |
@@ -196,7 +196,7 @@ Keep entries short. Copy the facts from the repository, not from memory.
 - Change made because of it: unsupported claims and links removed from the catalogue text and `docs/sources.md`.
 
 ### 2026-12-04 - deploy (spec deploy)
-- What Kiro did: wrote the workflow `.github/workflows/deploy-pages.yml` (builds and publishes on a push to `main` or by hand, and runs no tests) and the landing page `deploy/index.html`, and updated the documents. Task 4 of the spec has the author set Pages to the "GitHub Actions" source and run the first deploy. Tasks 1 to 4 of `.kiro/specs/deploy/tasks.md` are ticked on the author's report that the live site works.
+- What Kiro did: wrote the workflow `.github/workflows/deploy-pages.yml` (builds and publishes on a push to `main` or by hand, and runs no tests) and the landing page `deploy/index.html`, and updated the documents. Task 4 of the spec has the author set Pages to the "GitHub Actions" source and run the first deploy. Tasks 1 to 4 of `.kiro/specs/deploy/tasks.md` are ticked on the author's report that the live site works. The landing page was restyled the same day from a design approved by the author (spec task 5).
 - Credits used: not measured separately.
 - What went wrong or surprised me: nothing was reported in the files read for this entry.
 - Change made because of it: the README Live demo placeholders were replaced with the real addresses on 4 December 2026.

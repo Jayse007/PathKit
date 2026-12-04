@@ -11,7 +11,7 @@ One workflow file, one static page, and two document edits. The site is a GitHub
 3. **Only the apps' lock files.** `cache-dependency-path` lists the two app lock files. PathKit is imported from source by the apps, so it needs no install and no build.
 4. **Folder `_site`.** Assembled with `cp -R` from each `dist`. `upload-pages-artifact@v3` packs it.
 5. **Concurrency.** Group `pages`, `cancel-in-progress: false`, so a started deploy is never cut off.
-6. **Landing page in `deploy/`.** It is a static page, not an app: no `package.json`, no build step.
+6. **Landing page in `deploy/`.** It is a static page, not an app: no `package.json`, no build step. Blueprint look: grid paper background drawn with CSS gradients, one inline SVG drawing (a path, a camera, a car, three labels), two cards, no script.
 7. **Licences.** The four actions are named in a bullet list in `THIRD_PARTY.md`, not in a table, because `scripts/check-docs.mjs` reads rows of five cells with a name in backticks first and an exact version second, and checks them against lock files. An action has no lock-file entry.
 8. **README placeholders.** Left as they are until the User confirms the addresses.
 
