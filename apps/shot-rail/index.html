@@ -545,9 +545,10 @@
         gap: 4px;
         margin-bottom: 12px;
       }
-      /* Thirds and Safe area (task 36.4.3c): two check squares in a row, 16 px apart. Each is a native checkbox drawn as
-         a 32 x 32 square with a check mark over it in both states: gradient and a thick dark check when on, the
-         control fill, the strong border and a thin muted check when off. aria-hidden icon, native checked state. */
+      /* Thirds and Safe area (task 36.4.3c, changed in task 57): two check squares in a row, 16 px apart. Each is a
+         native checkbox drawn as a 32 x 32 square. The check mark is drawn only when the box is ticked (gradient and a
+         thick dark check). An unticked box is an empty rounded square with the control fill and the strong border, so
+         the state does not depend on colour alone. aria-hidden icon, native checked state. */
       #guides {
         display: flex;
         flex-wrap: wrap;
@@ -592,6 +593,9 @@
       .check-box input:checked + svg {
         color: var(--on-accent);
         stroke-width: 2.4;
+      }
+      .check-box input:not(:checked) + svg {
+        opacity: 0;
       }
       .row {
         display: flex;

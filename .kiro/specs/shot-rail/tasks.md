@@ -477,7 +477,7 @@ Requirement and property numbers refer to `requirements.md` and to the Correctne
         - _Requirements: 4.11, 7.2, 7.13, 17.3, 17.14, 17.15, 18.1, 18.2_
       - [x] 36.4.3c The Move-mode panel and the check squares
         - Files it may touch: `src/view/controls.ts`, `src/view/guides-view.ts` (`createGuideToggle` markup only), `src/view/icons.ts`, `index.html`, `src/main.ts` (only if an id changes).
-        - Then: the "Main camera: cam-1" line, the 2 x 2 Shot_Type squares (they replace the select; the S key still cycles through the same handler), the Frames field with the `shotLengthHelpText` line below it (updated as the field changes), and the Thirds and Safe area squares: a native checkbox with `appearance: none`, 32 x 32, the check drawn in both states (stroke 2.4 on, 1.75 off), the optional key chip after the label, the tooltip always ending with the key. If the row does not fit in the real browser, drop the `keyText` argument and say so.
+        - Then: the "Main camera: cam-1" line, the 2 x 2 Shot_Type squares (they replace the select; the S key still cycles through the same handler), the Frames field with the `shotLengthHelpText` line below it (updated as the field changes), and the Thirds and Safe area squares: a native checkbox with `appearance: none`, 32 x 32, the check mark drawn only when the box is ticked (stroke 2.4; changed in task 57, it was first drawn in both states, stroke 2.4 on and 1.75 off; an unticked box is an empty square with the control fill and the strong border), the optional key chip after the label, the tooltip always ending with the key. If the row does not fit in the real browser, drop the `keyText` argument and say so.
         - Decisions made while building it: one pure rule added with its hand-written test first, `shotLengthHelpForTyped(raw)` (the help line for valid typed text, `null` otherwise, so the last valid line stays); `src/main.ts` is touched for the two `createGuideToggle` calls only (plain labels "Thirds" and "Safe area", the key in the tooltip through `withKeyHint(..., keyHint(...))`), not for an id; the T and G key chips are not used because my estimate of the row is about 238 px of content against 218 px of rail (design R3 allows the tooltip fallback, and the brief's picture has no chips there); the visible "Guides" label is removed (the row is a `role="group"` named "Guides"); the Frames field gets a tooltip it did not have.
         - Source line it should catch: format 100 frames as `3.3 s` in the help line (`shotLengthHelpForTyped('100')` fails); the existing guide, controls and keyboard tests must keep passing.
         - Checkpoint: the User runs `npm.cmd test`, then `npm.cmd run build`, one at a time from `apps/shot-rail`, and pastes both outputs. Expected: every test file passes.
@@ -871,6 +871,23 @@ Requirement and property numbers refer to `requirements.md` and to the Correctne
     - The User runs `npm.cmd test`, then `npm.cmd run build`, one at a time from `apps/shot-rail`, and pastes both outputs. The User checks by eye: one camera loads a sample at once; with two or more cameras the prompt shows under the menu with focus on "Keep mine"; Replace loads; Keep mine and Escape change nothing and the Status line says "Kept your N cameras."; picking another sample while the prompt is open changes the question; the label fits one line.
     - Not tested: the prompt itself (DOM, needs a browser), the focus movement, the screen-reader announcement, the look.
     - _Requirements: 10.7 to 10.13_
+
+### Guide check mark (added after task 56; not optional)
+
+- [ ] 57. Draw the check mark of Thirds and Safe area only when the box is ticked
+  - This reverses part of 36.4.3c on purpose. 36.4.3c drew the check mark in both states (stroke 2.4 on, 1.75 off), so an unticked box looked ticked and on and off differed only by the orange fill and glow. A state must not depend on colour alone (Requirements 17.15 and 19.4). The unticked box is now an empty rounded square with the control fill and the strong border.
+  - Rule for every sub-task: change only `apps/shot-rail` and this spec. Do not touch `packages/pathkit`, `apps/skeleton-bench`, `deploy/`, `.github/` or `scripts/`. No colour or hex value changes (`palette.test.ts` checks them).
+  - [ ] 57.1 Write the test first
+    - Files it may touch: new `test/view/guide-check-mark.test.ts`. It reads the `<style>` text of `index.html` (the same `?raw` import as `focus-ring.test.ts`) and checks: (a) a rule with the selector `.check-box input:not(:checked) + svg` sets `opacity: 0` or `visibility: hidden`; (b) the rule `.check-box input:checked + svg` is still there and does not hide the icon; (c) the rule `.check-box svg` still has `pointer-events: none`. Two small tests check the rule finder itself.
+    - Source line it should catch: delete the hide rule, or change its selector to `:checked` (test a fails).
+    - _Requirements: 17.15, 19.4_
+  - [ ] 57.2 Implement it
+    - Files it may touch: `index.html` only (the rule `.check-box input:not(:checked) + svg { opacity: 0; }` next to the other `.check-box` rules, and the comment above `#guides`). `guides-view.ts` is not changed.
+    - _Requirements: 17.15, 19.4_
+  - [ ] 57.3 User checkpoint: run the tests and look at the boxes
+    - The User runs `npm.cmd test`, then `npm.cmd run build`, one at a time from `apps/shot-rail`, and pastes both outputs. The User checks by eye: an unticked Thirds or Safe area box is an empty rounded square with a border and no check mark; a ticked box has the orange fill and the dark check mark; the T and G keys and a click still toggle them; the focus ring still shows.
+    - Not tested: how the boxes look in a browser.
+    - _Requirements: 17.15, 19.4_
 
 ## Notes
 
