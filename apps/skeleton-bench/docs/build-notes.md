@@ -134,7 +134,7 @@
 
 ### Task 12.2: tests for pointer, shortcut guard, contrast, storage
 - Done: four test files (pointer 4, shortcut-guard 3, contrast 5, storage 6 = 18 tests). Storage failure modes use a fake storage and a temporary override of `globalThis.localStorage`.
-- Broke: nothing known yet; tests not run (Kiro cannot run commands).
+- Broke: nothing known yet; tests not run (the author runs commands; Kiro's terminal is blocked by a hook).
 - Kiro got wrong: nothing found. "Out to 6 and back to 2" is tested through a hand-written max-tracking helper, because `classifyPointer` takes the largest distance.
 - PathKit feature used: none (app code only).
 - Not tested: real browser localStorage, real DOM focus, real pointer events.
