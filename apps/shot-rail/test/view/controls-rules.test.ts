@@ -12,8 +12,12 @@ import {
   cameraChipTitle,
   keyChipText,
   lensCustomText,
+  PLACEMENT_SLIDERS,
+  placementSpokenText,
+  placementValueText,
   shotLengthHelpForTyped,
   shotLengthHelpText,
+  snapPlacementValue,
   withKeyHint,
 } from '../../src/view/controls-rules.js';
 
@@ -133,5 +137,126 @@ describe('withKeyHint', () => {
 
   it('does not add a second space when the tooltip already ends with one', () => {
     expect(withKeyHint('Frames. ', '(Up/Down)')).toBe('Frames. (Up/Down)');
+  });
+});
+
+// ---- task 58.1: the placement sliders (design R3, Requirements 7.2 and 18.2) -------------------------------------
+// Every expected value below is written by hand and is not read from the constants in the code under test.
+//
+// Source lines these tests should catch (each one is named again at its test):
+//   - PLACEMENT_SLIDERS: change a limit or a step, swap two entries, or drop an entry;
+//   - placementValueText: remove the rounding to the slider's decimals, keep a trailing ".0", or let "-0" through;
+//   - placementSpokenText: always write the plural, or write "-0.3" instead of "minus 0.3";
+//   - snapPlacementValue: remove the clamp, remove the snap to the step, remove the rounding that cleans the number,
+//     skip the non-finite check, or let "-0" through.
+
+const [BEARING, HEIGHT, DISTANCE] = PLACEMENT_SLIDERS;
+
+describe('PLACEMENT_SLIDERS', () => {
+  // Catches: a changed min, max or step (for example height step 0.1 changed to 0.5), the Bearing max 360 changed to
+  // 359, two entries swapped, or an entry removed (the length check).
+  it('has exactly three entries, in order, with these limits and steps', () => {
+    expect(PLACEMENT_SLIDERS).toHaveLength(3);
+    const shown = PLACEMENT_SLIDERS.map((s) => ({ field: s.field, name: s.name, min: s.min, max: s.max, step: s.step }));
+    expect(shown).toEqual([
+      { field: 'bearingDeg', name: 'Bearing', min: 0, max: 360, step: 1 },
+      { field: 'heightM', name: 'Height', min: -0.5, max: 40, step: 0.1 },
+      { field: 'horizontalDistanceM', name: 'Distance', min: 3, max: 60, step: 0.5 },
+    ]);
+  });
+});
+
+describe('placementValueText', () => {
+  // Catches: the "°" or " m" suffix changed or dropped.
+  it('writes a bearing in degrees with the degree sign and no space', () => {
+    expect(placementValueText(BEARING, 0)).toBe('0°');
+    expect(placementValueText(BEARING, 30)).toBe('30°');
+  });
+
+  // Catches: removing the rounding to the slider's decimals (1.6000000000000001 would print in full); keeping a
+  // trailing ".0" (2 would print "2.0 m"); building the number with toFixed and no clean-up.
+  it('writes a height in metres, rounded to one decimal, with no trailing ".0"', () => {
+    expect(placementValueText(HEIGHT, 1.5)).toBe('1.5 m');
+    expect(placementValueText(HEIGHT, -0.3)).toBe('-0.3 m');
+    expect(placementValueText(HEIGHT, 1.6000000000000001)).toBe('1.6 m');
+    expect(placementValueText(HEIGHT, 2)).toBe('2 m');
+  });
+
+  // Catches: a wrong decimals value for Distance (0 would turn 8.5 into "9 m" or "8 m").
+  it('writes a distance in metres, rounded to one decimal', () => {
+    expect(placementValueText(DISTANCE, 8)).toBe('8 m');
+    expect(placementValueText(DISTANCE, 8.5)).toBe('8.5 m');
+  });
+
+  // Catches: using toFixed text directly, so -0.04 prints "-0.0 m".
+  it('never shows "-0"', () => {
+    expect(placementValueText(HEIGHT, -0.04)).toBe('0 m');
+    expect(placementValueText(HEIGHT, -0)).toBe('0 m');
+  });
+});
+
+describe('placementSpokenText', () => {
+  // Catches: always adding "s" (the "1 degree" case fails).
+  it('speaks a bearing in degrees, singular for 1', () => {
+    expect(placementSpokenText(BEARING, 30)).toBe('30 degrees');
+    expect(placementSpokenText(BEARING, 1)).toBe('1 degree');
+  });
+
+  // Catches: always adding "s" ("1 metre"), or writing "-0.3 metres" instead of "minus 0.3 metres".
+  it('speaks a height in metres, singular for 1, with "minus" for a negative value', () => {
+    expect(placementSpokenText(HEIGHT, 1.5)).toBe('1.5 metres');
+    expect(placementSpokenText(HEIGHT, 1)).toBe('1 metre');
+    expect(placementSpokenText(HEIGHT, -0.3)).toBe('minus 0.3 metres');
+  });
+
+  // Catches: the unit word for a distance spelled "m" instead of "metres".
+  it('speaks a distance in metres', () => {
+    expect(placementSpokenText(DISTANCE, 8)).toBe('8 metres');
+  });
+
+  // Catches: testing the sign before rounding, so -0.04 is spoken as "minus 0 metres".
+  it('never says "minus 0"', () => {
+    expect(placementSpokenText(HEIGHT, -0.04)).toBe('0 metres');
+  });
+});
+
+describe('snapPlacementValue', () => {
+  // Catches: removing the snap to the step (30.4 stays 30.4); removing the clamp (360.4 and -5 stay); removing the
+  // non-finite check (NaN comes back as NaN).
+  it('snaps a bearing to a whole degree inside 0 to 360', () => {
+    expect(snapPlacementValue(BEARING, 30.4)).toBe(30);
+    expect(snapPlacementValue(BEARING, 359.6)).toBe(360);
+    expect(snapPlacementValue(BEARING, 360.4)).toBe(360);
+    expect(snapPlacementValue(BEARING, -5)).toBe(0);
+    expect(snapPlacementValue(BEARING, Number.NaN)).toBe(0);
+  });
+
+  // Catches: removing the rounding to the decimals (1.6000000000000001 comes back unclean, or 0.1 steps from -0.5
+  // give -0.09999999999999998); removing the clamp (41 and -1 stay).
+  it('snaps a height to 0.1 m inside -0.5 to 40, as a clean number', () => {
+    expect(snapPlacementValue(HEIGHT, 1.6000000000000001)).toBe(1.6);
+    expect(snapPlacementValue(HEIGHT, 41)).toBe(40);
+    expect(snapPlacementValue(HEIGHT, -1)).toBe(-0.5);
+    expect(snapPlacementValue(HEIGHT, -0.06)).toBe(-0.1);
+  });
+
+  // Catches: removing the snap to the step (3.2 and 3.3 stay); removing the clamp (61 and 2 stay).
+  it('snaps a distance to 0.5 m inside 3 to 60', () => {
+    expect(snapPlacementValue(DISTANCE, 3.2)).toBe(3);
+    expect(snapPlacementValue(DISTANCE, 3.3)).toBe(3.5);
+    expect(snapPlacementValue(DISTANCE, 61)).toBe(60);
+    expect(snapPlacementValue(DISTANCE, 2)).toBe(3);
+  });
+
+  // Catches: a value that is not a finite number returning NaN or an end other than the minimum.
+  it('gives the slider minimum for a value that is not a finite number', () => {
+    expect(snapPlacementValue(HEIGHT, Number.NaN)).toBe(-0.5);
+    expect(snapPlacementValue(DISTANCE, Infinity)).toBe(3);
+    expect(snapPlacementValue(DISTANCE, -Infinity)).toBe(3);
+  });
+
+  // Catches: skipping the "+ 0" clean-up, so a tiny negative result prints as -0 (Object.is(-0, 0) is false).
+  it('never returns -0', () => {
+    expect(snapPlacementValue(HEIGHT, -0.04)).toBe(0);
   });
 });

@@ -365,6 +365,27 @@
         gap: 8px;
         min-height: 32px;
       }
+      /* The three placement sliders (task 58.3): label, slider, value text on one 32 px row. These rules use the new
+         class names only; .placement-row itself is shared with the Frames field and is not restyled. */
+      .placement-row .placement-name {
+        flex: 0 0 58px;
+        white-space: nowrap;
+      }
+      .placement-row .placement-slider {
+        flex: 1 1 auto;
+        min-width: 0;
+        width: auto;
+        height: 24px;
+        margin: 0;
+        accent-color: var(--accent);
+      }
+      .placement-row .placement-value {
+        flex: 0 0 46px;
+        text-align: right;
+        font-variant-numeric: tabular-nums;
+        color: var(--text);
+        font-size: 14px;
+      }
       /* The lens slider box is 24 px high (Requirement 17.14), the brief's 20 plus 4. */
       .lens-slider {
         width: 100%;

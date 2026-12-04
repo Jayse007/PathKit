@@ -64,6 +64,91 @@ export const PLACEMENT_FIELDS: readonly FieldSpec[] = [
   },
 ];
 
+/** The bearing slider runs one full turn. (Typed bearings had no limit; a slider cannot be unlimited.) */
+export const BEARING_SLIDER_MIN_DEG = 0;
+export const BEARING_SLIDER_MAX_DEG = 360;
+/** Shown beside a placement slider, in the tooltip and the Hint line. The arrow keys step a focused slider natively. */
+export const SLIDER_KEY_HINT = '(Arrow keys)';
+
+/** One placement slider (Bearing, Height, Distance): its limits, its step and how its value is written. */
+export interface SliderSpec {
+  readonly field: PlacementField;
+  /** The visible label. */
+  readonly name: string;
+  /** The accessible name of the slider (the same names the number boxes had). */
+  readonly accessibleName: string;
+  readonly min: number;
+  readonly max: number;
+  readonly step: number;
+  /** Decimal places of the shown value: 0 for the bearing, 1 for the two lengths. */
+  readonly decimals: number;
+  readonly unit: 'degrees' | 'm';
+}
+
+export const PLACEMENT_SLIDERS: readonly SliderSpec[] = [
+  {
+    field: 'bearingDeg',
+    name: 'Bearing',
+    accessibleName: 'Bearing (degrees)',
+    min: BEARING_SLIDER_MIN_DEG,
+    max: BEARING_SLIDER_MAX_DEG,
+    step: BEARING_STEP_DEG,
+    decimals: 0,
+    unit: 'degrees',
+  },
+  {
+    field: 'heightM',
+    name: 'Height',
+    accessibleName: 'Height (m)',
+    min: CAMERA_HEIGHT_MIN,
+    max: CAMERA_HEIGHT_MAX,
+    step: HEIGHT_STEP_M,
+    decimals: 1,
+    unit: 'm',
+  },
+  {
+    field: 'horizontalDistanceM',
+    name: 'Distance',
+    accessibleName: 'Horizontal distance (m)',
+    min: CAMERA_RADIUS_MIN,
+    max: CAMERA_RADIUS_MAX,
+    step: DISTANCE_STEP_M,
+    decimals: 1,
+    unit: 'm',
+  },
+];
+
+/** The value rounded to the slider's decimals, as a clean number. Rounding a tiny negative gives -0, so it is cleaned too. */
+function roundToDecimals(spec: SliderSpec, value: number): number {
+  return Number(value.toFixed(spec.decimals)) + 0;
+}
+
+/** The value as shown beside the slider: "30°", "1.5 m", "-0.3 m". No trailing ".0" and never "-0". */
+export function placementValueText(spec: SliderSpec, value: number): string {
+  const text = String(roundToDecimals(spec, value));
+  return spec.unit === 'degrees' ? `${text}°` : `${text} m`;
+}
+
+/** The value in words for a screen reader: "30 degrees", "1 metre", "minus 0.3 metres". */
+export function placementSpokenText(spec: SliderSpec, value: number): string {
+  const rounded = roundToDecimals(spec, value);
+  const magnitude = String(Math.abs(rounded));
+  const word = spec.unit === 'degrees' ? 'degree' : 'metre';
+  const plural = magnitude === '1' ? '' : 's';
+  return `${rounded < 0 ? 'minus ' : ''}${magnitude} ${word}${plural}`;
+}
+
+/**
+ * The nearest step inside the slider's range, as a clean number. Steps are counted from the minimum. A value that is
+ * not a finite number gives the minimum (a real slider never gives one; this is a safe answer).
+ */
+export function snapPlacementValue(spec: SliderSpec, raw: number): number {
+  if (!Number.isFinite(raw)) return spec.min;
+  const clamped = Math.min(spec.max, Math.max(spec.min, raw));
+  const steps = Math.round((clamped - spec.min) / spec.step);
+  return roundToDecimals(spec, spec.min + steps * spec.step);
+}
+
 export type ValueResult = { ok: true; value: number } | { ok: false; message: string };
 
 /** Typed text to a number. Blank text and text that is not a finite number give NaN. */

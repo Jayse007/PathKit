@@ -2,9 +2,9 @@
 // fields, the lens presets and slider, and in Move mode the Shot_Type squares and the Shot_Length field. Every control
 // has a tooltip (a Term_Text line where one exists) and its key where there is room for it (Requirement 18.2):
 // key chips on the mode buttons and in the section headers, the key in the tooltip and the Hint line for the
-// number fields, which have no room. It only DISPLAYS the keys; the keyboard is wired in keyboard.ts.
-// Every drag-style control has a typed or key alternative: number fields take typed values, the slider and
-// the selects work with the arrow keys.
+// placement sliders and the Frames number field, which have no room. It only DISPLAYS the keys; the keyboard is
+// wired in keyboard.ts. Every drag-style control has a key alternative: the sliders (placement and lens) and the
+// selects work with the arrow keys natively, and the Frames field takes typed values.
 //
 // It touches the DOM, so no test imports this file. The pure rules (checking typed values, building new
 // settings, key and tooltip texts) are in controls-rules.ts.
@@ -28,16 +28,19 @@ import type { RigSettings } from './camera-rig.js';
 import type { GridMode } from './coverage-grid-rules.js';
 import {
   FIELD_KEY_HINT,
-  PLACEMENT_FIELDS,
+  PLACEMENT_SLIDERS,
+  SLIDER_KEY_HINT,
   cameraChipLabel,
   cameraChipTitle,
-  checkPlacementValue,
   checkShotLengthText,
   keyChipText,
   keyHint,
   lensCustomText,
+  placementSpokenText,
+  placementValueText,
   shotLengthHelpForTyped,
   shotLengthHelpText,
+  snapPlacementValue,
   withAddedCamera,
   withKeyHint,
   withPlacementValue,
@@ -45,7 +48,7 @@ import {
   withShotLength,
   withShotType,
 } from './controls-rules.js';
-import type { FieldSpec } from './controls-rules.js';
+import type { PlacementField } from './controls-rules.js';
 import { createLineIcon } from './icons.js';
 import { setRegionEmpty } from './layout.js';
 import { isPanelVisible } from './mode-panels-rules.js';
@@ -87,19 +90,6 @@ const MAIN_LINE_PREFIX = 'Main camera:';
 const MAIN_LINE_CLASS = 'main-line';
 const CHIP_ICON_SIZE_PX = 12;
 const ADD_ICON_SIZE_PX = 14;
-
-/** The visible placement labels of the brief ("Distance (m)" is the horizontal distance; see its tooltip). */
-const PLACEMENT_LABELS: Readonly<Record<FieldSpec['field'], string>> = {
-  bearingDeg: 'Bearing (°)',
-  heightM: 'Height (m)',
-  horizontalDistanceM: 'Distance (m)',
-};
-/** The accessible names, in full (Requirement 7.3: the distance control is the horizontal distance). */
-const PLACEMENT_NAMES: Readonly<Record<FieldSpec['field'], string>> = {
-  bearingDeg: 'Bearing (degrees)',
-  heightM: 'Height (m)',
-  horizontalDistanceM: 'Horizontal distance (m)',
-};
 
 const SHOT_TYPES: readonly { readonly type: ShotType; readonly text: string }[] = [
   { type: 'push-in', text: 'Push-in' },
@@ -282,33 +272,45 @@ export function createControls(options: ControlsOptions): Controls {
   const placementHeader = makeHeader(PLACEMENT_LABEL_PREFIX, []);
   placementBox.appendChild(placementHeader.element);
   const placementInputs = new Map<string, HTMLInputElement>();
-  for (const spec of PLACEMENT_FIELDS) {
+  const placementValueSpans = new Map<string, HTMLElement>();
+  for (const spec of PLACEMENT_SLIDERS) {
     const id = `${FIELD_ID_PREFIX}${spec.field}`;
     // The tooltip, then the key text (Requirement 18.2: no room for a key chip here), copied into the Hint line.
-    const tooltip = withKeyHint(termTitleFor(spec), FIELD_KEY_HINT);
+    const tooltip = withKeyHint(termTitleFor(spec.field), SLIDER_KEY_HINT);
     const row = document.createElement('div');
     row.className = 'placement-row';
     const label = document.createElement('label');
     label.htmlFor = id;
-    label.textContent = PLACEMENT_LABELS[spec.field];
+    label.className = 'placement-name';
+    label.textContent = spec.name;
     label.title = tooltip;
-    const input = makeNumberInput(id, spec.min, spec.max, spec.step, tooltip);
-    input.setAttribute('aria-label', PLACEMENT_NAMES[spec.field]);
-    input.addEventListener('change', () => {
-      const checked = checkPlacementValue(spec, input.value);
-      if (!checked.ok) {
-        input.setAttribute('aria-invalid', 'true');
-        options.onRefuse(checked.message);
-        return;
-      }
-      input.removeAttribute('aria-invalid');
+    const input = document.createElement('input');
+    input.type = 'range';
+    input.id = id;
+    input.className = 'placement-slider';
+    input.min = String(spec.min);
+    input.max = String(spec.max);
+    input.step = String(spec.step);
+    input.title = tooltip;
+    input.setAttribute('aria-label', spec.accessibleName);
+    // The value as text beside the slider. Hidden from assistive technology: aria-valuetext already speaks it.
+    const valueText = document.createElement('span');
+    valueText.className = 'placement-value';
+    valueText.setAttribute('aria-hidden', 'true');
+    // One handler for the `input` event, so a mouse drag and every arrow key press act at once. A slider cannot hold
+    // a wrong value, so there is no refusal message and no aria-invalid.
+    input.addEventListener('input', () => {
+      const value = snapPlacementValue(spec, Number(input.value));
+      valueText.textContent = placementValueText(spec, value);
+      input.setAttribute('aria-valuetext', placementSpokenText(spec, value));
       const settings = getSettings();
-      const applied = onChange(withPlacementValue(settings, settings.mainCameraId, spec.field, checked.value), '');
+      const applied = onChange(withPlacementValue(settings, settings.mainCameraId, spec.field, value), '');
       if (!applied) show(getSettings());
     });
-    row.append(label, input);
+    row.append(label, input, valueText);
     placementBox.appendChild(row);
     placementInputs.set(spec.field, input);
+    placementValueSpans.set(spec.field, valueText);
   }
 
   topBox.replaceChildren(modeGroup, cameraGroup, placementBox);
@@ -559,9 +561,15 @@ export function createControls(options: ControlsOptions): Controls {
     lengthInput.removeAttribute('aria-invalid');
   }
 
+  /** Shows one placement value in its slider, its value text and its aria-valuetext. */
   function placementValue(field: string, value: number): void {
     const input = placementInputs.get(field);
-    if (input !== undefined) input.value = String(value);
+    const valueText = placementValueSpans.get(field);
+    const spec = PLACEMENT_SLIDERS.find((s) => s.field === field);
+    if (input === undefined || valueText === undefined || spec === undefined) return;
+    input.value = String(value); // the browser keeps a value inside the range and on a step
+    valueText.textContent = placementValueText(spec, value);
+    input.setAttribute('aria-valuetext', placementSpokenText(spec, value));
   }
 
   show(getSettings());
@@ -571,8 +579,8 @@ export function createControls(options: ControlsOptions): Controls {
 }
 
 /** The Term_Text line for a placement field (bearing, height, horizontal distance). */
-function termTitleFor(spec: FieldSpec): string {
-  switch (spec.field) {
+function termTitleFor(field: PlacementField): string {
+  switch (field) {
     case 'bearingDeg':
       return MEASURE_TERMS.bearing.text;
     case 'heightM':
