@@ -891,23 +891,40 @@ Requirement and property numbers refer to `requirements.md` and to the Correctne
 
 ### Placement sliders (added after task 57; not optional)
 
-- [ ] 58. Placement sliders (Bearing, Height, Distance)
+- [x] 58. Placement sliders (Bearing, Height, Distance)
   - Replaces the three number boxes with sliders in one 32 px row each (label, slider, value text). The Frames field is unchanged. Rule for every sub-task: change only apps/shot-rail, docs/user-guide.md and this spec. No colour or hex value changes.
-  - [ ] 58.1 Write the tests first
+  - [x] 58.1 Write the tests first
     - Files it may touch: `test/view/controls-rules.test.ts` (new describe blocks only; do not edit existing tests). Hand-written expected values, listed in the author's prompt.
     - Source line it should catch: for each test, name the line that breaks it.
     - _Requirements: 7.2, 18.2_
-  - [ ] 58.2 Implement the pure rules
+  - [x] 58.2 Implement the pure rules
     - Files it may touch: `src/view/controls-rules.ts` only.
     - _Requirements: 7.2_
-  - [ ] 58.3 Implement the sliders and the style
+  - [x] 58.3 Implement the sliders and the style
     - Files it may touch: `src/view/controls.ts` and `index.html` (new rules only).
     - _Requirements: 7.2, 18.2, 19.3_
-  - [ ] 58.4 Update the documents
+  - [x] 58.4 Update the documents
     - Files it may touch: `docs/user-guide.md` (two lines), `apps/shot-rail/docs/build-notes.md` (one new entry in the existing format).
-  - [ ] 58.5 User checkpoint: run the tests and try the sliders
+  - [x] 58.5 User checkpoint: run the tests and try the sliders
     - The User runs `npm.cmd test`, then `npx.cmd tsc --noEmit`, then `npm.cmd run build`, one at a time from `apps\shot-rail`, and pastes the three outputs. The User tabs to each slider, moves it with the mouse and with all four arrow keys, and reports.
     - Not tested: how the rows look in a browser, and how fast the 3D view follows a drag.
+
+### Stage colours (added after task 58; not optional)
+
+- [x] 59. Blue stage and slate road
+  - Gives the 3D stage its own colours so the road can be told apart from the floor (road against stage 2.33 to 1, was 1.32). Rule for every sub-task: change only apps/shot-rail, .kiro/specs/shot-rail/restyle-brief.md and this spec. No view file changes.
+  - [x] 59.1 Write the tests first
+    - Files it may touch: `test/view/palette.test.ts` and `test/view/car-profile.test.ts` (details in the author's prompt).
+    - Source line it should catch: for each test, name the line that breaks it.
+    - _Requirements: 17.13, 19.1_
+  - [x] 59.2 Change the five constants
+    - Files it may touch: `src/view/palette.ts` only.
+    - _Requirements: 17.13_
+  - [x] 59.3 Update the notes
+    - Files it may touch: `apps/shot-rail/docs/build-notes.md` (one new entry in the existing format), `docs/user-guide.md` only if it describes the stage or road colour (say in the report whether it did).
+  - [x] 59.4 User checkpoint: run the tests and look at the stage
+    - The User runs `npm.cmd test`, then `npx.cmd tsc --noEmit`, then `npm.cmd run build`, one at a time from `apps\shot-rail`, and pastes the three outputs. The User looks at: the main view, a camera tile, a timeline thumbnail, the coverage grid and the Stage Overview, and checks the road is clearly separate from the floor and the orange car is clear.
+    - Not tested: how the colours look in a browser.
 
 ## Notes
 

@@ -599,9 +599,11 @@ describe('the colours', () => {
     });
   });
 
-  it('the body colour reaches 5.35 against the road, as the brief says (do not darken it)', () => {
-    expect(contrastRatio(CAR_COLOURS.body, ROAD)).toBeGreaterThan(5.3);
-    expect(contrastRatio(CAR_COLOURS.body, ROAD)).toBeLessThan(5.4);
+  // Source line it should catch: set ROAD back to mixHex(VIEW_BACKGROUND, TEXT, 0.1) (the ratio rises to 5.35), or
+  // darken or lighten the body colour SPARK_BODY (the ratio leaves 2.9 to 3.0).
+  it('the body colour reaches 2.96 against the road (restyle-brief note of task 59; the body colour itself is not darkened)', () => {
+    expect(contrastRatio(CAR_COLOURS.body, ROAD)).toBeGreaterThan(2.9);
+    expect(contrastRatio(CAR_COLOURS.body, ROAD)).toBeLessThan(3.0);
   });
 
   it('car-profile.ts writes no colour of its own and imports no Three.js', () => {

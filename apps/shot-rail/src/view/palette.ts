@@ -53,7 +53,7 @@ export const PAGE_BACKGROUND = '#0e0f11';
 export const PANEL_BACKGROUND = '#17181a';
 export const VIEW_BACKGROUND = '#1d1f21'; // the 3D views
 export const CONTROL_BACKGROUND = '#232527'; // select, number input and button
-export const BORDER = '#303235'; // "line": panel border, tile border, ground-grid lines
+export const BORDER = '#303235'; // "line": panel border, tile border
 // "strong": inputs, menus, buttons and the off check squares. 3.47:1 on the panel and 3.01:1 on the control
 // background, so it reaches the 3:1 minimum for non-text indicators (WCAG 1.4.11).
 export const CONTROL_BORDER = '#6b6e73';
@@ -84,11 +84,14 @@ export const CAPTION_TEXT = TEXT;
 
 // ---- stage colours (main-view, aux-renderer, coverage-grid, shot-strip, stage-overview, subject-view) -----
 
-export const STAGE_BACKGROUND = VIEW_BACKGROUND;
-export const GRID_LINE = BORDER; // ground grid lines = line
-export const GRID_CENTRE_LINE = CONTROL_BORDER; // grid centre line = strong
-export const ROAD = mixHex(VIEW_BACKGROUND, TEXT, 0.1); // the view mixed 10 percent toward the text colour
-export const ROAD_CENTRE_LINE = mixHex(VIEW_BACKGROUND, TEXT, 0.62); // the view mixed 62 percent toward the text colour
+// Task 59: the stage background, the grid and the road are their own literal values, not aliases of the interface
+// colours above, so the stage can change without changing a button, a border or the page. They are a blue stage with a
+// slate-blue road (road against stage 2.33 to 1; it was 1.32 when the road was a mix of the grey view colour).
+export const STAGE_BACKGROUND = '#12213a';
+export const GRID_LINE = '#223a5e'; // ground grid lines
+export const GRID_CENTRE_LINE = '#4a6a9a'; // grid centre line
+export const ROAD = '#4a5a7a';
+export const ROAD_CENTRE_LINE = '#d5dae3';
 export const MAIN_CAMERA = ACCENT; // the main camera marker in the overview (with a page-colour ring)
 export const OTHER_CAMERA = TEXT_MUTED;
 export const CAR_MARKER = TEXT;
@@ -108,8 +111,8 @@ export const RAIL_HEX = hexNumber(RAIL);
 
 // ---- the Spark car (task 36.4.9a, restyle-brief.md section 7) -------------------------------------------------
 // The car's colours, each written once, here. car-profile.ts takes them from this file and writes none of its own, so
-// the stray-colour test needs no exception for it. The body colour is not to be darkened: it reaches 5.35 against the
-// road on the lit surfaces and about 3.56 on the shaded side.
+// the stray-colour test needs no exception for it. The body colour is not to be darkened: it reaches 2.96 against the
+// road (task 59; it was 5.35 against the old grey road).
 export const SPARK_BODY = '#ff8a4d';
 export const SPARK_ROOF = '#232733'; // the roof faces of the cabin (normal pointing mostly up)
 export const SPARK_WINDOW = '#1b2434'; // every other face of the cabin

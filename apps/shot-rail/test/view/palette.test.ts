@@ -114,10 +114,15 @@ describe('the tokens have the values of the brief', () => {
       ['warning', WARNING, '#ff5c7a'],
       ['selected tint', SELECTED_TINT, '#412d1b'],
       ['focus ring', palette.FOCUS_RING, '#f2f2f1'],
-      ['road', palette.ROAD, '#323436'],
-      ['road centre line', palette.ROAD_CENTRE_LINE, '#a1a2a2'],
-      ['grid line', palette.GRID_LINE, '#303235'],
-      ['grid centre line', palette.GRID_CENTRE_LINE, '#6b6e73'],
+      // Task 59: the stage has its own colours. Lines that break these rows: set ROAD back to
+      // mixHex(VIEW_BACKGROUND, TEXT, 0.1); set ROAD_CENTRE_LINE back to mixHex(VIEW_BACKGROUND, TEXT, 0.62);
+      // set GRID_LINE back to BORDER; set GRID_CENTRE_LINE back to CONTROL_BORDER; set STAGE_BACKGROUND back to
+      // VIEW_BACKGROUND.
+      ['stage background', palette.STAGE_BACKGROUND, '#12213a'],
+      ['road', palette.ROAD, '#4a5a7a'],
+      ['road centre line', palette.ROAD_CENTRE_LINE, '#d5dae3'],
+      ['grid line', palette.GRID_LINE, '#223a5e'],
+      ['grid centre line', palette.GRID_CENTRE_LINE, '#4a6a9a'],
       ['main camera marker', palette.MAIN_CAMERA, '#ff8a1f'],
       ['other camera marker', palette.OTHER_CAMERA, '#b0b2b5'],
       ['car marker', palette.CAR_MARKER, '#f2f2f1'],
@@ -131,11 +136,12 @@ describe('the tokens have the values of the brief', () => {
 
   it('the stage colours in number form match their strings', () => {
     const table: ReadonlyArray<readonly [string, number, number]> = [
-      ['STAGE_BACKGROUND_HEX', palette.STAGE_BACKGROUND_HEX, 0x1d1f21],
-      ['GRID_LINE_HEX', palette.GRID_LINE_HEX, 0x303235],
-      ['GRID_CENTRE_LINE_HEX', palette.GRID_CENTRE_LINE_HEX, 0x6b6e73],
-      ['ROAD_HEX', palette.ROAD_HEX, 0x323436],
-      ['ROAD_CENTRE_LINE_HEX', palette.ROAD_CENTRE_LINE_HEX, 0xa1a2a2],
+      // Task 59. Line that breaks a row: make the *_HEX constant read a different string than its colour constant.
+      ['STAGE_BACKGROUND_HEX', palette.STAGE_BACKGROUND_HEX, 0x12213a],
+      ['GRID_LINE_HEX', palette.GRID_LINE_HEX, 0x223a5e],
+      ['GRID_CENTRE_LINE_HEX', palette.GRID_CENTRE_LINE_HEX, 0x4a6a9a],
+      ['ROAD_HEX', palette.ROAD_HEX, 0x4a5a7a],
+      ['ROAD_CENTRE_LINE_HEX', palette.ROAD_CENTRE_LINE_HEX, 0xd5dae3],
       ['MAIN_CAMERA_HEX', palette.MAIN_CAMERA_HEX, 0xff8a1f],
       ['OTHER_CAMERA_HEX', palette.OTHER_CAMERA_HEX, 0xb0b2b5],
       ['CAR_MARKER_HEX', palette.CAR_MARKER_HEX, 0xf2f2f1],
@@ -200,6 +206,47 @@ describe('the pairs and their hand-written ratios', () => {
   it('every non-text pair matches the brief within 0.01 and none is missing', () => {
     const problems = check(NON_TEXT_PAIRS, EXPECTED_NON_TEXT_RATIOS);
     expect(problems, problems.join('; ')).toEqual([]);
+  });
+});
+
+// ---- task 59: blue stage and slate road ------------------------------------------------------------------------------
+// The ratios are the author's, measured on a real build (WCAG 2.x, two decimals); none is read from the code under test.
+describe('the stage can be told apart from the road', () => {
+  // Source line it should catch: set ROAD back to mixHex(VIEW_BACKGROUND, TEXT, 0.1) (ratio falls to 1.32).
+  it('the road against the stage is 2.33', () => {
+    expect(Math.abs(contrastRatio(palette.ROAD, palette.STAGE_BACKGROUND) - 2.33)).toBeLessThanOrEqual(RATIO_TOLERANCE);
+  });
+
+  // Source line it should catch: set ROAD_CENTRE_LINE back to mixHex(VIEW_BACKGROUND, TEXT, 0.62).
+  it('the road centre line against the road is 4.93', () => {
+    expect(Math.abs(contrastRatio(palette.ROAD_CENTRE_LINE, palette.ROAD) - 4.93)).toBeLessThanOrEqual(RATIO_TOLERANCE);
+  });
+
+  // Source line it should catch: set GRID_CENTRE_LINE back to CONTROL_BORDER.
+  it('the grid centre line against the stage is 2.93', () => {
+    expect(Math.abs(contrastRatio(palette.GRID_CENTRE_LINE, palette.STAGE_BACKGROUND) - 2.93)).toBeLessThanOrEqual(
+      RATIO_TOLERANCE,
+    );
+  });
+
+  // Source line it should catch: set GRID_LINE back to BORDER.
+  it('the grid line against the stage is 1.41', () => {
+    expect(Math.abs(contrastRatio(palette.GRID_LINE, palette.STAGE_BACKGROUND) - 1.41)).toBeLessThanOrEqual(
+      RATIO_TOLERANCE,
+    );
+  });
+
+  // Source line it should catch: set STAGE_BACKGROUND to a lighter blue, for example '#2a3f66'.
+  it('the page text against the stage is 14.37', () => {
+    expect(Math.abs(contrastRatio(palette.TEXT, palette.STAGE_BACKGROUND) - 14.37)).toBeLessThanOrEqual(RATIO_TOLERANCE);
+  });
+
+  // Source lines it should catch: write STAGE_BACKGROUND = VIEW_BACKGROUND, GRID_LINE = BORDER or
+  // GRID_CENTRE_LINE = CONTROL_BORDER again (turning a stage constant back into an alias of an interface colour).
+  it('the stage constants do not follow the interface colours', () => {
+    expect(palette.STAGE_BACKGROUND).not.toBe(palette.VIEW_BACKGROUND);
+    expect(palette.GRID_LINE).not.toBe(palette.BORDER);
+    expect(palette.GRID_CENTRE_LINE).not.toBe(palette.CONTROL_BORDER);
   });
 });
 
