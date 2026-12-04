@@ -50,3 +50,22 @@ export function sampleToSettings(
 export function sampleLoadedMessage(sample: SampleShot): string {
   return `Loaded the sample shot "${sample.name}".`;
 }
+
+/** The labels of the two prompt buttons (Requirement 10.8). */
+export const SAMPLE_REPLACE_LABEL = 'Replace';
+export const SAMPLE_KEEP_LABEL = 'Keep mine';
+
+/** True when loading a sample would replace more than one camera, so the User is asked first (Requirement 10.8, 10.11). */
+export function sampleNeedsConfirm(cameraCount: number): boolean {
+  return cameraCount > 1;
+}
+
+/** The question in the prompt (Requirement 10.8). */
+export function sampleConfirmText(cameraCount: number, sampleName: string): string {
+  return `Replace your ${cameraCount} cameras with the sample "${sampleName}"?`;
+}
+
+/** The status line after the User keeps their cameras (Requirement 10.10). Only called with 2 or more cameras. */
+export function sampleKeptMessage(cameraCount: number): string {
+  return `Kept your ${cameraCount} cameras.`;
+}

@@ -1,5 +1,14 @@
 # Build notes
 
+## Task 56: ask before a sample replaces several cameras (newest entry, kept at top)
+
+- Done by Kiro, not yet run by the User: no test output has been pasted, so the task is not marked done in `tasks.md`.
+- Why: choosing a sample replaces all cameras with one (Requirement 10.3, unchanged), and a User with added cameras lost them silently. New Requirements 10.7 to 10.13, design section "Sample prompt", tasks 56.1 to 56.3 (waves 136 to 138).
+- Changed: `src/view/samples-menu-rules.ts` (`sampleNeedsConfirm`, `sampleConfirmText`, `sampleKeptMessage`, `SAMPLE_REPLACE_LABEL`, `SAMPLE_KEEP_LABEL`), `src/view/samples-menu.ts` (label, `getCameraCount` and `onKeep` options, the prompt), `src/main.ts` (passes the two options), `index.html` (`.sample-prompt` CSS, existing variables only), `test/view/samples-menu-rules.test.ts` (4 new tests; no existing test changed).
+- Decisions: the label is "Load sample (replaces all)" because the longer text is about 235 px (an estimate) against about 218 px in the rail. The buttons are in the order "Keep mine", "Replace" so that focus on Keep mine plus one Tab reaches both. Focus moves to Keep mine only when the prompt opens, not when a second pick rewrites the question, so the arrow keys on the select keep working. No existing small-button class was found in the controls column, so the prompt uses the generic `button` rule plus a 32 px height.
+- Not tested: the prompt (DOM, needs a browser), focus movement, the screen-reader announcement, whether the label fits on one line, the look.
+- PathKit not used.
+
 ## Look-check fixes of 3 December 2026 (newest entry, kept at top)
 
 - Done and checked by the User, from `apps\shot-rail` this time: `npm.cmd test`: 59 test files passed, 1048 tests passed, 0 failed, 0 skipped (1021 + 18 in the new `status-messages.test.ts` + 4 in `about-panel-rules.test.ts` + 5 in `focus-ring.test.ts`); `npm.cmd run build`: built, 81 modules, `dist/index.html` 43.66 kB, JS 675.97 kB (the usual chunk-size warning); `npx.cmd tsc --noEmit`: no output (clean). An independent run of Shot Rail found the same (59 files, 1048 tests, tsc clean, build OK with the Three.js MIT notice at the end of the bundle). In Chromium the titles are uppercase 12 px, the caption reads "Main camera view · cam-1" and follows the main camera, and the Status line stays true after scrubbing, changing a setting, adding a camera and selecting one. The User does NOT want a ground shadow under the car or larger overview markers: neither was added.

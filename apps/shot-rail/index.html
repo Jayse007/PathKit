@@ -609,6 +609,32 @@
       }
       /* Move mode (task 36.4.3c): the "Main camera: cam-1" line (14 px muted, the id in the text colour, 600), the
          2 x 2 Shot type squares and the Shot length field with its help line (13 px muted). */
+      /* The sample prompt (task 56, Requirement 10.8): the question and two buttons under the sample menu, inside the
+         rail's width. The buttons are 32 px high like the other controls and use the generic button style and the one
+         focus ring. No animation. Hidden with the hidden attribute (the #controls-column [hidden] rule above). */
+      .sample-prompt {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        padding: 8px;
+        border: 1px solid var(--accent);
+        border-radius: 8px;
+        background: var(--selected-tint);
+      }
+      .sample-prompt p {
+        margin: 0;
+        font-size: 13px;
+      }
+      .sample-prompt-buttons {
+        display: flex;
+        gap: 6px;
+      }
+      .sample-prompt-buttons button {
+        flex: 1 1 0;
+        min-width: 0;
+        height: 32px;
+        border-radius: 8px;
+      }
       .main-line {
         margin: 0;
         font-size: 14px;

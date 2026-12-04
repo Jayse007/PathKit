@@ -86,6 +86,17 @@ sequenceDiagram
 
 All signatures below are exact; function bodies are not part of this document.
 
+### Sample prompt (task 56, Requirements 10.7 to 10.13)
+
+Why: choosing a sample replaces all cameras with one (Requirement 10.3). A User who had added cameras lost them without a warning, and the old label "Sample shot" read as if it edited the selected camera.
+
+- **Label.** "Load sample (replaces all)". The longer "Load sample (replaces all cameras)" is about 235 px at 14 px; the left rail has about 218 px inside its padding, so it would wrap. The tooltip is unchanged.
+- **Where it sits.** A `div.sample-prompt` inside the menu's own `.field` wrapper, after the select, so it appears directly under the menu. It is hidden with the `hidden` attribute (the existing `#controls-column [hidden]` rule applies). It has the panel's accent border and selected tint, 13 px text, and two 32 px buttons side by side ("Keep mine" on the left) that use the generic button style. No new colour, no animation.
+- **What it says.** `Replace your N cameras with the sample "NAME"?` in a `<p role="alert">`, then the buttons "Replace" and "Keep mine". The text and the labels come from `samples-menu-rules.ts` (`sampleConfirmText`, `SAMPLE_REPLACE_LABEL`, `SAMPLE_KEEP_LABEL`); the rule "ask when there is more than one camera" is `sampleNeedsConfirm`.
+- **Flow.** On `change`: if `sampleNeedsConfirm(getCameraCount())`, remember the pending index, show the prompt, write the question (the select keeps showing the pending sample) and load nothing. Otherwise load at once as before. Replace: hide, `onLoad(pending)`, and if it returns false show the previous sample. Keep mine and Escape: hide, show the previous sample, call `onKeep(count)` (main.ts writes `sampleKeptMessage(count)` to the Status line). A second pick while the prompt is open only rewrites the question and the pending index.
+- **Focus order.** Opening the prompt moves focus to "Keep mine" (only when it was closed, so the arrow keys on the select can still step on to another sample). The buttons sit in the order "Keep mine", "Replace" (the safe choice first), so one Tab from the opening focus reaches Replace; Enter or Space presses the focused button. After either choice focus returns to the select.
+- **Not tested by the Test_Suite.** The prompt is DOM code, so only the three text functions, the count rule and the two labels are tested.
+
 ### constants.ts
 
 See "Named constants" below. No logic, only exported `const` values and the derived ones computed at module load (e.g. `BAKE_FPS = FRAME_RATE * BAKE_OVERSAMPLE`).

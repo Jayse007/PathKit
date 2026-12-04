@@ -856,6 +856,22 @@ Requirement and property numbers refer to `requirements.md` and to the Correctne
     - Source line it should catch: keep a separate frame number per take.
     - _Requirements: 16.2, 16.3_
 
+### Sample menu prompt (added after the P3 section; not optional)
+
+- [ ] 56. Ask before a sample replaces several cameras
+  - Rule for every sub-task: change only `apps/shot-rail`, its README and docs, and this spec. Do not touch `packages/pathkit`, `apps/skeleton-bench`, `deploy/`, `.github/` or `scripts/`.
+  - [ ] 56.1 Write the tests first
+    - In `test/view/samples-menu-rules.test.ts` (hand-written literals): `sampleNeedsConfirm(1)` is false, `(2)` and `(6)` are true; `sampleConfirmText(3, 'NAME')` is `Replace your 3 cameras with the sample "NAME"?`, also for 2 and 6 cameras; `sampleKeptMessage(3)` is `Kept your 3 cameras.`; `SAMPLE_REPLACE_LABEL` is `Replace` and `SAMPLE_KEEP_LABEL` is `Keep mine`. Keep the file's "Source line it should catch" comment style. An existing test changes only if the label wording it checks changed (none is expected to).
+    - Source line it should catch: change `> 1` to `>= 1` in `sampleNeedsConfirm`, or drop the closing question mark from the confirm text.
+    - _Requirements: 10.8, 10.10, 10.11_
+  - [ ] 56.2 Implement the prompt
+    - `src/view/samples-menu-rules.ts`: the three functions and two constants. `src/view/samples-menu.ts`: the new label, the options `getCameraCount` and `onKeep`, and the prompt (design "Sample prompt"). `src/main.ts`: pass `getCameraCount` and `onKeep` (writes `sampleKeptMessage(count)` to the Status line). `index.html`: only the CSS the prompt needs, with existing variables and no new hex colour. Update README text that describes the sample menu if it is now untrue. Add an entry to `docs/build-notes.md`.
+    - _Requirements: 10.7 to 10.13_
+  - [ ] 56.3 User checkpoint: run the tests and try the prompt
+    - The User runs `npm.cmd test`, then `npm.cmd run build`, one at a time from `apps/shot-rail`, and pastes both outputs. The User checks by eye: one camera loads a sample at once; with two or more cameras the prompt shows under the menu with focus on "Keep mine"; Replace loads; Keep mine and Escape change nothing and the Status line says "Kept your N cameras."; picking another sample while the prompt is open changes the question; the label fits one line.
+    - Not tested: the prompt itself (DOM, needs a browser), the focus movement, the screen-reader announcement, the look.
+    - _Requirements: 10.7 to 10.13_
+
 ## Notes
 
 - Tasks marked `*` are optional (P3) and blocked until the User says "go".
@@ -1003,7 +1019,10 @@ Requirement and property numbers refer to `requirements.md` and to the Correctne
     { "id": 132, "tasks": ["54.1"] },
     { "id": 133, "tasks": ["54.2"] },
     { "id": 134, "tasks": ["55.1"] },
-    { "id": 135, "tasks": ["55.2"] }
+    { "id": 135, "tasks": ["55.2"] },
+    { "id": 136, "tasks": ["56.1"] },
+    { "id": 137, "tasks": ["56.2"] },
+    { "id": 138, "tasks": ["56.3"] }
   ]
 }
 ```

@@ -10,6 +10,10 @@
 //  - replace `roadPoints.map(...)` with `roadPoints as Vec3[]`: "copies the road points" fails.
 //  - set mainCameraId to something other than SAMPLE_CAMERA_ID: "one main camera" fails.
 //  - in CameraRig.bake, remove `this.playing = false;`: "a load from a playing state" fails.
+//  - in sampleNeedsConfirm, change `cameraCount > 1` to `cameraCount >= 1`: "1 camera loads at once" fails.
+//  - in sampleConfirmText, drop the closing `?`, or the quotes round the name: "asks about the named sample" fails.
+//  - in sampleKeptMessage, write `camera` for every count, or drop the full stop: "says how many cameras were kept" fails.
+//  - change SAMPLE_REPLACE_LABEL or SAMPLE_KEEP_LABEL: "the two button labels" fails.
 
 import { describe, expect, it } from 'vitest';
 import type { Vec3 } from '../../src/logic/pathkit.js';
@@ -20,8 +24,13 @@ import { CameraRig } from '../../src/view/camera-rig.js';
 import type { RigSettings, SubjectKind } from '../../src/view/camera-rig.js';
 import {
   SAMPLE_CAMERA_ID,
+  SAMPLE_KEEP_LABEL,
+  SAMPLE_REPLACE_LABEL,
   STARTUP_SAMPLE_INDEX,
+  sampleConfirmText,
+  sampleKeptMessage,
   sampleLoadedMessage,
+  sampleNeedsConfirm,
   sampleToSettings,
 } from '../../src/view/samples-menu-rules.js';
 
@@ -179,5 +188,30 @@ describe('sample loading text and constants', () => {
   it('the startup sample is the first one and the sample camera id is cam-1', () => {
     expect(STARTUP_SAMPLE_INDEX).toBe(0);
     expect(SAMPLE_CAMERA_ID).toBe('cam-1');
+  });
+});
+
+describe('the prompt before a sample replaces several cameras (task 56)', () => {
+  it('1 camera loads at once, 2 or more ask first', () => {
+    expect(sampleNeedsConfirm(1)).toBe(false);
+    expect(sampleNeedsConfirm(2)).toBe(true);
+    expect(sampleNeedsConfirm(6)).toBe(true);
+  });
+
+  it('asks about the named sample and says how many cameras go', () => {
+    expect(sampleConfirmText(3, 'Orbit around the car')).toBe('Replace your 3 cameras with the sample "Orbit around the car"?');
+    expect(sampleConfirmText(2, 'Crane rise')).toBe('Replace your 2 cameras with the sample "Crane rise"?');
+    expect(sampleConfirmText(6, 'Push in')).toBe('Replace your 6 cameras with the sample "Push in"?');
+  });
+
+  it('says how many cameras were kept', () => {
+    expect(sampleKeptMessage(3)).toBe('Kept your 3 cameras.');
+    expect(sampleKeptMessage(2)).toBe('Kept your 2 cameras.');
+    expect(sampleKeptMessage(6)).toBe('Kept your 6 cameras.');
+  });
+
+  it('the two button labels', () => {
+    expect(SAMPLE_REPLACE_LABEL).toBe('Replace');
+    expect(SAMPLE_KEEP_LABEL).toBe('Keep mine');
   });
 });

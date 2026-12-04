@@ -285,6 +285,13 @@ Items 1 to 16, 19 and 20 are decided. Items 17 and 18 remain as written.
 4. WHEN the Shot_Rail_App starts, THE Shot_Rail_App SHALL show a visible result for the first action within about ten seconds of the page opening.
 5. THE three sample shots SHALL each produce a scene that `validateScene` accepts.
 6. THE Shot_Rail_App SHALL NOT start playback when a sample shot is loaded.
+7. THE label of the sample menu SHALL tell the User that loading replaces the cameras. The label text SHALL be "Load sample (replaces all)". The longer text "Load sample (replaces all cameras)" is about 235 px wide at 14 px, and the 244 px controls column has about 218 px inside its padding, so it would wrap. The existing tooltip of the menu stays.
+8. WHEN the User chooses a sample AND the shot has more than one camera, THE Shot_Rail_App SHALL NOT load the sample yet. It SHALL show a prompt (the Sample_Prompt) directly under the menu with the question and two buttons, "Replace" and "Keep mine".
+9. WHEN the User chooses "Replace" in the Sample_Prompt, THE Shot_Rail_App SHALL load the sample exactly as criterion 3 describes.
+10. WHEN the User chooses "Keep mine" or presses Escape in the Sample_Prompt, THE Shot_Rail_App SHALL change nothing, the menu SHALL show the sample it showed before, and the Status line SHALL say "Kept your N cameras." where N is the number of cameras in the shot.
+11. WHEN the shot has one camera, THE Shot_Rail_App SHALL load the sample at once with no Sample_Prompt, as criterion 3 describes.
+12. WHILE the Sample_Prompt is open, THE Shot_Rail_App SHALL load nothing and SHALL NOT touch the Timeline. IF the User picks another sample while the Sample_Prompt is open, THEN the Sample_Prompt SHALL ask about that sample.
+13. THE Sample_Prompt SHALL be operable from the keyboard: focus moves to "Keep mine" when it opens, Tab reaches both buttons, Enter or Space activates the focused button, and after either choice focus returns to the menu. THE question SHALL be announced to screen readers (`role="alert"`). THE Sample_Prompt SHALL use only the existing colour variables and focus ring, and no animation.
 
 ### Requirement 11: Timeline and frame mapping (P1)
 

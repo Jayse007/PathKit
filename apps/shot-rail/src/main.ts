@@ -35,7 +35,12 @@ import { createMotionPreference } from './view/motion-preference-view.js';
 import { createReadout } from './view/readout.js';
 import type { Readout } from './view/readout.js';
 import { createSamplesMenu } from './view/samples-menu.js';
-import { STARTUP_SAMPLE_INDEX, sampleLoadedMessage, sampleToSettings } from './view/samples-menu-rules.js';
+import {
+  STARTUP_SAMPLE_INDEX,
+  sampleKeptMessage,
+  sampleLoadedMessage,
+  sampleToSettings,
+} from './view/samples-menu-rules.js';
 import { createStageOverview } from './view/stage-overview.js';
 import type { StageOverview } from './view/stage-overview.js';
 import { createShotStrip } from './view/shot-strip.js';
@@ -369,6 +374,11 @@ function start(): void {
         shotName = chosen.name;
         timeline.seekTo(0);
         return true;
+      },
+      // More than one camera: the menu asks before it replaces them (Requirements 10.8 to 10.12).
+      getCameraCount: () => current.cameras.length,
+      onKeep: (cameraCount: number) => {
+        status.textContent = sampleKeptMessage(cameraCount);
       },
     });
   }
